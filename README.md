@@ -73,7 +73,15 @@ To host it on Streamlit Community Cloud, choose main file `streamlit_app/app.py`
 
 The retrieval questions were phrased by the developer. Their perfect scores show the data layer returns the right products once a question is understood. Understanding new wording is measured only by the first-run held-out score.
 
-## Asking the catalog (Part II)
+## Asking the catalog (Part II): a rules-based catalog assistant
+
+Part II is a **rules-based catalog assistant**, not a language model. Fixed rules parse the question, the answer comes only from cited cells of the Excel catalog, and every reply has a status (answered, partial, not in data, clarify, out of scope). Rules it follows that a generic chatbot often breaks:
+
+- **Every stated requirement is shown and checked.** If the question contains a condition it can't evaluate (for example "10 gigabit optical networking"), it asks for clarification instead of recommending on the rest.
+- **A performance figure keeps its basis.** "Dense FP4 TFLOPS" is answered only when the datasheet states FP4, dense and TFLOPS; otherwise it names the detail it couldn't verify. Dividing two figures (Thor 2,070 FP4 TFLOPS by Orin 275 INT8 TOPS) is answered with "no" and the precision, sparsity and power mode behind each.
+- **Same form factor is not pin compatibility.** It tells the engineer to verify the carrier's pinout, power and I/O.
+- **A temperature tied to a power mode or load is flagged**, never confirmed from the general range.
+
 
 ```bash
 .venv/bin/python -m agent.ask                 # chat in the terminal (keeps memory across turns)

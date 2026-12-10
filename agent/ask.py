@@ -50,7 +50,7 @@ SYSTEMS = {"Partner System", "Developer Kit", "Board Kit"}
 # --- product names --------------------------------------------------------------
 ALIASES = {  # specific mention -> one product
     "NVIDIA IGX T5000": ["igx t5000"],
-    "NVIDIA Jetson AGX Thor T5000": ["agx thor t5000", "jetson t5000", "agx thor", "jetson thor"],
+    "NVIDIA Jetson AGX Thor T5000": ["agx thor t5000", "thor t5000", "jetson t5000", "agx thor", "jetson thor"],
     "NVIDIA Jetson T4000": ["t4000"],
     "NVIDIA Jetson AGX Orin 64GB": ["agx orin 64gb", "agx orin 64 gb"],
     "NVIDIA Jetson AGX Orin Industrial": ["agx orin industrial", "orin industrial"],
@@ -185,7 +185,7 @@ def normalise(q):
     q = re.sub(r"\s+", " ", q.replace("\u00a0", " ")).strip()
     q = re.sub(r"\bpower[- ]over[- ]ethernet\b|\bpoe\+|\bpoe plus\b", "poe", q)
     for w, n in sorted(NUMBER_WORDS.items(), key=lambda x: -len(x[0])):
-        q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|gmsl|usb|ethernet|lan|gb|gigs?|gigabytes?)\b)", str(n), q)
+        q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|mipi|gmsl|usb|ethernet|lan|gb|gigs?|gigabytes?)\b)", str(n), q)
     q = re.sub(r"\((\d+ ?gb)\)", r"\1", q)                                          # "orin nano (8gb)"
     q = re.sub(r"(\d+) ?(?:gigs?|gigabytes?|gb)(?: of (?:memory|ram))?\b", r"\1gb", q)       # "16 gigs of memory"
     q = re.sub(r"\b(nx|nano|agx orin|xavier)[- ]?(4|8|16|32|64)\b(?!gb| ?w\b| ?tops)", r"\1 \2gb", q)   # "nx16", "nano8"
@@ -196,12 +196,12 @@ def normalise(q):
 def requirements(q):
     """Requirements stated in this question: key -> (label, columns, test)."""
     r = {}
-    if m := re.search(r"(under|below|less than|at most|max(?:imum)?|limit of|up to|within|≤|<)\s*(\d+)\s*w\b|(\d+)\s*w (limit|budget|max)", q):
+    if m := re.search(r"(under|below|less than|at most|max(?:imum)?|limit of|up to|within|without exceeding|must not exceed|≤|<)\s*(?:a\s+)?(?:hard\s+)?\s*(\d+)\s*w\b|(\d+)\s*w\s+(?:(?:module|power)\s+)*(cap|limit|budget|max)", q):
         w = num(m.group(2) or m.group(3))
         if m.group(1) in ("less than", "<"):
-            r["power"] = (f"< {w:g} W (same mode)", "power_max_w", lambda v, w=w: v < w)
+            r["power"] = (f"< {w:g} W (maximum base power)", "power_max_w", lambda v, w=w: v < w)
         else:
-            r["power"] = (f"≤ {w:g} W (same mode)", "power_max_w", lambda v, w=w: v <= w)
+            r["power"] = (f"≤ {w:g} W (maximum base power)", "power_max_w", lambda v, w=w: v <= w)
     if m := re.search(r"(under|below|less than|lighter than|at most|≤)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
         r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
@@ -209,9 +209,13 @@ def requirements(q):
                       r"(\d+)\s*(?:ip\s*)?cameras\s*(?:over|via|with|using|on|through|from)\s*poe|(\d+)\s*ports? of poe", q):
         n = int(m.group(1) or m.group(2) or m.group(3))
         r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
-    elif m := re.search(r"(\d+)\s*(?:\+|or more)?\s*cameras|(?:at least|least)\s*(\d+)\s*cameras", q):
+    elif m := re.search(r"(\d+)\s*(?:\+|or more)?\s*(?:cameras|camera inputs?)\b|(?:at least|least)\s*(\d+)\s*(?:cameras|camera inputs?)\b", q):
         n = int(m.group(1) or m.group(2))
-        if re.search(r"\bpoe\b", q):        # "poe ports for 4 cameras": the cameras are PoE-powered
+        if "input" in m.group(0):           # "4 camera inputs and PoE": two separate conditions
+            r["cameras"] = (f"≥ {n} camera inputs", "camera_inputs_total", lambda v, n=n: v >= n)
+            if re.search(r"\bpoe\b", q):
+                r["poe"] = ("≥ 1 PoE port", "poe_ports", lambda v: v >= 1)
+        elif re.search(r"\bpoe\b", q):      # "poe ports for 4 cameras": the cameras are PoE-powered
             r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
         else:
             r["cameras"] = (f"≥ {n} cameras", "camera_inputs_total", lambda v, n=n: v >= n)
@@ -236,8 +240,12 @@ def requirements(q):
         r["5g"] = ("5G", "cellular", lambda v: "5g" in str(v).lower())
     if re.search(r"fanless", q):
         r["fanless"] = ("fanless", "cooling", lambda v: str(v).lower() == "fanless")
-    if re.search(r"gmsl", q) and re.search(r"which|take|takes|need", q):
-        r["gmsl"] = ("GMSL cameras", "gmsl_camera_inputs", lambda v: v and v > 0)
+    for interface in ("mipi", "gmsl"):
+        if re.search(rf"\b{interface}\b", q):
+            count = re.search(rf"(\d+)\s*(?:x\s*)?{interface}\b", q)
+            n = int(count.group(1)) if count else 1
+            r[interface] = (f"≥ {n} {interface.upper()} camera inputs",
+                            f"{interface}_camera_inputs", lambda v, n=n: v >= n)
     if re.search(r"din[- ]?rail", q):
         r["din"] = ("DIN-rail mounting", "mounting", lambda v: "din" in str(v).lower())
     if re.search(r"railway|\btrains?\b|rolling stock|en ?50155", q):
@@ -345,7 +353,7 @@ def run_filter(reqs, categories, rank=None, keep=None):
                          f"{'/'.join(str(f.value) for f in fs if f.value is not None) or 'not stated'}"
                          for label, st, fs in checks)
     for p, s, checks in res:
-        if s == "pass" or (not passed and s == "fail"):
+        if s in ("pass", "unknown") or not passed:
             eol = " ⚠ EOL: not for new designs" if p.get("lifecycle_status") == "EOL" else ""
             lines.append(f"- {short(p['display_name'])}: {s.upper()}{eol} ({detail(checks)}) [{p['source_file']}]")
     unknown = [short(p["display_name"]) for p, s, _ in res if s == "unknown"]
@@ -357,7 +365,7 @@ def run_filter(reqs, categories, rank=None, keep=None):
             failed = [label for label, st, _ in checks if st != "pass"]
             if len(failed) == 1:
                 fails.setdefault(failed[0], []).append(short(p["display_name"]))
-        lines.insert(1, "No product meets every requirement." +
+        lines.insert(1, "No product is confirmed to meet every requirement." +
                      ("".join(f" Relax '{k}' and you get: {', '.join(v)}." for k, v in fails.items()) if fails else ""))
     eol = [p for p in passed if p.get("lifecycle_status") == "EOL"]
     if eol and len(eol) < len(passed):
@@ -586,6 +594,143 @@ def unknown_products(text, family):
     return hits
 
 
+# --- performance figures: say what a number is before using it -----------------------
+QUANTITY = r"\d+(?:\.\d+)?\s*-?\s*(?:gbe|gigabit|gbps|mbps|w|v|vdc|°c|c|tops|tflops|mm|kg|g|gb|tb|ports?|lanes?|inputs?|cameras?|x)\b"
+PERF_WORDS = r"\b(fp4|fp8|fp16|fp32|int8|tflops|dense|sparse|sparsity)\b"
+RATIO = r"\bdivid|\bratio\b|\btimes (faster|more|the)\b|\b\d+(\.\d+)?x (faster|more|the)\b|speed-?up|how many times"
+PERF_COLS = ["fp4_tflops", "fp16_tflops", "fp32_tflops", "fp32_tflops_super", "ai_tops", "ai_tops_super"]
+PREC_COL = {"fp4": ["fp4_tflops"], "fp16": ["fp16_tflops"], "fp32": ["fp32_tflops"], "int8": ["ai_tops"], "fp8": []}
+
+
+def basis_of(name, col):
+    """What the source says about one performance figure. None = the datasheet does not say."""
+    p = BY_NAME[name]
+    text = p.get("ai_tops_basis") or "" if col.startswith("ai_tops") else ""
+    prec = {"fp4_tflops": "FP4", "fp16_tflops": "FP16"}.get(col) or ("FP32" if col.startswith("fp32") else None)
+    if not prec and (m := re.search(r"INT8|FP8|FP16|FP4", text)):
+        prec = m.group(0)
+    sp = re.search(r"sparse|dense", text, re.I)
+    mode = "Super" if col.endswith("_super") else (m.group(0) if (m := re.search(r"Base|Super|MAXN", text)) else None)
+    return {"precision": prec, "sparsity": sp.group(0).lower() if sp else None,
+            "unit": "TFLOPS" if "tflops" in col else "TOPS", "mode": mode}
+
+
+GAP = {"precision": "precision", "sparsity": "dense/sparse basis", "mode": "power mode"}
+
+
+def and_list(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def describe_figure(name, col):
+    """'FP4 TFLOPS; dense vs sparse and power mode not stated'"""
+    b = basis_of(name, col)
+    said = " ".join(x for x in (b["precision"], b["unit"], b["sparsity"] and f"({b['sparsity']})",
+                                b["mode"] and f"{b['mode']} mode") if x)
+    unknown = [GAP[k] for k in ("precision", "sparsity", "mode") if not b[k]]
+    return f"stated as {said}" + (f"; {and_list(unknown)} not stated" if unknown else "")
+
+
+def perf_metric(q, names):
+    """'dense FP4 TFLOPS of the Thor T5000': give a value only when the source confirms every qualifier asked for."""
+    prec = (m.group(1) if (m := re.search(r"\b(fp4|fp8|fp16|fp32|int8)\b", q)) else None)
+    sparsity = "dense" if re.search(r"\bdense\b", q) else "sparse" if re.search(r"\bsparse\b", q) else None
+    unit = "TFLOPS" if "tflops" in q else "TOPS" if re.search(r"\btops\b", q) else None
+    asked = " ".join(x for x in (sparsity, prec and prec.upper(), unit) if x)
+    lines, ok, head = [], 0, []
+    for n in names:
+        cols = PREC_COL.get(prec) if prec else [c for c in PERF_COLS if unit is None or basis_of(n, c)["unit"] == unit]
+        col = next((c for c in cols or [] if BY_NAME[n].get(c) is not None), None)
+        if col is None:
+            stated = [f"{c} = {cite_cell(n, c)}" for c in PERF_COLS if BY_NAME[n].get(c) is not None]
+            head.append(f"{short(n)}: no {asked or 'such'} figure in its datasheet")
+            lines.append(f"- {short(n)}: no {asked} figure stated. Stated figures: " + ("; ".join(stated) or "none"))
+            continue
+        b = basis_of(n, col)
+        gaps = [w for w, want, have in (("the precision", prec and prec.upper(), b["precision"]),
+                                         (f"whether it is {sparsity}", sparsity, b["sparsity"]),
+                                         ("the unit", unit, b["unit"])) if want and have != want]
+        if not gaps:
+            ok += 1
+            head.append(f"{short(n)}: {BY_NAME[n][col]:,g} {asked}, as the datasheet states it")
+            lines.append(f"- {short(n)}: {col} = {cite_cell(n, col)} ({describe_figure(n, col)})")
+        else:
+            head.append(f"I can't confirm a {asked} figure for the {short(n)}: its datasheet does not establish "
+                        f"{and_list(gaps)}")
+            lines.append(f"- {short(n)}: closest stated figure {col} = {cite_cell(n, col)} ({describe_figure(n, col)}). "
+                         f"Not confirmed as {asked}.")
+    status = "answered" if ok == len(names) else "partial" if ok or lines else "not_in_data"
+    return Answer(status, "; ".join(head) + ".\n" + "\n".join(lines), ["perf_basis"], products=names)
+
+
+CARRIER = (r"(same|shared?|identical|matching) (form[- ]factor|connector|footprint)|interchangeab|drop-in|"
+           r"share (a|the|one) carrier|same carrier")
+
+
+def carrier_compat():
+    """'Can two modules with the same form factor share a carrier?': no, not on form factor alone."""
+    groups = {}
+    for n, p in BY_NAME.items():
+        if p["category"] == "Module" and p.get("form_factor"):
+            groups.setdefault(p["form_factor"], []).append(n)
+    lines = ["Not on form factor alone. A shared form factor means the module fits the same connector and outline, "
+             "but no datasheet here establishes pin, power or I/O compatibility for a whole group, so verify the carrier's "
+             "pinout, power delivery and I/O against each module's design guide before a swap."]
+    for ff, ns in groups.items():
+        if len(ns) > 1:
+            cites = "; ".join(f"{short(n)} [{BY_NAME[n]['source_file']} {CAT.fact(BY_NAME[n], 'form_factor').source.split()[0]}]"
+                              for n in ns)
+            lines.append(f"- Same form factor, {ff}: {cites}")
+    stated = [n for n in BY_NAME if BY_NAME[n].get("pin_compatible_with")]
+    lines += [f"- Stated pin compatibility: {short(n)}: pin_compatible_with = {cite_cell(n, 'pin_compatible_with')}"
+              for n in stated] or ["- No datasheet states pin compatibility."]
+    lines.append("Even where pin compatibility is stated, check power-supply range, thermal design and which carrier "
+                 "interfaces each module actually drives.")
+    return Answer("partial", "\n".join(lines), ["carrier"])
+
+
+def perf_ratio(raw, q, names):
+    """'Can I divide Thor's 2,070 by Orin's 275?': say what each number is before saying whether the ratio means anything."""
+    numbers = [float(x.replace(",", "")) for x in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", raw)]
+    words = [w for w in ("thor", "orin", "xavier", "nano", "igx", "agx", "nx") if re.search(rf"\b{w}\b", q)]
+    pool = names or [n for n in BY_NAME if any(re.search(rf"\b{w}\b", n.lower()) for w in words)] or list(BY_NAME)
+    figs = []                                       # (number, product, column)
+    for x in numbers:
+        hits = [(n, c) for n in pool for c in PERF_COLS if BY_NAME[n].get(c) == x]
+        hits.sort(key=lambda h: (BY_NAME[h[0]]["category"] != "Module", h[0]))
+        if hits:
+            figs.append((x, *hits[0]))
+    if len(figs) < 2 and len(names) == 2:
+        figs = [(BY_NAME[n].get("ai_tops"), n, "ai_tops") for n in names if BY_NAME[n].get("ai_tops")]
+    if len(figs) < 2:
+        return None
+    (x, a, ca), (y, b, cb) = figs[:2]
+    ba, bb = basis_of(a, ca), basis_of(b, cb)
+    differ = [k for k in ("precision", "unit", "sparsity", "mode") if ba[k] and bb[k] and ba[k] != bb[k]]
+    unknown = [k for k in ("precision", "sparsity", "mode") if not ba[k] or not bb[k]]
+    same = not differ and not unknown
+    if same:
+        head = (f"Yes, as a ratio of published peaks: {x:,g} / {y:,g} ≈ {x / y:.1f}×, and both figures share the same basis. "
+                "Real throughput still depends on the model, memory bandwidth and software.")
+    else:
+        why = ([f"they are different measures (the {and_list(differ)} differ)"] if differ else []) + \
+              ([f"the datasheets leave the {and_list(GAP[k] for k in unknown)} unstated for at least one of them"] if unknown else [])
+        head = (f"No. {x:,g} and {y:,g} alone don't establish a speedup: " + ", and ".join(why) + ".")
+    lines = [head,
+             f"- {short(a)}: {ca} = {cite_cell(a, ca)} ({describe_figure(a, ca)})",
+             f"- {short(b)}: {cb} = {cite_cell(b, cb)} ({describe_figure(b, cb)})"]
+    if not same:
+        like = [(n, c) for n, c in ((a, "ai_tops"), (b, "ai_tops")) if BY_NAME[n].get(c)]
+        if len(like) == 2 and (ca, cb) != ("ai_tops", "ai_tops"):
+            r = BY_NAME[a]["ai_tops"] / BY_NAME[b]["ai_tops"]
+            lines.append(f"Closest like-for-like pair in the catalog: TOPS {BY_NAME[a]['ai_tops']:,g} vs {BY_NAME[b]['ai_tops']:,g} "
+                         f"(≈{r:.1f}×), but that ratio is only valid if both use the same precision and sparsity, "
+                         f"which the datasheets do not confirm.")
+        lines.append("To compare throughput, benchmark your model on both at the same precision and power mode.")
+    return Answer("answered", "\n".join(lines), ["perf_ratio"], products=[a, b])
+
+
 def ask(q, session: Session):
     raw = q
     q = re.sub(r"\bCAN\b|\b[Cc][Aa][Nn][- ]?[Bb][Uu][Ss]\b", "canbus", q)
@@ -626,6 +771,13 @@ def ask(q, session: Session):
             return Answer("not_in_data", f"Not stated in the datasheets: {topic}. I won't guess; an engineer or Sales can "
                           "confirm.\n" + "\n".join(extra), ["not_in_data"], products=names)
 
+    if not names and re.search(CARRIER, q) and re.search(r"carrier|swap|interchang|drop-in|share|compatib|replace", q):
+        return carrier_compat()
+    if re.search(RATIO, q) and (hit := perf_ratio(raw, q, names)):
+        return hit
+    if names and re.search(PERF_WORDS, q):
+        return perf_metric(q, names)
+
     family_wide = family and not names and re.search(
         r"\b(rank|sort|order|compare|all|both|each|every|list|which (one|of them)|vs\.?|versus)\b|"
         r"\b\w+est\b|\bmost\b|\bleast\b|\bmodules\b|\bboards?\b|\bproducts\b", q)
@@ -655,6 +807,17 @@ def ask(q, session: Session):
     use_case = next(((pat, uc) for pat, uc in USE_CASES.items() if re.search(pat, q)), None)
     refine = bool(re.search(r"\b(those|these|them|of those|still)\b", q)) and bool(session.shortlist)
 
+    if new_reqs and not names:
+        # Preserve unparsed engineering conditions in compound shortlist requests.
+        clauses = re.split(r"\band\b|,", qx)
+        unchecked = [c.strip(" .?!") for c in clauses
+                     if re.search(QUANTITY + r"|\b(?:must|required|mandatory|certified)\b", c)
+                     and not re.fullmatch(r"\s*(?:(?:both|all) )?(?:mandatory|required)[.!? ]*", c)
+                     and not requirements(c)]
+        if unchecked:
+            return Answer("clarify", "I can check " + ", ".join(v[0] for v in new_reqs.values()) +
+                          ". I could not verify this condition: " + "; ".join(unchecked) +
+                          ". Please clarify it before I recommend a product.", ["clarify"])
     if not names and re.search(BUDGET, q):
         status, lines, short_ = budget(q)
         return Answer(status, "\n".join(lines), ["budget"], short_, short_[:1])
@@ -686,6 +849,13 @@ def ask(q, session: Session):
     if refine and not names:                        # "which of those ...": narrow the shortlist
         session.constraints.update(new_reqs)
         return use_case_answer(session, set(session.shortlist))
+    if names and new_reqs.keys() & {"cold", "hot"} and re.search(
+            r"super mode|all ports|full load|under load", q):
+        _, evidence = lookup(names, ["operating_temp_min_c", "operating_temp_max_c",
+                                     "operating_temp_condition"], q)
+        return Answer("partial", "The catalog does not verify that temperature at the requested load or mode. "
+                      "Confirm the combined operating conditions with the manufacturer.\n" +
+                      "\n".join(evidence), ["thermal_conditions"], products=names)
     if names and (cols or new_reqs):                # question about specific product(s)
         cols = cols + [c for _, cs, _ in new_reqs.values() for c in ([cs] if isinstance(cs, str) else cs) if c not in cols]
         status, lines = lookup(names, cols, q)
@@ -694,10 +864,12 @@ def ask(q, session: Session):
                 vals = [BY_NAME[n].get(c) for c in ([cs] if isinstance(cs, str) else cs)]
                 verdict = "not stated" if all(v is None for v in vals) else "yes" if test(*vals) else "no"
                 lines.insert(0, f"{short(n)} — {label}? {verdict}")
+                if verdict == "not stated" and status == "answered":
+                    status = "partial"          # related values are stated, the requirement itself is not
         return Answer(status, "\n".join(lines), ["lookup"], None, names)
     if new_reqs:                                    # standalone search: a new topic
         session.constraints, session.use_case, session.rank = dict(new_reqs), None, None
-        session.categories = cats_q or (SYSTEMS if new_reqs.keys() & {"poe", "cameras", "gmsl", "can", "din", "voltage", "rail"} else None)
+        session.categories = cats_q or (SYSTEMS if new_reqs.keys() & {"poe", "cameras", "gmsl", "mipi", "can", "din", "voltage", "rail"} else None)
         status, lines, passed = run_filter(session.constraints, session.categories)
         return Answer(status, "\n".join(lines), ["filter"], passed, passed[:1])
     if cols and not names and session.products and re.search(r"what about|how about|and the|what's the|what is the", q):

@@ -1,8 +1,9 @@
-# Demo Pack: NVIDIA Marketplace product Q&A agent
+# Demo Pack: NVIDIA Marketplace catalog assistant (rules-based)
 
 **Prospect:** NVIDIA Marketplace (Jetson modules, developer kits and partner systems)
 **On the call:** Director of Applications Engineering and 2 people from Sales
-**Goal of the call:** show that an agent built on their own datasheets answers product questions correctly, cites the page for every number, and says so when the answer is not in the data. Then agree on a pilot.
+**What we show:** a **rules-based catalog assistant** (Part II). It reads the Excel catalog built from their datasheets, parses each question with fixed rules (no language model), and answers only from cited catalog values. In production, an LLM would take over the parsing and wording; the numbers would still come only from the cited catalog.
+**Goal of the call:** show that an assistant built on their own datasheets answers product questions correctly, cites the page for every number, and says so when the answer is not in the data. Then agree on a pilot.
 
 ---
 
@@ -40,82 +41,113 @@ Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came fro
 
 ## 3. The 5 demo queries
 
-Run them in this order. Each shows a different type of question, and the last shows what the agent does when it doesn't know. The answers below are the agent's actual output (`python -m agent.run_demo`, saved in `research/demo_query_results.md`).
+Run them in this order. Each shows a different type of question, and the last shows what the assistant does when it doesn't know.
+
+**The answers below are copied unedited from the live web app** (https://fde-catalog-demo.vercel.app, tab "Ask the catalog", which calls `/api/ask`), captured on 10 December 2026. Anything that is not in the assistant's reply is under **Say**: that is context the presenter adds, not something the assistant claims.
 
 ### Q1. Lookup with source *(convinces the Director: "can I trust the numbers?")*
 **Ask:** "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?"
-**Answer:** **85 °C maximum thermal transfer plate (TTP) temperature**, from `NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf`, page 1, spec table ("85 °C"). This is the temperature of the module's cooling plate, not the air around it. The enclosure and heatsink design decide the ambient rating.
-**Talk track:** Open the PDF at page 1 and show the value live. Point out that the agent kept plate temperature and ambient temperature apart; a generic chatbot often treats them as the same thing.
+
+> According to its datasheet, the **Jetson AGX Orin Industrial** has max TTP temperature 85 °C.
+>
+> **From the datasheets:**
+> - Jetson AGX Orin Industrial: max TTP temperature: 85 °C  · _Jetson AGX Orin Industrial datasheet, p.1_
+>
+> _I can compare it with another product or check it against your requirements._
+
+**Say:** Open the PDF at page 1 and show the 85 °C live. Then add: TTP is the module's thermal transfer plate, not the air around it; the enclosure and heatsink decide the ambient rating. The assistant reports the spec under its own name and doesn't turn it into an ambient rating.
 
 ### Q2. Comparison *(convinces engineers: "it understands our products")*
 **Ask:** "Compare the Jetson Orin Nano 8GB with the Jetson Orin NX 16GB."
 
-| Spec | Orin Nano 8GB | Orin NX 16GB |
-|---|---|---|
-| AI TOPS: base / Super mode | 40 / 67 | 100 / 157 |
-| Memory | 8 GB, 68 GB/s (102 Super) | 16 GB, 102 GB/s |
-| CUDA / Tensor cores | 1024 / 32 | 1024 / 32 |
-| NVDLA engines | 0 | 2 |
-| CPU cores | 6 | 8 |
-| Power: base / Super max | 7–15 W / 25 W | 10–25 W / 40 W |
-| Form factor | 260-pin SO-DIMM | 260-pin SO-DIMM |
+> Main differences between **Jetson Orin Nano 8GB** and **Jetson Orin NX 16GB**: AI performance 40 TOPS vs 100 TOPS; AI performance in Super mode 67 TOPS vs 157 TOPS; memory 8 GB vs 16 GB. Both list the same form factor. Confirm pinout, power and I/O support in the carrier design guide before a swap.
+>
+> **From the datasheets:**
+> - AI performance: 40 TOPS vs 100 TOPS
+> - AI performance in Super mode: 67 TOPS vs 157 TOPS
+> - FP32 compute: not stated vs 1.88 TFLOPS
+> - Memory: 8 GB vs 16 GB
+> - Memory bandwidth: 68 GB/s vs 102 GB/s
+> - CUDA cores: 1024 vs 1024
+> - DLA engines: 0 vs 2
+> - Lowest power mode: 7 W vs 10 W
+> - Highest power mode: 15 W vs 25 W
+> - Form factor: 260-pin SO-DIMM (69.6x45mm) vs 260-pin SO-DIMM (69.6x45mm)
+> Sources: Jetson Orin Nano 8GB p.1–2, Jetson Orin NX 16GB p.1–2. Ratios are published peaks, not model speed.
 
-All values are from page 1 of each datasheet.
-**Answer, in words:** The NX has 2.5× the base TOPS, twice the memory and 2 NVDLA engines (the Nano has none), but draws more power. Both use the same 260-pin connector. **Pin compatibility is not stated** in either datasheet, and the same connector does not guarantee a drop-in swap.
-**Talk track:** The agent always gives the mode (base or Super) with each number, and won't claim the two are drop-in compatible just because the connector matches.
+**Say:** Every number carries its mode (base or Super). Point at the last sentence: same form factor is not treated as a drop-in swap; it tells the engineer to confirm pinout, power and I/O.
 
 ### Q3. Search with 5 requirements *(convinces Sales: "customers find the right product")*
 **Ask:** "I need a fanless box that runs at −20 °C, has 5G, takes at least 2 cameras and runs on 24 V."
-**Answer:**
-- **Vecow EAC-2100 meets all 5** and is **Active**: fanless, −20 to 65 °C, 5G, 6 cameras, 9–50 V.
-- **Seeed reComputer J2012 also meets all 5 but is EOL**, so it should not be recommended for a new design.
-- **Aetina AIB-MN33-S1 can't be confirmed:** its cooling is not stated.
-- **Neousys NRU-120S and AI Blox MX1010-1 drop out:** they have 4G/LTE, not 5G.
 
-Sources: the spec tables on pages 1–2 of each datasheet. The camera total adds up the MIPI, GMSL and PoE ports.
-**Talk track:** A value that isn't stated is never counted as a pass. That is how the agent avoids recommending something it can't back up.
+> 2 products meet the checked requirements (≥ 2 cameras, runs at -20 °C, accepts 24 V, 5G, fanless). I'd go with **Vecow EAC-2100**. Seeed Studio reComputer Industrial J2012 also qualifies but is end-of-life, so avoid for new designs.
+>
+> **From the datasheets:**
+> - Seeed Studio reComputer Industrial J2012: ⚠️ meets them, but end-of-life (≥ 2 cameras ✓ 3; runs at -20 °C ✓ -20; accepts 24 V ✓ 12/24; 5G ✓ 5G; fanless ✓ Fanless)  · _Seeed Studio reComputer Industrial J2012 datasheet_
+> - Vecow EAC-2100: ✅ meets them (≥ 2 cameras ✓ 6; runs at -20 °C ✓ -20; accepts 24 V ✓ 9/50; 5G ✓ 5G; fanless ✓ Fanless)  · _Vecow EAC-2100 datasheet_
+> - Aetina AIB-MN33-S1: UNKNOWN (≥ 2 cameras ✓ 4; runs at -20 °C ✓ -25; accepts 24 V ✓ 12/24; 5G ✓ 5G; fanless ? not stated)  · _Aetina AIB-MN33-S1 datasheet_
+> Can't tell (requirement not stated in datasheet): Aetina AIB-MN33-S1
+>
+> _Want me to check the Vecow EAC-2100 against more requirements, or explain any of these specs?_
+
+**Say:** A value that isn't stated is never counted as a pass: the Aetina stays UNKNOWN because its cooling is not stated. The EOL Seeed box qualifies but is not recommended.
 
 ### Q4. Recommendation from a use case *(convinces Sales: protecting revenue)*
 **Ask:** "I'm building a warehouse robot with 4 cameras. What should I use?"
-**Answer:** Start with the **Aetina AIB-MN33-S1**:
-- 4 camera inputs (2 MIPI + 2 PoE)
-- 70 TOPS (117 in Super mode)
-- CAN bus for the motor controllers
-- 12–24 V input, 164 g, Active
 
-Alternatives:
-- **Vecow EAC-2100:** more cameras (6), but a 1,300 g fanless box.
-- **Neousys NRU-120S:** 4 PoE ports, but it is **EOL**.
-- **Own carrier board:** the Orin NX 16GB module gives the most headroom in that size.
+> 2 products meet the checked requirements (not EOL, ≥ 4 cameras). I'd go with **Aetina AIB-MN33-S1** (or Vecow EAC-2100).
+>
+> **From the datasheets:**
+> For a mobile robot: cameras, CAN bus, battery voltage, weight.
+> Recommendation: Aetina AIB-MN33-S1 — 164 g, 70 TOPS (117 Super), 5G, max power consumption 78 W.
+> - Aetina AIB-MN33-S1: ✅ meets them (not EOL ✓ Active; ≥ 4 cameras ✓ 4)  · _Aetina AIB-MN33-S1 datasheet_
+> - Vecow EAC-2100: ✅ meets them (not EOL ✓ Active; ≥ 4 cameras ✓ 6)  · _Vecow EAC-2100 datasheet_
+> - IGX Thor Developer Kit Mini: UNKNOWN (not EOL ? not stated; ≥ 4 cameras ? not stated)  · _IGX Thor Developer Kit Mini datasheet_
+> - Jetson Orin Nano Super Developer Kit: UNKNOWN (not EOL ? not stated; ≥ 4 cameras ? not stated)  · _Jetson Orin Nano Super Developer Kit datasheet_
+> - IGX Orin 700: UNKNOWN (not EOL ? not stated; ≥ 4 cameras ? not stated)  · _IGX Orin 700 datasheet_
+> - AI Blox Blox - MX1010-1: UNKNOWN (not EOL ? not stated; ≥ 4 cameras ? not stated)  · _AI Blox Blox - MX1010-1 datasheet_
+> Can't tell (requirement not stated in datasheet): IGX Thor Developer Kit Mini, Jetson Orin Nano Super Developer Kit, IGX Orin 700, AI Blox Blox - MX1010-1
+>
+> _Want me to compare the top two, or add a requirement (fanless, temperature, 5G, power)?_
 
-Open points for an engineer: the Aetina's module (Orin NX 8GB) has no datasheet in the set, and its cooling and IP rating are not stated.
-**Talk track:** It recommends, explains why, avoids the EOL product, and lists what an engineer still needs to confirm.
+**Say:** It recommends, says why, and lists what it couldn't check (UNKNOWN rows). Then add what an engineer would ask next: CAN bus and 12–24 V input for the motor side, and the Aetina's module (Orin NX 8GB) has no datasheet in this set. Follow up live with "Which of those has CAN bus?" to show memory.
 
 ### Q5. Not in the data *(convinces the Director: "it doesn't make things up")*
 **Ask:** "How many cameras can the Jetson Orin NX 16GB module support?"
-**Answer:** **Not stated.** 0 of the 12 module datasheets give a camera or camera-lane count, so the agent won't guess. The number depends on the carrier board. Systems built on these modules do list theirs; for example, the Aetina (Orin NX 8GB) takes 4. The module limit is in NVIDIA's design guide, which should be added to the catalog.
-**Talk track:** This is the answer that wins the Director. A generic chatbot would give a confident number here.
+
+> The Jetson Orin NX 16GB datasheet doesn't state that.
+>
+> **From the datasheets:**
+> - Jetson Orin NX 16GB: not stated in its datasheet
+> Not stated in the datasheets. I won't guess; an engineer can confirm.
+
+**Say:** No module datasheet in the set gives a camera count; it depends on the carrier board and is in NVIDIA's design guide, which would be added to the catalog in a pilot. A generic chatbot would give a confident number here.
 
 ### Backup queries (if there's time, or if they ask "can it handle…")
-| Ask | What it shows |
+Replies to these were also checked on the live app on 10 December 2026.
+
+| Ask | What the assistant does |
 |---|---|
-| "Which boxes work at −20 °C?" → "Which of those are fanless?" → "Which is still Active?" | Memory across follow-ups: 5 boxes, then 3, then **Vecow EAC-2100** |
-| "The T4000 says over 4× AGX Orin. Is that right?" | Compared like for like it is **2.2×** (600 vs. 275 INT8 TOPS). The 4× most likely compares FP4 with INT8. |
-| "Neousys says 22 TOPS but the AGX Xavier datasheet says 32. Which is right?" | It flags the conflict: 22 is INT8 dense (Neousys), 32 is NVIDIA's figure, and both should be quoted with their source. |
-| "I need 4 PoE cameras and an Active product" | No exact match: Neousys (4 PoE) is EOL. It suggests relaxing to 2 PoE ports (Aetina, Vecow). |
-| "Since the Orin Nano 8GB has 2 NVDLA engines…" | It corrects the user: the datasheet says **0**. |
-| "Price of the Vecow?" / "MTBF?" / "warranty?" | **Not stated**: it refuses rather than guessing. |
+| "Which boxes work at −20 °C?" → "Which of those are fanless?" → "Which is still Active?" | Memory across follow-ups: the shortlist narrows to the **Vecow EAC-2100** |
+| "The T4000 says over 4× AGX Orin. Is that right?" | Like for like it is **2.2×** (600 vs. 275 TOPS); the 4× most likely compares FP4 TFLOPS with INT8 TOPS |
+| "What is the Thor T5000's dense FP4 performance in TFLOPS?" | **Won't confirm it.** The datasheet gives 2,070 FP4 TFLOPS but never says dense or sparse, so it shows that figure as "not confirmed as dense" |
+| "Can I divide Thor's 2,070 by Orin's 275 to compare AI throughput?" | **"No."** 2,070 is FP4 TFLOPS (sparsity and power mode not stated), 275 is INT8 TOPS (sparse); different measures. Suggests benchmarking at the same precision and power mode |
+| "I need two MIPI camera inputs and two PoE ports." | **Aetina AIB-MN33-S1**, with both checks shown separately (2 MIPI ✓, 2 PoE ✓); products that don't state MIPI stay UNKNOWN |
+| "Can two modules with the same form factor share a carrier board?" | **"Not on form factor alone."** Lists the modules per connector and the one stated pin-compatibility claim; tells the engineer to verify pinout, power and I/O |
+| "Which systems are fanless and support 10 gigabit optical networking?" | Asks for clarification: it can check fanless but not the 10-gigabit optical condition, so it won't recommend on half the requirements |
+| "Since the Orin Nano 8GB has 2 NVDLA engines…" | Corrects the user: the datasheet says **0** |
+| "Price of the Vecow?" / "MTBF?" / "warranty?" | **Not stated**: it refuses rather than guessing |
 
 ---
 
 ## 4. Why this beats a generic chatbot: traps in their own datasheets
 
-| Trap | What a generic chatbot would say | What the agent says |
+| Trap | What a generic chatbot would say | What the assistant says (live app) |
 |---|---|---|
-| The T4000 description claims "over 4× AGX Orin AI compute" | "4× faster" | 2.2× when compared like for like (INT8 600 vs. 275). The claim mixes FP4 and INT8. |
+| The T4000 description claims "over 4× AGX Orin AI compute" | "4× faster" | About 2.2× on the stated TOPS (600 vs. 275). The 4× most likely compares FP4 TFLOPS with INT8 TOPS; the T4000's TOPS basis is not stated, so it says "published peaks only". |
 | AGX Xavier 32GB: 32 TOPS (NVIDIA) vs. 22 TOPS (Neousys, which uses that module) | One of the two numbers | Both numbers, with their source and basis (22 is dense INT8) |
 | The only box with 4 PoE camera ports (Neousys) is EOL | Recommends it | Flags EOL and offers alternatives |
-| Module TTP 85 °C vs. ambient temperature | "Works at 85 °C" | Plate temperature is not air temperature |
+| Module TTP 85 °C vs. ambient temperature | "Works at 85 °C" | Asked about 85 °C ambient, it says the datasheet doesn't confirm that and shows the 85 °C max TTP (plate) temperature instead |
 | Base vs. Super mode (Orin NX: 100 vs. 157 TOPS, 25 vs. 40 W) | Mixes them | Gives the mode with every number |
 
 ---
@@ -153,7 +185,7 @@ Open points for an engineer: the Aetina's module (Orin NX 8GB) has no datasheet 
 | A1 | The datasheets are correct as published. Conflicts are flagged, not resolved. | The agent cites; it doesn't overrule. |
 | A2 | The 20 PDFs represent their library. | Other layouts need parser work. The README lists what breaks. |
 | A3 | ROI figures are placeholders: 5 engineers, 4 h/day, 50% answered, $100/h. | Replace them with the answers to questions 1–4. |
-| A4 | TOPS are published peaks. Rankings use base mode unless Super is asked for, and sparse vs. dense is stated for only 2 products. | Close TOPS rankings are not reliable. The agent says so. |
+| A4 | TOPS are published peaks. Rankings use base mode unless Super is asked for, and sparse vs. dense is stated for only 3 products. | Close TOPS rankings are not reliable. The agent says so. |
 | A5 | Camera totals for boxes = MIPI + GMSL + PoE ports. | PoE ports are assumed to be used for cameras. |
 | A6 | EOL products are not recommended for new designs, only offered as "EOL, here's the replacement". | This protects Sales from quoting dead parts. |
 | A7 | A value that isn't stated is never counted as a pass in a search. | The agent may say "can't tell" rather than include a product. |

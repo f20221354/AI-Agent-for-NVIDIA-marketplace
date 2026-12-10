@@ -135,12 +135,14 @@ def lead(q, a):
     t = tools[0] if tools else ""
     sl = a.shortlist or []
 
+    if t in ("perf_basis", "perf_ratio", "carrier"):   # the handler already wrote the direct answer as line 1
+        return first
     if t == "filter":
         reqs = next((l.split(":", 1)[1].strip() for l in text.splitlines() if l.startswith("Requirements:")), "your requirements")
         live = [n for n in sl if not is_eol(n)]
         eol = [A.short(n) for n in sl if is_eol(n)]
         if not sl:
-            return f"No product in the catalog meets all of your requirements ({reqs}). Below is what comes closest."
+            return f"No product in the catalog is confirmed to meet all checked requirements ({reqs}). Below is what comes closest."
         if not live:
             s = (f"Only the **{', '.join(eol)}** meets your requirement ({reqs}), and it's **end-of-life**, so I wouldn't "
                  f"quote it for a new design." if len(eol) == 1 else
@@ -155,8 +157,8 @@ def lead(q, a):
                           ", ".join(f"**{A.short(p['display_name'])}** ({p['camera_inputs_total']} camera inputs, "
                                     f"{p.get('poe_ports') or 0} of them PoE)" for p in alt) + ".")
             return s
-        s = (f"{len(sl)} products meet your requirements ({reqs})." if len(sl) > 1 else
-             f"One product meets your requirements ({reqs}).")
+        s = (f"{len(sl)} products meet the checked requirements ({reqs})." if len(sl) > 1 else
+             f"One product meets the checked requirements ({reqs}).")
         s += f" I'd go with **{A.short(live[0])}**" + (f" (or {', '.join(A.short(n) for n in live[1:3])})" if len(live) > 1 else "") + "."
         if eol:
             s += f" {', '.join(eol)} also qualif{'ies' if len(eol) == 1 else 'y'} but {'is' if len(eol) == 1 else 'are'} end-of-life, so avoid for new designs."
@@ -191,7 +193,7 @@ def lead(q, a):
         s = f"Main differences between **{a1}** and **{b1}**: " + "; ".join(
             f"{label(c)} {fmt(c, x)} vs {fmt(c, y)}" for _, c, x, y in diffs[:3]) + "."
         if "form_factor" in same:
-            s += " They share the same connector, so one carrier board can take either (check power and I/O)."
+            s += " Both list the same form factor. Confirm pinout, power and I/O support in the carrier design guide before a swap."
         return s
 
     if t == "calculate" and "Same category, not EOL" in text and sl:
@@ -211,6 +213,12 @@ def lead(q, a):
     if t == "lookup" and a.products:
         if a.status == "not_in_data":
             return f"The {' and '.join(A.short(n) for n in a.products)} datasheet{'s don' if len(a.products) > 1 else ' doesn'}'t state that."
+        verdicts = re.findall(r"^(.+?) — (.+)\? (yes|no|not stated)$", text, re.M)
+        if verdicts:                                 # "can it run at 85 °C ambient?": the verdict comes first
+            say = {"yes": "Yes: the **{n}** datasheet confirms \"{r}\".",
+                   "no": "No: according to its datasheet, the **{n}** does not meet \"{r}\".",
+                   "not stated": "The **{n}** datasheet doesn't confirm \"{r}\", so I can't say yes. The related values it does state are below."}
+            return " ".join(say[v].format(n=n, r=r) for n, r, v in verdicts)
         if len(a.products) == 1:
             fs = [(c, v) for l in text.splitlines() for c, v, _ in facts_of(l) if c != "source_file"]
             if fs and not first.startswith(("Correction", "Pin")):
@@ -270,6 +278,8 @@ NEXT = {
     "filter": "Want me to compare the top two, or add a requirement (fanless, temperature, 5G, power)?",
     "lookup": "I can compare it with another product or check it against your requirements.",
     "rank": "Want this limited to modules or boxes, or ranked per watt instead?",
+    "perf_basis": "Want the other performance figures for it, or a comparison on the same basis?",
+    "perf_ratio": "Want a side-by-side of the stated figures, memory bandwidth and power for both?",
     "budget": "Tell me what you want to build and I'll check whether the starter kit is enough.",
 }
 
@@ -287,7 +297,7 @@ def render(q, a):
         body = [num_fix(l) for l in a.text.splitlines()]
         body = [humanize_line(l) if not l.startswith("- ") else l for l in body]
     else:
-        body = [humanize_line(l) for l in a.text.splitlines()
+        body = [humanize_line(l) for l in a.text.splitlines()[t in ("perf_basis", "perf_ratio", "carrier"):]
                 if not (head and l.startswith(("Requirements:", "Recommend:", "Every match is EOL")))]
     out = []
     if head:

@@ -1,13 +1,13 @@
 # Metrics
 
-Generated 2026-12-10 13:11 by `python -m evaluation.metrics`.
+Generated 2026-12-10 14:14 by `python -m evaluation.metrics`.
 
 ## Headline
 
 | Metric | Value |
 |---|---|
 | Extraction accuracy (table values on the cited PDF page) | 100.0% (501/501) |
-| Citation accuracy in answers (value on cited page) | 100.0% of 481 citations |
+| Citation accuracy in answers (value on cited page) | 100.0% of 473 citations |
 | Retrieval F1 (product sets, 14 queries, developer-phrased) | 1.0 (P 1.0, R 1.0) |
 | Ranking Hit@1 / MRR (7 queries, developer-phrased) | 100.0% / 1.0 |
 | Product-name resolution (developer-written variants) | 96.4% of 28 |
@@ -77,8 +77,8 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "clarify_correct_pct": 100.0,
   "status_mix": {
     "answered": 183,
-    "not_in_data": 30,
     "partial": 58,
+    "not_in_data": 30,
     "clarify": 8,
     "out_of_scope": 3
   },
@@ -94,8 +94,8 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "products": 20,
   "columns": 98,
   "spec_rows_extracted": 466,
-  "values_with_page": 597,
-  "run_seconds": 0.56,
+  "values_with_page": 598,
+  "run_seconds": 0.54,
   "extraction_check": {
     "checked": 501,
     "match": 501,
@@ -108,11 +108,11 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
     "title/other": 40,
     "derived": 77,
     "table": 501,
-    "description": 39
+    "description": 40
   },
   "data_quality": {
     "warning": 9,
-    "info": 36
+    "info": 37
   },
   "least_filled_columns": {
     "drive_bays_2_5in": 1,

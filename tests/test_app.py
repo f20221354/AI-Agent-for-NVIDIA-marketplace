@@ -23,7 +23,7 @@ class AppTestCase(unittest.TestCase):
         metrics = {m.label: m.value for m in at.metric}
         self.assertEqual(metrics["Products"], "20")
         self.assertEqual(metrics["Spec rows extracted"], "466")
-        self.assertEqual(metrics["Findings (err / warn / info)"], "0 / 9 / 36")
+        self.assertEqual(metrics["Findings (err / warn / info)"], "0 / 9 / 37")
         self.assertTrue(Path(at.session_state["built"]["path"]).exists())
 
     def test_chat_with_memory(self):

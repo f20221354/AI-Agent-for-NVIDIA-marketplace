@@ -137,7 +137,7 @@
     ],
     "expected": "answer",
     "must_contain": [
-      "36"
+      "37"
     ],
     "must_not_contain": [],
     "why": "Data_Quality sheet with 9 warnings and 36 info findings"

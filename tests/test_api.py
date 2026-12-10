@@ -28,6 +28,43 @@ class Api(unittest.TestCase):
         self.assertIn("end-of-life", r["html"])
         self.assertIn("Neousys_NRU_120S_datasheet.pdf", r["raw"])   # the checked, cited form is still there
 
+    def test_compound_shortlists_and_operating_conditions(self):
+        cases = [
+            ("Which modules reach at least 150 TOPS without exceeding a hard 25 W module power cap?",
+             "partial", "No product is confirmed"),
+            ("Find systems with two MIPI camera ports and two PoE ports, both mandatory.",
+             "answered", "Aetina AIB-MN33-S1: PASS (≥ 2 PoE ports ✓ 2; ≥ 2 MIPI camera inputs ✓ 2)"),
+            ("Which systems are fanless and support 10 gigabit optical networking?",
+             "clarify", "could not verify"),
+            ("Does Aetina guarantee 80 °C ambient operation in Super mode with all ports in use?",
+             "partial", "does not verify that temperature"),
+        ]
+        for question, status, expected in cases:
+            with self.subTest(question=question):
+                answer = self.c.post("/api/ask", json={"question": question}).json()
+                self.assertEqual(answer["status"], status)
+                self.assertIn(expected, answer["raw"] or answer["html"])
+
+    def test_performance_figures_keep_their_basis(self):
+        ask = lambda q: self.c.post("/api/ask", json={"question": q}).json()
+        r = ask("What is the Thor T5000's dense FP4 performance in TFLOPS?")
+        self.assertEqual(r["status"], "partial")                  # 2,070 FP4 TFLOPS: dense vs sparse never stated
+        self.assertIn("can't confirm a dense FP4 TFLOPS figure", r["raw"])
+        self.assertNotIn("ai_tops = 1035", r["raw"])
+        r = ask("What is the AGX Orin 64GB sparse INT8 TOPS?")       # every qualifier stated: give the number
+        self.assertEqual(r["status"], "answered")
+        self.assertIn("ai_tops = 275", r["raw"])
+        r = ask("Can I divide Thor's 2,070 by Orin's 275 to compare AI throughput?")
+        self.assertTrue(r["raw"].startswith("No. 2,070 and 275 alone don't establish a speedup"))
+        self.assertIn("fp4_tflops = 2070", r["raw"])
+        self.assertIn("INT8 TOPS (sparse)", r["raw"])
+
+    def test_same_form_factor_is_not_pin_compatibility(self):
+        r = self.c.post("/api/ask", json={"question": "Can two modules with the same form factor share a carrier board?"}).json()
+        self.assertEqual(r["status"], "partial")
+        self.assertIn("Not on form factor alone", r["html"])
+        self.assertIn("pinout, power delivery and I/O", r["html"])
+
     def test_memory_is_replayed_from_history(self):
         r = self.c.post("/api/ask", json={"history": ["Which boxes work at -20 °C?", "Which of those are fanless?"],
                                           "question": "And which of those is still active?"}).json()

@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-10 13:11",
+  "generated": "2026-12-10 14:14",
   "pipeline": {
     "pdfs": 20,
     "products": 20,
     "columns": 98,
     "spec_rows_extracted": 466,
-    "values_with_page": 597,
-    "run_seconds": 0.56,
+    "values_with_page": 598,
+    "run_seconds": 0.54,
     "extraction_check": {
       "checked": 501,
       "match": 501,
@@ -19,11 +19,11 @@
       "title/other": 40,
       "derived": 77,
       "table": 501,
-      "description": 39
+      "description": 40
     },
     "data_quality": {
       "warning": 9,
-      "info": 36
+      "info": 37
     },
     "least_filled_columns": {
       "drive_bays_2_5in": 1,
@@ -471,15 +471,15 @@
     "clarify_correct_pct": 100.0,
     "status_mix": {
       "answered": 183,
-      "not_in_data": 30,
       "partial": 58,
+      "not_in_data": 30,
       "clarify": 8,
       "out_of_scope": 3
     },
     "should_refuse_but_did_not": []
   },
   "grounding": {
-    "citations_checked": 481,
+    "citations_checked": 473,
     "page_matches_catalog_pct": 100.0,
     "value_found_on_pdf_page_pct": 100.0,
     "failures": []
@@ -488,6 +488,6 @@
     "questions": 283,
     "p50": 0.3,
     "p95": 0.5,
-    "max": 8.6
+    "max": 8.9
   }
 }
