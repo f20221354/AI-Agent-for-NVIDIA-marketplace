@@ -55,8 +55,8 @@ ALIASES = {  # specific mention -> one product
     "NVIDIA Jetson AGX Orin 64GB": ["agx orin 64gb", "agx orin 64 gb"],
     "NVIDIA Jetson AGX Orin Industrial": ["agx orin industrial", "orin industrial"],
     "NVIDIA Jetson AGX Orin 32GB": ["agx orin 32gb", "agx orin 32 gb"],
-    "NVIDIA Jetson Orin NX 16GB": ["orin nx 16gb", "orin nx 16 gb"],
-    "NVIDIA Jetson Orin Nano 8GB": ["orin nano 8gb module", "orin nano 8gb", "orin nano 8 gb", "orin nano module"],
+    "NVIDIA Jetson Orin NX 16GB": ["orin nx 16gb", "orin nx 16 gb", "nx 16gb"],
+    "NVIDIA Jetson Orin Nano 8GB": ["orin nano 8gb module", "orin nano 8gb", "orin nano 8 gb", "orin nano module", "nano 8gb"],
     "NVIDIA Jetson AGX Xavier 32GB": ["agx xavier 32gb", "agx xavier"],
     "NVIDIA Jetson Xavier NX 16GB": ["xavier nx 16gb", "xavier nx 16 gb"],
     "NVIDIA Jetson Nano": ["jetson nano"],
@@ -99,6 +99,10 @@ def find_products(q):
     found = sorted(found, key=found.get)                                  # order of mention
     for fam in sorted(FAMILIES, key=len, reverse=True):
         if re.search(rf"\b{fam}\b", text):
+            sizes = set(re.findall(r"\b(\d+)gb\b", text))
+            pick = [n for n in FAMILIES[fam] if any(n.lower().endswith(f" {s}gb") for s in sizes)]
+            if len(pick) == 1 and pick[0] not in found:        # "orin nx with 16gb of memory"
+                return found + pick, None, re.sub(rf"\b{fam}\b", " " * len(fam), text)
             return found, fam, text
     return found, None, text
 
@@ -113,7 +117,7 @@ ATTRS = [  # (pattern, columns)
     (r"\becc\b", ["ecc_memory"]),
     (r"poe (power )?budget|poe power|power per port|total poe", ["poe_budget_w", "poe_standard", "poe_ports"]),
     (r"power draw|power consumption", ["max_power_consumption_w", "power_max_w"]),
-    (r"(?<!poe )\bpower\b(?! budget| per port)|watt", ["power_min_w", "power_max_w", "power_super_max_w"]),
+    (r"(?<!poe )\bpower\b(?! budget| per port)|watt|\btdp\b", ["power_min_w", "power_max_w", "power_super_max_w"]),
     (r"temperature|\btemps?\b|thermal|°c|ambient|\bhot\b|\bcold", ["operating_temp_min_c", "operating_temp_max_c", "operating_temp_condition",
                                                 "module_ttp_max_c", "module_junction_max_c"]),
     (r"\blan\b|ethernet", ["ethernet_ports", "ethernet_max_gbps", "sfp_qsfp_ports", "poe_ports"]),
@@ -127,7 +131,8 @@ ATTRS = [  # (pattern, columns)
     (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete", ["lifecycle_status", "lifecycle_until_year"]),
     (r"\bip\d*\b|ip rating|waterproof", ["ip_rating"]),
     (r"fanless|cooling|\bfan\b", ["cooling"]),
-    (r"size|weight|dimension|how big|how heavy", ["length_mm", "width_mm", "height_mm", "weight_g"]),
+    (r"size|dimension|how big", ["length_mm", "width_mm", "height_mm", "weight_g"]),
+    (r"weight|weigh|how heavy|\bmass\b|\bgrams?\b|\bkg\b", ["weight_g"]),
     (r"jetpack|sdk|ros ?2|deepstream|isaac", ["sdk_support"]),
     (r"shock|vibration|mil-std", ["shock_rating", "vibration_rating", "certifications"]),
     (r"certif|railway|\btrains?\b|\bce\b|\bfcc\b", ["certifications"]),
@@ -146,7 +151,7 @@ ATTRS = [  # (pattern, columns)
 ]
 
 NOT_IN_DATA = [  # topics the 20 datasheets do not cover at all
-    (r"stock|lead time|deliver", "stock and lead times"),
+    (r"\bstock\b|lead time|deliver(y|ies)\b|ship(ping)? (time|date)|when can (we|i) get", "stock and lead times"),
     (r"warranty|\brma\b", "warranty / RMA terms"),
     (r"eccn|export control", "export classification (ECCN)"),
     (r"\bllm\b|fps|benchmark|streams at|inference speed|tokens", "benchmarks (model speed, fps)"),
@@ -170,6 +175,24 @@ def num(x):
     return float(x.replace(",", ""))
 
 
+NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+                "ten": 10, "eleven": 11, "twelve": 12, "sixteen": 16, "thirty-two": 32, "thirty two": 32, "sixty-four": 64,
+                "sixty four": 64, "a couple of": 2, "a pair of": 2, "a dozen": 12, "dozen": 12}
+
+
+def normalise(q):
+    """Same meaning, one spelling, so rules see 'four PoE cams' and '4 poe cameras' alike."""
+    q = re.sub(r"\s+", " ", q.replace("\u00a0", " ")).strip()
+    q = re.sub(r"\bpower[- ]over[- ]ethernet\b|\bpoe\+|\bpoe plus\b", "poe", q)
+    for w, n in sorted(NUMBER_WORDS.items(), key=lambda x: -len(x[0])):
+        q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|gmsl|usb|ethernet|lan|gb|gigs?|gigabytes?)\b)", str(n), q)
+    q = re.sub(r"\((\d+ ?gb)\)", r"\1", q)                                          # "orin nano (8gb)"
+    q = re.sub(r"(\d+) ?(?:gigs?|gigabytes?|gb)(?: of (?:memory|ram))?\b", r"\1gb", q)       # "16 gigs of memory"
+    q = re.sub(r"\b(nx|nano|agx orin|xavier)[- ]?(4|8|16|32|64)\b(?!gb| ?w\b| ?tops)", r"\1 \2gb", q)   # "nx16", "nano8"
+    q = re.sub(r"\bcams?\b|\bcamera\b(?! inputs?| lanes?| interface)", "cameras", q)
+    return q
+
+
 def requirements(q):
     """Requirements stated in this question: key -> (label, columns, test)."""
     r = {}
@@ -182,12 +205,16 @@ def requirements(q):
     if m := re.search(r"(under|below|less than|lighter than|at most|≤)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
         r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
-    if m := re.search(r"(\d+)\s*(?:\+|or more)?\s*poe cameras", q):
-        n = int(m.group(1))
+    if m := re.search(r"(\d+)\s*(?:\+|or more)?\s*(?:x\s*)?poe\+?(?:[- ](?:powered\s*)?(?:ip\s*)?(?:cameras|ports?|devices))?\b|"
+                      r"(\d+)\s*(?:ip\s*)?cameras\s*(?:over|via|with|using|on|through|from)\s*poe|(\d+)\s*ports? of poe", q):
+        n = int(m.group(1) or m.group(2) or m.group(3))
         r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
     elif m := re.search(r"(\d+)\s*(?:\+|or more)?\s*cameras|(?:at least|least)\s*(\d+)\s*cameras", q):
         n = int(m.group(1) or m.group(2))
-        r["cameras"] = (f"≥ {n} cameras", "camera_inputs_total", lambda v, n=n: v >= n)
+        if re.search(r"\bpoe\b", q):        # "poe ports for 4 cameras": the cameras are PoE-powered
+            r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
+        else:
+            r["cameras"] = (f"≥ {n} cameras", "camera_inputs_total", lambda v, n=n: v >= n)
     if m := re.search(r"(?<![\w-])[−-]\s?(\d+)\s*(?:°\s*c?|c\b|celsius|deg)", q):
         t = -num(m.group(1))
         r["cold"] = (f"runs at {t:g} °C", "operating_temp_min_c", lambda v, t=t: v <= t)
@@ -360,7 +387,7 @@ def use_case_answer(session, keep):
 SUPERLATIVES = [  # pattern -> (column, highest first?, label)
     (r"lightest|least heavy|lowest weight", "weight_g", False, "weight (g)"),
     (r"heaviest", "weight_g", True, "weight (g)"),
-    (r"fastest|most powerful|most (ai )?(performance|compute|tops)|highest (ai )?(performance|tops)|strongest", "ai_tops", True, "AI TOPS (base)"),
+    (r"fastest|beefiest|most capable|top[- ]end|high(est)?[- ]end|highest (\w+ ){0,2}tops|most powerful|most (ai )?(performance|compute|tops)|highest (ai )?(performance|tops)|strongest", "ai_tops", True, "AI TOPS (base)"),
     (r"slowest|least (ai )?(performance|tops)|lowest tops", "ai_tops", False, "AI TOPS (base)"),
     (r"most cameras|most camera inputs", "camera_inputs_total", True, "camera inputs"),
     (r"most (memory|ram)|biggest memory|largest memory", "memory_gb", True, "memory (GB)"),
@@ -373,7 +400,7 @@ SUPERLATIVES = [  # pattern -> (column, highest first?, label)
     (r"hottest|highest (operating )?temperature", "operating_temp_max_c", True, "max operating temp (°C)"),
     (r"most storage|biggest storage", "storage_gb", True, "storage (GB)"),
 ]
-BUDGET = r"cheap|cheapest|budget|inexpensive|affordable|low[- ]cost|beginner|learning|student|hobby|getting started|starter"
+BUDGET = r"cheap|cheapest|least expensive|lowest[- ](price|cost)|entry[- ]level|budget|inexpensive|affordable|low[- ]cost|beginner|learning|student|hobby|getting started|starter"
 
 
 def superlative(q, reqs, cats, pool=None):
@@ -442,7 +469,7 @@ def special(q, names):
         return "answered", ["Published peak TOPS ÷ max power of the same (base) mode, modules only:"] + \
             [f"- {short(p['display_name'])}: {r:.1f} TOPS/W ({p['ai_tops']} TOPS / {p['power_max_w']} W) [{p['source_file']} p.1]"
              for r, p in rows] + ["Peak figures, not measured model speed."], [p["display_name"] for _, p in rows]
-    if names and re.search(r"replace|replacement|successor|instead of", q):
+    if names and re.search(r"replace|replacement|successor|instead of|alternative|what now|migrat\w*|substitut\w*|swap\w* in|retired|no longer (available|sold|made)|what (should|do|can) (i|we) (use|buy|get|move to|switch to|migrate to)|upgrade from|move (on|away) from|swap (it|out)", q):
         p = BY_NAME[names[0]]
         cands = [x for x in CAT.products if x["category"] == p["category"] and x["lifecycle_status"] != "EOL"
                  and x is not p and (x["ai_tops"] or 0) >= (p["ai_tops"] or 0)]
@@ -450,9 +477,11 @@ def special(q, names):
             cands = [x for x in cands if x["ai_tops"]]
         cands.sort(key=lambda x: x["ai_tops"] or 0)
         return "answered", [f"{short(p['display_name'])}: lifecycle {p['lifecycle_status'] or 'not stated'}, "
-                            f"{p['ai_tops']} TOPS. Same category, not EOL, at least as fast:"] + \
+                            f"{str(p['ai_tops']) + ' TOPS' if p['ai_tops'] else 'TOPS not stated'}. "
+                            "Same category, not EOL, at least as fast:"] + \
             [f"- {short(x['display_name'])}: {x['ai_tops']} TOPS, lifecycle {x['lifecycle_status'] or 'not stated'} "
-             + (f"form factor {x['form_factor']} " if x['form_factor'] else "") + f"[{x['source_file']}]" for x in cands[:4]], None
+             + (f"form factor {x['form_factor']} " if x['form_factor'] else "") + f"[{x['source_file']}]" for x in cands[:4]], \
+            [x["display_name"] for x in cands[:4]]
     if names and re.search(r"step up|step down|next step|upgrade path", q):
         p = BY_NAME[names[0]]
         mods = sorted((x for x in CAT.products if x["category"] == "Module" and x["ai_tops"]), key=lambda x: x["ai_tops"])
@@ -560,7 +589,7 @@ def unknown_products(text, family):
 def ask(q, session: Session):
     raw = q
     q = re.sub(r"\bCAN\b|\b[Cc][Aa][Nn][- ]?[Bb][Uu][Ss]\b", "canbus", q)
-    q = q.lower().replace("–", "-")
+    q = normalise(q.lower().replace("–", "-"))
     if re.search(r"\b(start over|reset|new project)\b", q):
         session.reset()
         return Answer("answered", "OK, starting fresh.")

@@ -1,19 +1,19 @@
 # Metrics
 
-Generated 2026-12-10 12:51 by `python -m evaluation.metrics`.
+Generated 2026-12-10 13:11 by `python -m evaluation.metrics`.
 
 ## Headline
 
 | Metric | Value |
 |---|---|
 | Extraction accuracy (table values on the cited PDF page) | 100.0% (501/501) |
-| Citation accuracy in answers (value on cited page) | 100.0% of 403 citations |
+| Citation accuracy in answers (value on cited page) | 100.0% of 481 citations |
 | Retrieval F1 (product sets, 14 queries, developer-phrased) | 1.0 (P 1.0, R 1.0) |
 | Ranking Hit@1 / MRR (7 queries, developer-phrased) | 100.0% / 1.0 |
 | Product-name resolution (developer-written variants) | 96.4% of 28 |
 | Answered when it should have refused | 0 |
 | **Accuracy on unseen wording (first run, held-out v2)** | **75%** |
-| Latency p50 / p95 (rule-based router; an LLM step adds seconds) | 0.2 / 0.4 ms |
+| Latency p50 / p95 (rule-based router; an LLM step adds seconds) | 0.3 / 0.5 ms |
 
 **How to read this.** Extraction and citation accuracy are checked against the PDFs by an independent reader, so they hold for these 20 datasheets. Retrieval scores use gold sets computed separately with pandas, but the questions were phrased by the developer: they show the data layer returns the right products once a question is understood, not how well new wording is understood. For that, use the first-run held-out score (75%).
 
@@ -26,6 +26,7 @@ Generated 2026-12-10 12:51 by `python -m evaluation.metrics`.
 | Held-out v2 (40, independent agent) | 30/40 | 37/40 |
 | Business map (31 Director/business questions, written by me) | 31/31 | 31/31 |
 | Held-out Director (40, independent agent) | 26/40 | 40/40 |
+| Rephrasing (60 = 10 questions x 6 wordings, independent agent) | 41/60 (strict), 2/10 consistent | 60/60 |
 
 Only first runs estimate new wording. 'Now' is after fixes made with those questions in view.
 
@@ -68,16 +69,16 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
 
 ```
 {
-  "questions": 222,
+  "questions": 282,
   "refusal_recall_pct": 100.0,
   "refusal_precision_pct": 100.0,
   "answered_when_should_refuse": 0,
   "clarification_requests": 8,
   "clarify_correct_pct": 100.0,
   "status_mix": {
-    "answered": 137,
+    "answered": 183,
     "not_in_data": 30,
-    "partial": 44,
+    "partial": 58,
     "clarify": 8,
     "out_of_scope": 3
   },
@@ -94,7 +95,7 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "columns": 98,
   "spec_rows_extracted": 466,
   "values_with_page": 597,
-  "run_seconds": 0.55,
+  "run_seconds": 0.56,
   "extraction_check": {
     "checked": 501,
     "match": 501,

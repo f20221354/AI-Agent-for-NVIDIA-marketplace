@@ -39,6 +39,8 @@ FIRST_RUNS = [
      "note": "rules written with these in view: optimistic"},
     {"set": "Held-out Director (40, independent agent)", "first_run": "26/40", "first_pct": 65.0,
      "note": "best estimate for new Director/business wording"},
+    {"set": "Rephrasing (60 = 10 questions x 6 wordings, independent agent)", "first_run": "41/60 (strict), 2/10 consistent",
+     "first_pct": 68.3, "note": "same question, different words: robustness of the rule-based router"},
 ]
 
 
@@ -262,7 +264,8 @@ def compute(log=print):
     for name, items in (("probes", eval_heldout.PROBES),
                         ("heldout_v1", json.loads((ROOT / "tests" / "heldout_v1.json").read_text())),
                         ("heldout_v2", json.loads((ROOT / "tests" / "heldout_v2.json").read_text())),
-                        ("heldout_director", json.loads((ROOT / "tests" / "heldout_director.json").read_text()))):
+                        ("heldout_director", json.loads((ROOT / "tests" / "heldout_director.json").read_text())),
+                        ("rephrase", json.loads((ROOT / "tests" / "rephrase_set.json").read_text()))):
         out = []
         for it in items:
             a = ask_turns(it["turns"])
@@ -343,7 +346,7 @@ def to_markdown(m):
           "\n## Answer accuracy: first run vs now\n", "| Set | First run (untuned) | Now (seen) |", "|---|---|---|"]
     now = m["answer_sets"]
     key = {"Question map": "question_map", "Held-out v1": "heldout_v1", "Held-out v2": "heldout_v2",
-           "Business map": "business_map", "Held-out Director": "heldout_director"}
+           "Business map": "business_map", "Held-out Director": "heldout_director", "Rephrasing": "rephrase"}
     for fr in m["first_runs"]:
         k = next(v for n, v in key.items() if fr["set"].startswith(n))
         md.append(f"| {fr['set']} | {fr['first_run']} | {now[k]['passed']}/{now[k]['total']} |")

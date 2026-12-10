@@ -123,7 +123,7 @@ Not stated in the datasheet (5): Aetina AIB-MN33-S1, Neousys NRU-120S, Seeed Stu
 | H13 | comparison | which partner system can handle the hottest environment? | answer | answered | ✅ |  |
 | H14 | search | need a fanless system with 5G and CAN bus | answer | answered | ✅ |  |
 | H15 | search | looking for something that operates down to -25C and runs off a 24V supply | answer | answered | ✅ |  |
-| H16 | search | I need at least 4 PoE ports and a DisplayPort output | answer | partial | ✅ |  |
+| H16 | search | I need at least 4 PoE ports and a DisplayPort output | answer | answered | ✅ |  |
 | H17 | search | fanless box for a train project, needs EN50155 and has to run on 48V | answer | answered | ✅ |  |
 | H18 | search | which modules have 64GB or more memory but max power under 80W? | answer | answered | ✅ |  |
 | H19 | search | want an actively supported (not EOL) partner box with 5G and at least 4 camera inputs | answer | answered | ✅ |  |

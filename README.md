@@ -53,6 +53,7 @@ Uploaded PDFs are processed in a temporary folder on the server. They are never 
 | Trust | Citation accuracy in answers | 100% (392 citations) | Each `column = value [file p.N]` in every answer, checked against that PDF page |
 | Trust | Answered when it should refuse | 0 | Questions about missing or out-of-scope data that got a confident answer |
 | Understanding | **Unseen wording, first run** | **75%** (held-out v2) | Independent agent, before any tuning: the honest estimate |
+| Understanding | **Rephrasing, first run** | **68%** (41/60; 2 of 10 questions consistent) | 10 questions × 6 wordings by an independent agent. Now 60/60 after general fixes (name/size normalising, synonyms) |
 | Understanding | **Director / business wording, first run** | **65%** (held-out Director) | 40 questions about the tool itself (trust, ROI, pilot, data policy) plus 6 product traps; independent agent, before tuning |
 | Retrieval | Product-set P / R / F1 | 1.0 / 1.0 / 1.0 (14 queries) | Gold sets from separate pandas filters; developer-phrased questions |
 | Retrieval | Ranking Hit@1 / MRR | 100% / 1.0 (7 queries) | Ties count as correct; developer-phrased questions |
@@ -75,6 +76,7 @@ The retrieval questions were phrased by the developer. Their perfect scores show
 | `agent/tools.py` | Exact lookups, comparisons and filters over the Catalog sheet. Every value comes back with its file, page and original wording. A missing value is "unknown", never a pass. |
 | `agent/memory.py` | Session memory: the use case, requirements, shortlist and last product, so that follow-ups like "which of those are fanless?" or "what's its power draw?" work. |
 | `agent/about.py` | Answers the 31 Director and business questions from the Question Map (trust, accuracy, ROI, pilot, corrections, data policy…) with numbers read live from `research/metrics.json` and the catalog. Price, data policy and access are refused and routed to Rapidflare Sales. `python -m tests.eval_director` scores it. |
+| `agent/voice.py` | Presentation for the app: each reply opens with a direct answer (recommendation, top result, main differences), then the evidence in plain words with the datasheet page, then one next step. Templates over the same cited values, no language model; the raw `column = value [file p.N]` output stays in an expander and is what the tests check. |
 | `agent/glossary.py` | Plain-language definitions of 40 spec terms (TOPS, sparse vs dense, operating temperature, TTP, PoE, GMSL, IP rating, EOL…): what each is and why it matters for a buyer, followed by the catalog's cited range for that spec. Definitions are labelled as general background, not datasheet values. Try "glossary" or "what is TOPS?". |
 | `agent/search.py` | BM25 keyword search (plain Python) over descriptions and certifications, for questions no column answers. It says which words appear in no datasheet. |
 | `agent/ask.py` | A rule-based router that turns a question into tool calls. It stands in for the LLM so everything runs offline. In production the LLM does this parsing and writes the prose, and the numbers still come only from the tools. |

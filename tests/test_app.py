@@ -32,9 +32,11 @@ class AppTestCase(unittest.TestCase):
         at.chat_input[0].set_value("Which of those are fanless?").run()
         at.chat_input[0].set_value("And which of those is still active?").run()
         self.assertFalse(at.exception)
-        last = at.session_state["chat"][-1][1]
-        self.assertIn("Vecow EAC-2100: PASS", last)
-        self.assertNotIn("Seeed Studio reComputer Industrial J2012: PASS", last)
+        msg = at.session_state["chat"][-1]
+        raw, shown = msg[3], msg[1]
+        self.assertIn("Vecow EAC-2100: PASS", raw)
+        self.assertNotIn("Seeed Studio reComputer Industrial J2012: PASS", raw)
+        self.assertIn("I'd go with **Vecow EAC-2100**", shown)     # the reply leads with the answer
 
     def test_metrics_tab_renders(self):
         at = AppTest.from_file(APP, default_timeout=60).run()
@@ -46,7 +48,7 @@ class AppTestCase(unittest.TestCase):
     def test_not_stated_is_labelled(self):
         at = AppTest.from_file(APP, default_timeout=60).run()
         at.chat_input[0].set_value("How many cameras can the Jetson Orin NX 16GB module support?").run()
-        role, text, meta = at.session_state["chat"][-1]
+        role, text, meta = at.session_state["chat"][-1][:3]
         self.assertIn("Not stated", meta)
         self.assertIn("not stated", text.lower())
 

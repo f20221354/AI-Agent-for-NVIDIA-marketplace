@@ -17,6 +17,7 @@ import hashlib
 
 import agent.ask as agent
 from agent.memory import Session
+from agent.voice import render
 from ingest.__main__ import run as run_pipeline
 
 ROOT = Path(__file__).resolve().parent
@@ -152,11 +153,15 @@ with tab_ask:
                 ss.pending = ex
                 st.rerun()
 
-    for role, text, meta in ss.chat:
+    for msg in ss.chat:
+        role, text, meta = msg[:3]
         with st.chat_message(role):
             if meta:
                 st.caption(meta)
             st.markdown(text)
+            if len(msg) > 3 and msg[3]:
+                with st.expander("Raw catalog output (column = value [file page], as the tests check it)"):
+                    st.code(msg[3], language=None, wrap_lines=True)
 
     question = st.chat_input("Ask about a product, compare, or describe what you need…") or ss.pop("pending", None)
     if question:
@@ -164,9 +169,11 @@ with tab_ask:
         ss.session.remember(question, a)
         ss.chat.append(("user", question, None))
         # bullets stay a list; any other line becomes its own paragraph (so it doesn't join the last bullet)
-        body = "\n".join(l if l.lstrip().startswith(("- ", "1.", "2.", "3.", "4.", "5.")) else f"\n{l}\n"
-                         for l in a.text.splitlines())
-        ss.chat.append(("assistant", body, f"{STATUS_LABEL.get(a.status, a.status)} · tools: {', '.join(a.tools) or '-'}"))
+        shown = render(question, a)        # direct answer first, then the evidence in plain words
+        body = "\n".join(l if l.lstrip().startswith(("- ", "1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.")) else f"\n{l}\n"
+                         for l in shown.splitlines())
+        raw = a.text if shown != a.text else None
+        ss.chat.append(("assistant", body, f"{STATUS_LABEL.get(a.status, a.status)} · tools: {', '.join(a.tools) or '-'}", raw))
         st.rerun()
 
 # ---------------------------------------------------------------- tab 3: metrics
@@ -224,7 +231,7 @@ with tab_metrics:
         st.subheader("Answer accuracy: first run vs now")
         now = m["answer_sets"]
         key = {"Question map": "question_map", "Held-out v1": "heldout_v1", "Held-out v2": "heldout_v2",
-               "Business map": "business_map", "Held-out Director": "heldout_director"}
+               "Business map": "business_map", "Held-out Director": "heldout_director", "Rephrasing": "rephrase"}
         rows = []
         for fr in m["first_runs"]:
             k = next(v for n, v in key.items() if fr["set"].startswith(n))

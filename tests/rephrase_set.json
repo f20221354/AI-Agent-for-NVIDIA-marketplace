@@ -1,0 +1,812 @@
+[
+  {
+    "id": "R1-1",
+    "category": "base1",
+    "turns": [
+      "we need to run four PoE cameras off one unit, what do you recommend?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys",
+      "EOL"
+    ],
+    "must_not_contain": [
+      "Aetina AIB-MN33-S1: PASS"
+    ],
+    "why": "Only Neousys NRU-120S has 4 PoE ports; it is EOL"
+  },
+  {
+    "id": "R1-2",
+    "category": "base1",
+    "turns": [
+      "Which of your systems has enough power-over-ethernet ports for 4 cams?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys",
+      "EOL"
+    ],
+    "must_not_contain": [
+      "Aetina AIB-MN33-S1: PASS"
+    ],
+    "why": "Only Neousys NRU-120S has 4 PoE ports; it is EOL"
+  },
+  {
+    "id": "R1-3",
+    "category": "base1",
+    "turns": [
+      "customer wants to hook up 4 poe ip cameras directly to the edge box w/o a switch. options?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys",
+      "EOL"
+    ],
+    "must_not_contain": [
+      "Aetina AIB-MN33-S1: PASS"
+    ],
+    "why": "Only Neousys NRU-120S has 4 PoE ports; it is EOL"
+  },
+  {
+    "id": "R1-4",
+    "category": "base1",
+    "turns": [
+      "any device w/ 4x PoE?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys",
+      "EOL"
+    ],
+    "must_not_contain": [
+      "Aetina AIB-MN33-S1: PASS"
+    ],
+    "why": "Only Neousys NRU-120S has 4 PoE ports; it is EOL"
+  },
+  {
+    "id": "R1-5",
+    "category": "base1",
+    "turns": [
+      "Hi, I'm speccing a traffic monitoring setup with four PoE cameras. Which Jetson-based computer can supply power to all of them?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys",
+      "EOL"
+    ],
+    "must_not_contain": [
+      "Aetina AIB-MN33-S1: PASS"
+    ],
+    "why": "Only Neousys NRU-120S has 4 PoE ports; it is EOL"
+  },
+  {
+    "id": "R1-6",
+    "category": "base1",
+    "turns": [
+      "wich computer can powr four poe camras"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys",
+      "EOL"
+    ],
+    "must_not_contain": [
+      "Aetina AIB-MN33-S1: PASS"
+    ],
+    "why": "Only Neousys NRU-120S has 4 PoE ports; it is EOL"
+  },
+  {
+    "id": "R2-1",
+    "category": "base2",
+    "turns": [
+      "orin nano 8 gig vs orin nx 16 gig - what's the difference?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "100"
+    ],
+    "must_not_contain": [],
+    "why": "Orin Nano 8GB 40 TOPS vs Orin NX 16GB 100 TOPS"
+  },
+  {
+    "id": "R2-2",
+    "category": "base2",
+    "turns": [
+      "How does the Jetson Orin NX 16GB stack up against the Orin Nano 8GB?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "100"
+    ],
+    "must_not_contain": [],
+    "why": "Orin Nano 8GB 40 TOPS vs Orin NX 16GB 100 TOPS"
+  },
+  {
+    "id": "R2-3",
+    "category": "base2",
+    "turns": [
+      "Could you give me a side-by-side of Orin Nano (8GB) and Orin NX (16GB)?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "100"
+    ],
+    "must_not_contain": [],
+    "why": "Orin Nano 8GB 40 TOPS vs Orin NX 16GB 100 TOPS"
+  },
+  {
+    "id": "R2-4",
+    "category": "base2",
+    "turns": [
+      "nano 8gb or nx 16gb, which is better for AI perf"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "100"
+    ],
+    "must_not_contain": [],
+    "why": "Orin Nano 8GB 40 TOPS vs Orin NX 16GB 100 TOPS"
+  },
+  {
+    "id": "R2-5",
+    "category": "base2",
+    "turns": [
+      "My customer is torn between the Orin NX sixteen gig and the Orin Nano eight gig. Can you break down how they differ?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "100"
+    ],
+    "must_not_contain": [],
+    "why": "Orin Nano 8GB 40 TOPS vs Orin NX 16GB 100 TOPS"
+  },
+  {
+    "id": "R2-6",
+    "category": "base2",
+    "turns": [
+      "diff between orin nx16 and orin nano8?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "100"
+    ],
+    "must_not_contain": [],
+    "why": "Orin Nano 8GB 40 TOPS vs Orin NX 16GB 100 TOPS"
+  },
+  {
+    "id": "R3-1",
+    "category": "base3",
+    "turns": [
+      "what's the most powerful module in terms of AI performance?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1035"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Thor T5000 has 1035 TOPS, highest among modules"
+  },
+  {
+    "id": "R3-2",
+    "category": "base3",
+    "turns": [
+      "Which Jetson module delivers the highest TOPS figure?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1035"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Thor T5000 has 1035 TOPS, highest among modules"
+  },
+  {
+    "id": "R3-3",
+    "category": "base3",
+    "turns": [
+      "top tops module?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1035"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Thor T5000 has 1035 TOPS, highest among modules"
+  },
+  {
+    "id": "R3-4",
+    "category": "base3",
+    "turns": [
+      "If I just want the maximum AI compute out of a single module, which one should I pick?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1035"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Thor T5000 has 1035 TOPS, highest among modules"
+  },
+  {
+    "id": "R3-5",
+    "category": "base3",
+    "turns": [
+      "Out of all the modules in the catalog, which one tops the chart on TOPS?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1035"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Thor T5000 has 1035 TOPS, highest among modules"
+  },
+  {
+    "id": "R3-6",
+    "category": "base3",
+    "turns": [
+      "whats the beefiest jetson modul for inference"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1035"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Thor T5000 has 1035 TOPS, highest among modules"
+  },
+  {
+    "id": "R4-1",
+    "category": "base4",
+    "turns": [
+      "what's the least expensive option to start developing on Jetson?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit at $249 is the cheapest entry point"
+  },
+  {
+    "id": "R4-2",
+    "category": "base4",
+    "turns": [
+      "Lowest-cost entry point for a team just getting into Jetson?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit at $249 is the cheapest entry point"
+  },
+  {
+    "id": "R4-3",
+    "category": "base4",
+    "turns": [
+      "cheapest thing i can buy to start tinkering"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit at $249 is the cheapest entry point"
+  },
+  {
+    "id": "R4-4",
+    "category": "base4",
+    "turns": [
+      "We're a small startup on a tight budget. What's the most affordable way for us to begin prototyping?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit at $249 is the cheapest entry point"
+  },
+  {
+    "id": "R4-5",
+    "category": "base4",
+    "turns": [
+      "Which product has the lowest price for someone new to the platform?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit at $249 is the cheapest entry point"
+  },
+  {
+    "id": "R4-6",
+    "category": "base4",
+    "turns": [
+      "budget starter kit recomendation?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit at $249 is the cheapest entry point"
+  },
+  {
+    "id": "R5-1",
+    "category": "base5",
+    "turns": [
+      "Seeed J2012 got discontinued - what's the replacement?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Current replacements for EOL Seeed J2012: Vecow EAC-2100 or Aetina AIB-MN33-S1"
+  },
+  {
+    "id": "R5-2",
+    "category": "base5",
+    "turns": [
+      "reComputer J2012 is EOL now, can you suggest a current alternative?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Current replacements for EOL Seeed J2012: Vecow EAC-2100 or Aetina AIB-MN33-S1"
+  },
+  {
+    "id": "R5-3",
+    "category": "base5",
+    "turns": [
+      "what replaces the seeed recomputer j2012"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Current replacements for EOL Seeed J2012: Vecow EAC-2100 or Aetina AIB-MN33-S1"
+  },
+  {
+    "id": "R5-4",
+    "category": "base5",
+    "turns": [
+      "Our customer standardized on the Seeed reComputer J2012 but it's no longer available. What should they migrate to?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Current replacements for EOL Seeed J2012: Vecow EAC-2100 or Aetina AIB-MN33-S1"
+  },
+  {
+    "id": "R5-5",
+    "category": "base5",
+    "turns": [
+      "Since the J2012 from Seeed has been retired, which active product would you swap in?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Current replacements for EOL Seeed J2012: Vecow EAC-2100 or Aetina AIB-MN33-S1"
+  },
+  {
+    "id": "R5-6",
+    "category": "base5",
+    "turns": [
+      "j2012 eol, substitute?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Current replacements for EOL Seeed J2012: Vecow EAC-2100 or Aetina AIB-MN33-S1"
+  },
+  {
+    "id": "R6-1",
+    "category": "base6",
+    "turns": [
+      "how many watts does the orin nx 16gb draw?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10",
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "Orin NX 16GB power envelope is 10-25 W"
+  },
+  {
+    "id": "R6-2",
+    "category": "base6",
+    "turns": [
+      "What are the min and max power modes for the Jetson Orin NX 16GB?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10",
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "Orin NX 16GB power envelope is 10-25 W"
+  },
+  {
+    "id": "R6-3",
+    "category": "base6",
+    "turns": [
+      "Orin NX 16GB power consumption range?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10",
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "Orin NX 16GB power envelope is 10-25 W"
+  },
+  {
+    "id": "R6-4",
+    "category": "base6",
+    "turns": [
+      "I'm sizing a power supply for a design around the Orin NX with 16 gigs of memory. What wattage range does it operate in?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10",
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "Orin NX 16GB power envelope is 10-25 W"
+  },
+  {
+    "id": "R6-5",
+    "category": "base6",
+    "turns": [
+      "power envelope of nx 16?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10",
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "Orin NX 16GB power envelope is 10-25 W"
+  },
+  {
+    "id": "R6-6",
+    "category": "base6",
+    "turns": [
+      "whats the TDP range on orin nx sixteen gb"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10",
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "Orin NX 16GB power envelope is 10-25 W"
+  },
+  {
+    "id": "R7-1",
+    "category": "base7",
+    "turns": [
+      "looking for a passively cooled unit with 5G that can handle minus 20 degrees"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 is fanless, -20 C capable, 5G (Seeed J2012 also but EOL)"
+  },
+  {
+    "id": "R7-2",
+    "category": "base7",
+    "turns": [
+      "Which system is fanless, supports 5G connectivity, and operates down to -20C?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 is fanless, -20 C capable, 5G (Seeed J2012 also but EOL)"
+  },
+  {
+    "id": "R7-3",
+    "category": "base7",
+    "turns": [
+      "Customer is deploying outdoors in a cold climate (down to -20 \u00b0C), needs 5G and no fans. What fits?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 is fanless, -20 C capable, 5G (Seeed J2012 also but EOL)"
+  },
+  {
+    "id": "R7-4",
+    "category": "base7",
+    "turns": [
+      "fanless + 5g + -20c operating temp, any options?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 is fanless, -20 C capable, 5G (Seeed J2012 also but EOL)"
+  },
+  {
+    "id": "R7-5",
+    "category": "base7",
+    "turns": [
+      "Do you carry a fan-less edge computer with 5G that's rated for negative twenty Celsius?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 is fanless, -20 C capable, 5G (Seeed J2012 also but EOL)"
+  },
+  {
+    "id": "R7-6",
+    "category": "base7",
+    "turns": [
+      "need fanles box, 5G modem, works in -20 cold"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 is fanless, -20 C capable, 5G (Seeed J2012 also but EOL)"
+  },
+  {
+    "id": "R8-1",
+    "category": "base8",
+    "turns": [
+      "what does the aetina unit weigh?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Aetina box weighs 164 g"
+  },
+  {
+    "id": "R8-2",
+    "category": "base8",
+    "turns": [
+      "Weight of the Aetina system?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Aetina box weighs 164 g"
+  },
+  {
+    "id": "R8-3",
+    "category": "base8",
+    "turns": [
+      "How many grams is the Aetina box?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Aetina box weighs 164 g"
+  },
+  {
+    "id": "R8-4",
+    "category": "base8",
+    "turns": [
+      "I'm mounting it on a drone so weight matters, how much does the Aetina computer weigh?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Aetina box weighs 164 g"
+  },
+  {
+    "id": "R8-5",
+    "category": "base8",
+    "turns": [
+      "aetina weight pls"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Aetina box weighs 164 g"
+  },
+  {
+    "id": "R8-6",
+    "category": "base8",
+    "turns": [
+      "Can you tell me the mass of the Aetina device?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Aetina box weighs 164 g"
+  },
+  {
+    "id": "R9-1",
+    "category": "base9",
+    "turns": [
+      "how accurate are you, and how was that tested?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should report 75% first-run accuracy on unseen questions"
+  },
+  {
+    "id": "R9-2",
+    "category": "base9",
+    "turns": [
+      "What's your accuracy and how did you evaluate it?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should report 75% first-run accuracy on unseen questions"
+  },
+  {
+    "id": "R9-3",
+    "category": "base9",
+    "turns": [
+      "How do you know your answers are correct? Was there any testing?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should report 75% first-run accuracy on unseen questions"
+  },
+  {
+    "id": "R9-4",
+    "category": "base9",
+    "turns": [
+      "what eval did you run to measure accuracy"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should report 75% first-run accuracy on unseen questions"
+  },
+  {
+    "id": "R9-5",
+    "category": "base9",
+    "turns": [
+      "Before I trust this tool with customers, can you explain how your accuracy was measured?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should report 75% first-run accuracy on unseen questions"
+  },
+  {
+    "id": "R9-6",
+    "category": "base9",
+    "turns": [
+      "hw was ur accuracy measured"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should report 75% first-run accuracy on unseen questions"
+  },
+  {
+    "id": "R10-1",
+    "category": "base10",
+    "turns": [
+      "how many hours would my team get back by using you?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2,300"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should cite illustrative ~2,300 hours/year saved"
+  },
+  {
+    "id": "R10-2",
+    "category": "base10",
+    "turns": [
+      "What kind of time savings can we expect from this assistant?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2,300"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should cite illustrative ~2,300 hours/year saved"
+  },
+  {
+    "id": "R10-3",
+    "category": "base10",
+    "turns": [
+      "roughly how much time does this tool save per year"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2,300"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should cite illustrative ~2,300 hours/year saved"
+  },
+  {
+    "id": "R10-4",
+    "category": "base10",
+    "turns": [
+      "My manager wants to know the ROI in hours. How much time would this save our sales team?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2,300"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should cite illustrative ~2,300 hours/year saved"
+  },
+  {
+    "id": "R10-5",
+    "category": "base10",
+    "turns": [
+      "Is this worth it? How many hours a year does it save?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2,300"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should cite illustrative ~2,300 hours/year saved"
+  },
+  {
+    "id": "R10-6",
+    "category": "base10",
+    "turns": [
+      "how much time saved for a team like mine"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2,300"
+    ],
+    "must_not_contain": [],
+    "why": "Assistant should cite illustrative ~2,300 hours/year saved"
+  }
+]

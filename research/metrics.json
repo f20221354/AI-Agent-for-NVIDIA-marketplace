@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-10 12:51",
+  "generated": "2026-12-10 13:11",
   "pipeline": {
     "pdfs": 20,
     "products": 20,
     "columns": 98,
     "spec_rows_extracted": 466,
     "values_with_page": 597,
-    "run_seconds": 0.55,
+    "run_seconds": 0.56,
     "extraction_check": {
       "checked": 501,
       "match": 501,
@@ -416,6 +416,12 @@
       "total": 40,
       "pct": 100.0,
       "seen": true
+    },
+    "rephrase": {
+      "passed": 60,
+      "total": 60,
+      "pct": 100.0,
+      "seen": true
     }
   },
   "first_runs": [
@@ -448,34 +454,40 @@
       "first_run": "26/40",
       "first_pct": 65.0,
       "note": "best estimate for new Director/business wording"
+    },
+    {
+      "set": "Rephrasing (60 = 10 questions x 6 wordings, independent agent)",
+      "first_run": "41/60 (strict), 2/10 consistent",
+      "first_pct": 68.3,
+      "note": "same question, different words: robustness of the rule-based router"
     }
   ],
   "behaviour": {
-    "questions": 222,
+    "questions": 282,
     "refusal_recall_pct": 100.0,
     "refusal_precision_pct": 100.0,
     "answered_when_should_refuse": 0,
     "clarification_requests": 8,
     "clarify_correct_pct": 100.0,
     "status_mix": {
-      "answered": 137,
+      "answered": 183,
       "not_in_data": 30,
-      "partial": 44,
+      "partial": 58,
       "clarify": 8,
       "out_of_scope": 3
     },
     "should_refuse_but_did_not": []
   },
   "grounding": {
-    "citations_checked": 403,
+    "citations_checked": 481,
     "page_matches_catalog_pct": 100.0,
     "value_found_on_pdf_page_pct": 100.0,
     "failures": []
   },
   "latency_ms": {
-    "questions": 223,
-    "p50": 0.2,
-    "p95": 0.4,
-    "max": 6.7
+    "questions": 283,
+    "p50": 0.3,
+    "p95": 0.5,
+    "max": 8.6
   }
 }

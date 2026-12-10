@@ -56,7 +56,7 @@ QA = [
      "But {unknown_life} of {products} datasheets state no lifecycle status, so it can't flag those; a lifecycle "
      "table from you closes that gap."),
     ("A22", r"measur\w* (the |its |your )?accuracy|\baccuracy\b|how accurate|never seen|unseen|held[- ]?out|"
-            r"how (was|is|did you) (it|this|the agent|the assistant) (tested|evaluated)|test(ed)? set",
+            r"how (was|is|did you) (it|this|the agent|the assistant) (tested|evaluated)|test(ed)? set|\btest(ed|ing)\b",
      "answered",
      "Measured, not claimed (Metrics tab, computed {generated}):\n"
      "- New wording, first run: {v2_pct}% ({v2}) on 40 questions written by someone who never saw the code. That is "
@@ -97,7 +97,7 @@ QA = [
      "answer in the PDF in seconds. {extract[match]}/{extract[checked]} extracted values were re-found on their page by "
      "an independent PDF reader, and {cite_pct}% of {cites} citations in answers match. Try it: ask for a value, "
      "then open the PDF at that page."),
-    ("A3", r"time (will )?(it |this )?(save|saved)|sav\w* .*\btime\b|hours? (saved|a week|per week|a year)",
+    ("A3", r"time (will )?(it |this )?(save|saved)|time sav\w*|(hours?|time) .{0,30}\bback\b|time .{0,30}\bsave|sav\w* .*\btime\b|hours? (saved|a week|per week|a year)",
      "partial",
      "Lookups take seconds instead of an engineer searching PDFs. Illustrative only: 5 engineers × 4 h/day on "
      "questions × 50% handled × 230 days = 2,300 h/year, about 1.2 engineers. We need your headcount and question "
