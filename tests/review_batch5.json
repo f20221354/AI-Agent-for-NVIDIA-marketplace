@@ -1,0 +1,226 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Does Aetina fit a 150 g payload limit?",
+  "must_contain": [
+   "No.",
+   "164 g",
+   "14 g over the limit"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "Which partner box weighs exactly 1.57 kg?",
+  "must_contain": [
+   "Seeed Studio reComputer Industrial J2012",
+   "end-of-life",
+   "= 1570 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "Two PoE cameras draw 12 W each. How many watts of total PoE budget remain on the Aetina?",
+  "must_contain": [
+   "6 W of the 30 W total PoE budget remains"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "How much total PoE power in watts can the Seeed J2012 supply?",
+  "must_contain": [
+   "doesn't state its total PoE budget"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "My enclosure has 55 mm of vertical clearance. Will the Seeed J2012 fit upright?",
+  "must_contain": [
+   "No.",
+   "57 mm",
+   "2 mm over the limit"
+  ],
+  "must_not_contain": [
+   "Pin compatibility",
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "We need four Ethernet ports, and every one must supply PoE. Does the Vecow EAC-2100 qualify?",
+  "must_contain": [
+   "No.",
+   "≥ 4 PoE ports",
+   "PoE ports 2"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Does Vecow have enough GMSL inputs for three cameras?",
+  "must_contain": [
+   "Yes",
+   "≥ 3 GMSL camera inputs"
+  ],
+  "must_not_contain": [
+   "≥ 1 GMSL"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Can you confirm two independent CAN ports on the Aetina AIB-MN33-S1?",
+  "must_contain": [
+   "No.",
+   "≥ 2 CAN ports",
+   "CAN ports 1"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Which is shorter in height, the Neousys NRU-120S or the Seeed J2012? By how many millimeters?",
+  "must_contain": [
+   "Seeed Studio reComputer Industrial J2012 is 9 mm shorter",
+   "57 vs 66 mm"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Which active partner box accepts 40 V and has at least two PoE ports?",
+  "must_contain": [
+   "Vecow EAC-2100"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "What is the maximum ambient temperature rating for the Vecow EAC-2100? Please include the operating condition.",
+  "must_contain": [
+   "65 °C",
+   "power mode"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "Can you give me the distributor stock count for the MX1010 today?",
+  "must_contain": [
+   "Not stated"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 13,
+  "history": [],
+  "question": "Will the Aetina run on a 24 V supply and power three 8 W PoE cameras directly?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports",
+   "24 W",
+   "accepts 24 V"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 14,
+  "history": [],
+  "question": "Does the Vecow fit a payload limit of 1.30 kg exactly?",
+  "must_contain": [
+   "Yes",
+   "≤ 1300 g",
+   "no margin"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 15,
+  "history": [],
+  "question": "Does Vecow have enough GMSL inputs for five cameras?",
+  "must_contain": [
+   "No.",
+   "≥ 5 GMSL camera inputs",
+   "GMSL camera inputs 4"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 16,
+  "history": [],
+  "question": "Which partner boxes have at least two serial ports?",
+  "must_contain": [
+   "Vecow EAC-2100"
+  ],
+  "must_not_contain": [
+   "Aetina AIB-MN33-S1: ✅"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 17,
+  "history": [],
+  "question": "Will the Vecow EAC-2100 fit in a cabinet with a height limit of 60 mm?",
+  "must_contain": [
+   "No.",
+   "62 mm",
+   "2 mm over the limit"
+  ],
+  "must_not_contain": [],
+  "source": "variant"
+ },
+ {
+  "case": 18,
+  "history": [],
+  "question": "Do all four Vecow EAC-2100 Ethernet ports supply PoE?",
+  "must_contain": [
+   "No.",
+   "PoE ports 2"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ }
+]

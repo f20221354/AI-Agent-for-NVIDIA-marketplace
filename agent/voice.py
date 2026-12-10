@@ -233,7 +233,8 @@ def lead(q, a):
                 no = [f"\"{r}\"" + (f" (it lists {st})" if st else "") for r, v, st in mine if v == "no"]
                 unk = [f"\"{r}\"" for r, v, st in mine if v == "not stated"]
                 cond = [(r, st) for r, v, st in mine if v == "yes, conditional"]
-                ok = [f"\"{r}\"" for r, v, st in mine if v.startswith("yes")]
+                ok = [f"\"{r}\"" + (" (exactly at the limit, no margin)" if st and "no margin" in st else "")
+                      for r, v, st in mine if v.startswith("yes")]
                 if no:
                     s_ = f"No. The **{n}** datasheet does not support " + " or ".join(no) + "."
                     if ok:

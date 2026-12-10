@@ -127,11 +127,13 @@ ATTRS = [  # (pattern, columns)
     (r"module (is )?inside|which module", ["compute_module", "module_family", "linked_module_id"]),
     (r"bare|ready to use|ready-to-use|device type", ["category", "device_type"]),
     (r"voltage|\d+\s?v\b", ["input_voltage_min_v", "input_voltage_max_v"]),
-    (r"connector|form factor|pin|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget)\b)|carrier board", ["form_factor", "pin_compatible_with"]),
+    (r"connector|form factor|pin|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget|mm|clearance|enclosure|cabinet|upright|height|space)\b)(?<!\bmm of clearance\b)|carrier board", ["form_factor", "pin_compatible_with"]),
     (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete", ["lifecycle_status", "lifecycle_until_year"]),
     (r"\bip\d*\b|ip rating|waterproof", ["ip_rating"]),
     (r"fanless|cooling|\bfan\b", ["cooling"]),
     (r"size|dimension|how big", ["length_mm", "width_mm", "height_mm", "weight_g"]),
+    (r"\bheight\b|\btall\b|\btaller\b|\bshorter\b|\bclearance\b|\bupright\b", ["height_mm"]),
+    (r"\bwidth\b|\bwider\b|\bnarrower\b", ["width_mm"]),
     (r"weight|weigh|how heavy|\bmass\b|\bgrams?\b|\bkg\b", ["weight_g"]),
     (r"jetpack|sdk|ros ?2|deepstream|isaac", ["sdk_support"]),
     (r"shock|vibration|mil-std", ["shock_rating", "vibration_rating", "certifications"]),
@@ -182,12 +184,19 @@ NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, 
                 "sixty four": 64, "a couple of": 2, "a pair of": 2, "a dozen": 12, "dozen": 12}
 
 
+def number_words(q):
+    """'four PoE cams' -> '4 PoE cams' (only before a countable word, so 'one of those' stays)."""
+    for w, n in sorted(NUMBER_WORDS.items(), key=lambda x: -len(x[0])):
+        q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|mipi|gmsl|usb|ethernet|lan|canbus|can|serial|rs|"
+                   rf"inputs?|channels?|gb|gigs?|gigabytes?)\b)", str(n), q)
+    return q
+
+
 def normalise(q):
     """Same meaning, one spelling, so rules see 'four PoE cams' and '4 poe cameras' alike."""
     q = re.sub(r"\s+", " ", q.replace("\u00a0", " ")).strip()
     q = re.sub(r"\bpower[- ]over[- ]ethernet\b|\bpoe\+|\bpoe plus\b", "poe", q)
-    for w, n in sorted(NUMBER_WORDS.items(), key=lambda x: -len(x[0])):
-        q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|mipi|gmsl|usb|ethernet|lan|gb|gigs?|gigabytes?)\b)", str(n), q)
+    q = number_words(q)
     q = re.sub(r"(?<=\d),(?=\d{3}\b)", "", q)                     # "1,250 g" -> "1250 g"
     q = re.sub(r"\b(?:no|not) (?:more|greater|heavier|higher|bigger|larger) than\b|\bnot (?:over|above|exceeding)\b|"
                r"\bmust not exceed\b|\bdoes not exceed\b|\bshould not exceed\b", "at most", q)
@@ -236,8 +245,21 @@ def poe_demand(q):
     return None
 
 
+INTERFACES = [  # key, words, count column, name
+    ("gmsl", r"gmsl", "gmsl_camera_inputs", "GMSL camera inputs"),
+    ("mipi", r"mipi|csi-?2?", "mipi_camera_inputs", "MIPI camera inputs"),
+    ("can", r"canbus", "can_ports", "CAN ports"),
+    ("serial", r"serial|rs-?232|rs-?485|com", "serial_ports", "serial ports"),
+    ("ethernet", r"ethernet|lan|gbe|rj-?45", "ethernet_ports", "Ethernet ports"),
+    ("usb", r"usb", "usb_ports", "USB ports"),
+    ("dio", r"digital i/?o|dio|gpio", "dio_channels", "digital I/O channels"),
+    ("sfp", r"sfp\+?|qsfp", "sfp_qsfp_ports", "SFP/QSFP ports"),
+]
+
+
 def requirements(q):
     """Requirements stated in this question: key -> (label, columns, test)."""
+    q = number_words(re.sub(r"\s{2,}", " ", q))      # product names are blanked out: close the gap first
     r = {}
     if m := re.search(r"(strictly (?:under|below|less than)|under|below|less than|at most|max(?:imum)?|limit of|up to|within|without exceeding|must not exceed|≤|<)\s*(?:a\s+)?(?:hard\s+)?\s*(\d+)\s*w\b|(\d+)\s*w\s+(?:(?:module|power)\s+)*(cap|limit|budget|max)", q):
         w = num(m.group(2) or m.group(3))
@@ -275,6 +297,9 @@ def requirements(q):
         r["poe_budget"] = (f"PoE budget ≥ {total:g} W ({parts})", "poe_budget_w", lambda v, t=total: v >= t)
         r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
     if m := re.search(r"(\d+(?:\.\d+)?)\s*(kg|g)\s+(?:payload\s+|weight\s+|mass\s+)?(?:limit|allowance|budget|cap|ceiling|max(?:imum)?)\b", q):
+        g = num(m.group(1)) * (1000 if m.group(2) == "kg" else 1)
+        r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
+    if m := re.search(r"\b(?:limit|allowance|budget|cap|ceiling|max(?:imum)?)\s+of\s+(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(1)) * (1000 if m.group(2) == "kg" else 1)
         r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
     if m := re.search(r"\bexactly\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
@@ -328,18 +353,44 @@ def requirements(q):
         r["5g"] = ("5G", "cellular", lambda v: "5g" in str(v).lower())
     if re.search(r"fanless", q):
         r["fanless"] = ("fanless", "cooling", lambda v: str(v).lower() == "fanless")
-    for interface in ("mipi", "gmsl"):
-        if re.search(rf"\b{interface}\b", q):
-            count = re.search(rf"(\d+)\s*(?:x\s*)?{interface}\b", q)
-            n = int(count.group(1)) if count else 1
-            r[interface] = (f"≥ {n} {interface.upper()} camera inputs",
-                            f"{interface}_camera_inputs", lambda v, n=n: v >= n)
+    for key, word, col, name in INTERFACES:
+        if not re.search(rf"\b(?:{word})\b", q):
+            continue
+        adj = r"(?:independent|separate|dedicated|isolated|native|onboard|physical)\s+"
+        unit = r"(?:\s+(?:ports?|inputs?|channels?|interfaces?|connectors?|cameras?|buses))?"
+        m = (re.search(rf"(exactly\s+)?(\d+)\s*(?:x\s*)?(?:{adj})*(?:{word})\b{unit}", q)
+             or (re.search(rf"(exactly\s+)?(\d+)\s*(?:x\s*)?(?:{adj})*cameras?\b", q) if key in ("gmsl", "mipi") else None)
+             or re.search(rf"(?:{word})\b{unit}\s+for\s+(exactly\s+)?(\d+)", q))
+        if m:
+            n = int(m.group(2))
+            if m.group(1):
+                r[key] = (f"exactly {n} {name}", col, lambda v, n=n: v == n)
+            else:
+                r[key] = (f"≥ {n} {name}", col, lambda v, n=n: v >= n)
+            if key in ("gmsl", "mipi"):
+                r.pop("cameras", None)          # "GMSL inputs for five cameras": the count is GMSL, not the total
+        elif key in ("gmsl", "mipi"):
+            r[key] = (f"≥ 1 {name}", col, lambda v: v >= 1)
+        elif key == "can":
+            r[key] = ("CAN bus", "has_can", lambda v: bool(v))
+    eth = r.get("ethernet")
+    if eth and re.search(r"\b(every|each|all)\b.{0,40}\bpoe\b|\bpoe\b.{0,25}\b(every|each|all)\b", q):
+        n = int(re.search(r"\d+", eth[0]).group())
+        r["poe"] = (f"≥ {n} PoE ports (every Ethernet port)", "poe_ports", lambda v, n=n: v >= n)
+
+    # dimensions: clearance / height / width / depth limits
+    for col, words, name in (("height_mm", r"(?:vertical |overhead )?(?:clearance|height|headroom)|tall|high", "height"),
+                             ("width_mm", r"wide|width", "width"), ("length_mm", r"deep|depth|long|length", "depth")):
+        m = (re.search(rf"(\d+(?:\.\d+)?)\s*mm\s+(?:of\s+)?(?:{words})\b", q)
+             or re.search(rf"\b(?:{words})\s+(?:limit\s+|clearance\s+)?(?:of|is|=)\s*(\d+(?:\.\d+)?)\s*mm", q))
+        if m:
+            v = num(m.group(1))
+            r[f"dim_{name}"] = (f"{name} ≤ {v:g} mm", col, lambda x, v=v: x <= v)
     if re.search(r"din[- ]?rail", q):
         r["din"] = ("DIN-rail mounting", "mounting", lambda v: "din" in str(v).lower())
     if re.search(r"railway|\btrains?\b|rolling stock|en ?50155", q):
         r["rail"] = ("railway certified (EN 50155)", "certifications", lambda v: "50155" in str(v))
-    if re.search(r"canbus", q):
-        r["can"] = ("CAN bus", "has_can", lambda v: bool(v))
+
     if m := re.search(r"\bip ?([0-6x])([0-9x])\b", q):
         a, b = m.group(1), m.group(2)
         def ip_ok(v, a=a, b=b):
@@ -843,7 +894,8 @@ def perf_ratio(raw, q, names):
     return Answer("answered", "\n".join(lines), ["perf_ratio"], products=[a, b])
 
 
-DIFF = r"\bdifference\b|\bdiffer by\b|how much (heavier|lighter|more|less|higher|lower|bigger|smaller)|\bgap\b|\bdelta\b"
+DIFF = (r"\bdifference\b|\bdiffer by\b|how much (heavier|lighter|more|less|higher|lower|bigger|smaller|taller|shorter|wider)|"
+        r"\bgap\b|\bdelta\b|by how (many|much)|which is (shorter|taller|lighter|heavier|wider|narrower)")
 UNIT = [("_gbps", "GB/s"), ("_g", "g"), ("_w", "W"), ("_v", "V"), ("_c", "°C"), ("_usd", "USD"), ("_gbps", "GB/s"), ("_gb", "GB"),
         ("_mm", "mm"), ("tops", "TOPS"), ("tflops", "TFLOPS"), ("_super", "")]
 
@@ -884,7 +936,7 @@ def headroom(name, q):
     return Answer("answered", head + f"\n- {short(name)}: {col} = {cite_cell(name, col)}", ["headroom"], products=[name])
 
 
-def difference(names, cols):
+def difference(names, cols, q=""):
     """'weight difference between Vecow and Seeed': do the subtraction for each stated column, cite both values."""
     from agent.voice import label                   # presentation names only; voice imports this module
     num_ok = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
@@ -896,10 +948,15 @@ def difference(names, cols):
         a, b = sorted(names, key=lambda n: BY_NAME[n][col])
         va, vb, d = BY_NAME[a][col], BY_NAME[b][col], BY_NAME[b][col] - BY_NAME[a][col]
         unit = next((u for suf, u in UNIT if col.endswith(suf)), "")
-        more = "heavier" if col == "weight_g" else "higher"
+        more, less = {"weight_g": ("heavier", "lighter"), "height_mm": ("taller", "shorter"),
+                      "width_mm": ("wider", "narrower")}.get(col, ("higher", "lower"))
         what = "" if len(usable) == 1 else f"{label(col)}: "
-        parts.append(f"{what}the {short(b)} is {d:,g} {unit} {more} than the {short(a)} ({vb:,g} vs {va:,g} {unit})"
-                     if d else f"{what}both list {va:,g} {unit}")
+        if not d:
+            parts.append(f"{what}both list {va:,g} {unit}")
+        elif re.search(rf"\b{less}\b|\bsmaller\b|\blower\b|\bless\b", q):     # asked from the smaller side
+            parts.append(f"{what}the {short(a)} is {d:,g} {unit} {less} than the {short(b)} ({va:,g} vs {vb:,g} {unit})")
+        else:
+            parts.append(f"{what}the {short(b)} is {d:,g} {unit} {more} than the {short(a)} ({vb:,g} vs {va:,g} {unit})")
         lines += [f"- {short(n)}: {col} = {cite_cell(n, col)}" for n in (b, a)]
     head = "; ".join(parts) + "."
     return Answer("answered", "\n".join([head[0].upper() + head[1:]] + lines), ["difference"], products=list(names))
@@ -1033,7 +1090,8 @@ def ask(q, session: Session):
                       "Confirm the combined operating conditions with the manufacturer.\n" +
                       "\n".join(evidence), ["thermal_conditions"], products=names)
     if len(names) == 2 and re.search(DIFF, q) and (hit := difference(
-            names, cols or (["weight_g"] if re.search(r"heavier|lighter", q) else []))):
+            names, cols or (["weight_g"] if re.search(r"heavier|lighter", q) else
+                            ["height_mm"] if re.search(r"taller|shorter|height", q) else []), q)):
         return hit
     if names and (cols or new_reqs):                # question about specific product(s)
         cols = cols + [c for _, cs, _ in new_reqs.values() for c in ([cs] if isinstance(cs, str) else cs) if c not in cols]
@@ -1046,7 +1104,7 @@ def ask(q, session: Session):
                 vals = [BY_NAME[n].get(c) for c in cl]
                 verdict = "not stated" if all(v is None for v in vals) else "yes" if test(*vals) else "no"
                 stated = ", ".join(f"{plain(c)} {fmt(c, v)}" for c, v in zip(cl, vals) if v is not None)
-                lim = re.match(r"([≥≤<>])\s*([\d,.]+)\s*(W|g|GB|V|TOPS)?", label.split("budget ")[-1])
+                lim = re.search(r"([≥≤<>])\s*([\d,.]+)\s*(W|g|GB|V|TOPS|mm)?", label.split("budget ")[-1])
                 nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)]
                 if lim and len(nums) == 1 and verdict in ("yes", "no"):
                     gap = abs(nums[0] - num(lim.group(2)))
@@ -1055,6 +1113,8 @@ def ask(q, session: Session):
                         stated += f"; {gap:,g}{unit} {'short' if lim.group(1) in '≥>' else 'over the limit'}"
                     elif verdict == "yes" and gap:
                         stated += f"; {gap:,g}{unit} {'to spare' if lim.group(1) in '≥>' else 'under the limit'}"
+                    elif verdict == "yes" and lim.group(1) in "≤≥":
+                        stated += "; exactly at the limit, no margin"
                 cond = BY_NAME[n].get("operating_temp_condition")
                 if key in ("hot", "cold") and verdict == "yes" and cond:
                     verdict = "yes, conditional"
@@ -1068,7 +1128,7 @@ def ask(q, session: Session):
         return Answer(status, "\n".join(lines), ["lookup"], None, names)
     if new_reqs:                                    # standalone search: a new topic
         session.constraints, session.use_case, session.rank = dict(new_reqs), None, None
-        session.categories = cats_q or (SYSTEMS if new_reqs.keys() & {"poe", "cameras", "gmsl", "mipi", "can", "din", "voltage", "rail"} else None)
+        session.categories = cats_q or (SYSTEMS if new_reqs.keys() & {"poe", "cameras", "gmsl", "mipi", "can", "serial", "ethernet", "usb", "dio", "sfp", "din", "voltage", "rail"} else None)
         status, lines, passed = run_filter(session.constraints, session.categories)
         return Answer(status, "\n".join(lines), ["filter"], passed, passed[:1])
     if cols and not names and session.products and re.search(r"what about|how about|and the|what's the|what is the", q):

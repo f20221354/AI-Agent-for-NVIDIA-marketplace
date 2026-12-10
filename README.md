@@ -87,10 +87,10 @@ One workbook with every question we test with and the assistant's **actual** ans
 | Heldout_v1 / Heldout_v2 (independent agents) | 30 / 40 | 30 / 37 |
 | Heldout_Director (independent agent) | 40 | 40 |
 | Rephrasings (10 questions × 6 wordings) | 60 | 60 |
-| Review_batch_1 / 2 / 3 / 4 (external reviews; batches 3–4 include a few variants of the same rules) | 12 / 20 / 9 / 15 | 12 / 20 / 9 / 15 |
-| **Total** | **330** | **327** |
+| Review_batch_1 / 2 / 3 / 4 / 5 (external reviews; batches 3–5 include a few variants of the same rules) | 12 / 20 / 9 / 15 / 18 | 12 / 20 / 9 / 15 / 18 |
+| **Total** | **348** | **345** |
 
-**Read 327/330 as a result on these recorded evaluation sets, not as general customer accuracy.** The synthetic sets are now seen (rules were fixed after their first run); their first-run scores are on the Summary sheet, and the two most recent fresh batches from an external reviewer scored 9 pass / 6 partial / 1 fail and 8 pass / 2 partial / 2 fail before their fixes. On the live app, the Ask tab links this workbook and the Question Map PDF, and **Download this conversation (Excel)** exports the visitor's own questions and answers.
+**Read 345/348 as a result on these recorded evaluation sets, not as general customer accuracy.** The synthetic sets are now seen (rules were fixed after their first run); their first-run scores are on the Summary sheet, and the three most recent fresh batches from an external reviewer scored 9 pass / 6 partial / 1 fail, 8 pass / 2 partial / 2 fail and 8 pass / 3 partial / 4 fail before their fixes. On the live app, the Ask tab links this workbook and the Question Map PDF, and **Download this conversation (Excel)** exports the visitor's own questions and answers.
 
 ## Asking the catalog (Part II): a rules-based catalog assistant
 
@@ -231,7 +231,7 @@ streamlit_app/       the same app in Streamlit (alternative host)
 evaluation/          all metrics (python -m evaluation.metrics)
 tests/               spot checks, pdftotext cross-check, question-map evaluation
 excel_output/        all deliverables: nvidia_marketplace_catalog.xlsx (+ _run_log.txt),
-                     question_answers.xlsx (330 questions with actual answers),
+                     question_answers.xlsx (348 questions with actual answers),
                      NVIDIA_Marketplace_Question_Map.pdf
 research/            persona question map and demo preparation
 requirements.txt

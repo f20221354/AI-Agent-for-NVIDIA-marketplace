@@ -142,7 +142,8 @@ def main():
     reviews = [("Review_batch_1", "review_batch1.json", "External review 1: the 5 priority failures plus 4 that already worked (and 3 variants)"),
                ("Review_batch_2", "review_batch2.json", "External review 2: 20 fresh customer questions, expected answers set from the catalog by the reviewer"),
                ("Review_batch_3", "review_batch3.json", "External review 3: the 5 cases named in the review (of its 16) plus 4 variants of the same rules"),
-               ("Review_batch_4", "review_batch4.json", "External review 4: 12 fresh weight and PoE questions (expected answers by the reviewer) plus 3 variants")]
+               ("Review_batch_4", "review_batch4.json", "External review 4: 12 fresh weight and PoE questions (expected answers by the reviewer) plus 3 variants"),
+               ("Review_batch_5", "review_batch5.json", "External review 5: 15 fresh questions (interface counts, dimensions, PoE per port) plus 3 variants")]
     revs = [(t, f, d, review(f)) for t, f, d in reviews]
 
     wb = Workbook()
@@ -175,7 +176,8 @@ def main():
              "Heldout_v2": "30/40", "Heldout_Director": "26/40", "Rephrasings": "41/60",
              "Review_batch_1": "6/20 on the reviewer's own batch (stress test)", "Review_batch_2": "7/20 before, 14/20 after the previous fixes",
              "Review_batch_3": "reviewer's 16 fresh questions: 9 pass, 6 partial, 1 fail (before these fixes)",
-             "Review_batch_4": "reviewer's 12 fresh questions: 8 pass, 2 partial, 2 fail (before these fixes)"}
+             "Review_batch_4": "reviewer's 12 fresh questions: 8 pass, 2 partial, 2 fail (before these fixes)",
+             "Review_batch_5": "reviewer's 15 fresh questions: 8 pass, 3 partial, 4 fail (before these fixes)"}
     summary = [["Question_Map_104", "Question Map PDF: 73 product + 31 Director/business", len(qm),
                 sum(r[7] == "PASS" for r in qm), first["Question_Map_104"]]]
     summary += [[t, d, len(rows), sum(r[8] == "PASS" for r in rows), first[t]] for t, f, d, rows in held]
