@@ -1,6 +1,6 @@
 """NVIDIA Marketplace catalog app: PDFs in -> Excel out, then ask the catalog.
 
-Run:  streamlit run app.py
+Run:  streamlit run streamlit_app/app.py
 
 A thin wrapper. All logic lives in the pipeline (`ingest.run`, the same code as
 `python -m ingest`) and the agent (`agent.ask`). No AI model is used anywhere.
@@ -14,35 +14,25 @@ import streamlit as st
 import json
 
 import hashlib
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # repo root: agent/, ingest/
 
 import agent.ask as agent
+from agent.examples import EXAMPLES
 from agent.memory import Session
 from agent.voice import render
 from ingest.__main__ import run as run_pipeline
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 # Short fingerprint of the code this process loaded: if it differs from a teammate's, someone is on a stale server.
 BUILD = hashlib.sha1(b"".join(p.read_bytes() for p in sorted([*ROOT.glob("agent/*.py"), *ROOT.glob("ingest/*.py"),
-                                                              ROOT / "app.py"]))).hexdigest()[:7]
+                                                              Path(__file__)]))).hexdigest()[:7]
 SAMPLES = ROOT / "datasheets"
 DEFAULT_CATALOG = ROOT / "output" / "nvidia_marketplace_catalog.xlsx"
 KEY_COLUMNS = ["display_name", "category", "ai_tops", "ai_tops_super", "memory_gb", "power_min_w", "power_max_w",
                "operating_temp_min_c", "operating_temp_max_c", "camera_inputs_total", "cellular", "weight_g",
                "lifecycle_status", "source_file"]
-EXAMPLES = [
-    "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?",
-    "Compare the Orin Nano 8GB with the Orin NX 16GB",
-    "I need a fanless box that runs at -20 °C, has 5G, takes at least 2 cameras and runs on 24 V.",
-    "I'm building a warehouse robot with 4 cameras — what should I use?",
-    "How many cameras can the Jetson Orin NX 16GB module support?",
-    "The T4000 says over 4x AGX Orin. Is that right?",
-    "What is TOPS, and why does operating temperature matter?",
-    "Glossary: which terms can you explain?",
-    "What is the difference between GMSL and MIPI cameras?",
-    "How did you measure accuracy, and how does it do on questions it has never seen?",
-    "Which questions will still come to my team?",
-    "What does a pilot look like, and what do you need from us?",
-]
 STATUS_LABEL = {"answered": "✅ Answered from the catalog", "partial": "🟡 Partly answered: some values not stated",
                 "not_in_data": "⛔ Not stated in the datasheets", "clarify": "❓ Needs a clarification",
                 "out_of_scope": "🚫 Outside the catalog", "unrouted": "❔ Not understood"}

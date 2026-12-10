@@ -10,7 +10,7 @@ try:
 except ImportError:          # the app's extra requirements are optional for the pipeline
     AppTest = None
 
-APP = str(Path(__file__).resolve().parents[1] / "app.py")
+APP = str(Path(__file__).resolve().parents[1] / "streamlit_app" / "app.py")
 
 
 @unittest.skipIf(AppTest is None, "streamlit not installed (pip install -r requirements.txt)")

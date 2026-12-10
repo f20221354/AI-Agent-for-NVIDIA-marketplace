@@ -20,28 +20,38 @@ One run takes under a second and prints four steps (extract, build, check, write
 
 One test compares every extracted table value against the page text from `pdftotext` (poppler, `brew install poppler`), which is an independent PDF reader. On the current set, all 501 table values match the page they cite.
 
-## App (optional): PDFs → Excel → ask
+## Web app: PDFs → Excel → ask (hosted on Vercel)
+
+The web app has three tabs: **1 · Ingest PDFs → Excel**, **2 · Ask the catalog** and **3 · Metrics**. It is a thin layer over the same code as the command line (`ingest.run` and `agent.ask`):
+
+- `public/index.html`: the page (plain HTML and JavaScript, no build step).
+- `api/index.py`: a FastAPI app with `/api/ingest`, `/api/ingest/samples`, `/api/ask`, `/api/metrics` and `/api/examples`. On Vercel it runs as one Python function.
+
+Run it locally:
 
 ```bash
-.venv/bin/streamlit run app.py                # opens http://localhost:8501
+.venv/bin/pip install -r requirements.txt uvicorn
+.venv/bin/uvicorn api.index:app --port 8000     # open http://localhost:8000
 ```
 
-The app is a thin wrapper around the same code as the command line (`ingest.run` and `agent.ask`), with no logic of its own.
+**"No outside APIs" still holds.** `/api/...` is this project's own Python code answering the page. Nothing calls an AI model or a third-party service; the only network traffic is the page talking to its own server.
 
-- **Tab 1:** upload datasheet PDFs, or use the 20 samples. It runs the pipeline, shows the result per file, the catalog and the data-quality findings, and offers the Excel file for download. A PDF in an unsupported layout is reported as an error and left out of the catalog.
-- **Tab 2:** chat with the catalog that was just built. Answers carry citations, follow-ups use session memory, and missing data is marked "not stated".
+**Stateless, so it fits serverless hosting.** With each question the page sends the conversation so far, and the agent replays it (under a millisecond per turn) to rebuild its memory. After an upload, the page keeps the Excel file it got back and sends it with each question. Nothing a visitor uploads is stored, and no visitor sees another's catalog.
 
-Each visitor's chat answers from their own catalog (the samples, or the PDFs they uploaded); the switch happens under a lock, so visitors never see each other's data. The caption shows a build id, so a stale server is easy to spot.
+**Limits on Vercel:** uploads are capped at 4 MB per run (Vercel allows 4.5 MB per request; one datasheet is about 75 KB). The Metrics tab shows the stored numbers; recompute them locally with `python -m evaluation.metrics`.
 
-The pipeline itself needs only pdfplumber and openpyxl; `requirements.txt` also lists Streamlit because Streamlit Cloud reads that one file.
+Deploy: `vercel deploy` from this folder, or import the GitHub repository at vercel.com/new. `vercel.json` routes `/api/*` to the function and serves `public/`.
 
-### Hosting on Streamlit Community Cloud
+### Streamlit version (alternative)
 
-1. Push this folder to a GitHub repository.
-2. On [share.streamlit.io](https://share.streamlit.io), choose **Create app**, pick the repository, branch `main` and main file `app.py`, then **Deploy**.
-3. `requirements.txt` installs the Python packages and `packages.txt` installs poppler, which the Metrics tab's "Recompute" uses to check citations against the PDFs.
+`streamlit_app/` holds the same three tabs as a Streamlit app, with its own `requirements.txt`:
 
-Uploaded PDFs are processed in a temporary folder on the server. They are never shown to other visitors, but they stay on the server until the app restarts, so the public app should be used with public datasheets only.
+```bash
+.venv/bin/pip install -r streamlit_app/requirements.txt
+.venv/bin/streamlit run streamlit_app/app.py
+```
+
+To host it on Streamlit Community Cloud, choose main file `streamlit_app/app.py`; `packages.txt` installs poppler for the Metrics tab's "Recompute" button.
 
 ## Metrics
 
@@ -187,7 +197,10 @@ DEMO_PACK.md / .pdf  demo-call pack: catalog, use cases, 5 queries with answers,
 datasheets/          20 input PDFs
 ingest/              pipeline (python -m ingest)
 agent/               catalog tools, session memory, BM25 search, router
-app.py               Streamlit app: 1 ingest PDFs -> Excel, 2 ask the catalog, 3 metrics
+public/index.html    web page: 1 ingest PDFs -> Excel, 2 ask the catalog, 3 metrics
+api/index.py         web API (FastAPI, one Vercel function) over ingest/ and agent/
+vercel.json          Vercel routing and function config
+streamlit_app/       the same app in Streamlit (alternative host)
 evaluation/          all metrics (python -m evaluation.metrics)
 tests/               spot checks, pdftotext cross-check, question-map evaluation
 output/              nvidia_marketplace_catalog.xlsx

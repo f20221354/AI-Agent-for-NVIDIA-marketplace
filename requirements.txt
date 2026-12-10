@@ -1,4 +1,5 @@
 pdfplumber==0.11.11
 openpyxl==3.1.5
-# app only (Streamlit Cloud reads this one file); the pipeline itself needs just the two above
-streamlit==1.68.0
+# web API (Vercel); the pipeline itself needs only the two above
+fastapi==0.128.0
+python-multipart==0.0.34

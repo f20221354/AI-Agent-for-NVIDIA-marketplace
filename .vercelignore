@@ -1,0 +1,14 @@
+.venv
+.git
+__pycache__
+*.pyc
+.DS_Store
+tests
+streamlit_app
+evaluation
+research/*
+!research/metrics.json
+DEMO_PACK.pdf
+DEMO_PACK.md
+.streamlit
+packages.txt

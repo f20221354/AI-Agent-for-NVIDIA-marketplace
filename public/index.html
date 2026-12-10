@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA Marketplace product catalog</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f6f7f9; --line: #e2e5ea; --text: #1d2127; --muted: #5d6673;
+    --accent: #4f8a00; --accent-soft: #eef6e2; --warn: #a15c00; --warn-soft: #fff4e0; --bad: #b42318;
+    --user: #eef1f5; --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14161a; --panel: #1c1f24; --line: #2c3038; --text: #e8eaed; --muted: #9aa3ae;
+            --accent: #8fd14f; --accent-soft: #1f2a14; --warn: #f0b45a; --warn-soft: #2b2214; --bad: #ff8a80; --user: #22262d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 120px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 20px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+  .tab { background: none; border: 0; padding: 10px 14px; font: inherit; color: var(--muted); cursor: pointer;
+         border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .panel[hidden] { display: none; }
+  button.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+               padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  button.btn:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #10140b; } }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .drop { flex: 1 1 380px; border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 18px;
+          background: var(--panel); }
+  .drop.over { border-color: var(--accent); }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .card .k { color: var(--muted); font-size: 12.5px; }
+  .card .v { font-size: 24px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .card .d { color: var(--muted); font-size: 12.5px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; position: sticky; top: 0; white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .info { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .err { color: var(--bad); }
+  .log { font: 12.5px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; margin: 10px 0; }
+  .askbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin: 10px 0 18px; }
+  .examples button { text-align: left; font-size: 13.5px; }
+  .msg { display: flex; gap: 12px; margin: 14px 0; }
+  .msg .who { flex: 0 0 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: var(--panel); }
+  .msg.user .body { background: var(--user); padding: 10px 14px; border-radius: var(--radius); }
+  .msg .body { flex: 1; min-width: 0; }
+  .msg .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 4px; }
+  .msg .body p { margin: 6px 0; }
+  .msg .body ul, .msg .body ol { margin: 6px 0; padding-left: 22px; }
+  .msg .body li { margin: 3px 0; }
+  .msg .body em { color: var(--muted); }
+  details { margin-top: 8px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+  details pre { white-space: pre-wrap; font: 12px/1.5 ui-monospace, Menlo, monospace; background: var(--panel);
+                padding: 10px; border-radius: 8px; border: 1px solid var(--line); }
+  form.chat { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 14px 24px; }
+  form.chat .inner { max-width: 1180px; margin: 0 auto; display: flex; gap: 10px; }
+  form.chat input { flex: 1; font: inherit; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
+                    background: var(--panel); color: var(--text); }
+  form.chat input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .typing { color: var(--muted); font-style: italic; }
+  .sev { display: inline-flex; gap: 12px; margin: 0 0 8px; font-size: 13.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NVIDIA Marketplace product catalog</h1>
+  <p class="sub">Datasheet PDFs → one cited Excel catalog → answers with the page for every number.
+    Rule-based pipeline and agent: no AI model and no outside service is called. <span id="build"></span></p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="false" data-tab="ingest">1 · Ingest PDFs → Excel</button>
+    <button class="tab" role="tab" aria-selected="true" data-tab="ask">2 · Ask the catalog</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="metrics">3 · Metrics</button>
+  </div>
+
+  <!-- ---------------------------------------------------------------- ingest -->
+  <section class="panel" id="tab-ingest" hidden>
+    <div class="row">
+      <label class="drop" id="drop">
+        <strong>Datasheet PDFs</strong><br>
+        <span class="muted">Drop PDFs here or click to choose. The parser expects the 3-column "Spec type | Attribute | Value"
+          layout. Up to 4 MB per run. Files are processed for this request only and not stored.</span><br>
+        <input type="file" id="files" accept="application/pdf,.pdf" multiple style="margin-top:10px">
+      </label>
+      <div style="display:flex;flex-direction:column;gap:8px;min-width:260px">
+        <button class="btn" id="use-samples">Use the 20 sample datasheets</button>
+        <button class="btn primary" id="build-uploads" disabled>Build catalog from uploads</button>
+      </div>
+    </div>
+    <div id="ingest-status"></div>
+    <div id="ingest-result"></div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- ask -->
+  <section class="panel" id="tab-ask">
+    <div class="askbar">
+      <div class="muted" id="answering"></div>
+      <button class="btn" id="new-chat">New conversation</button>
+    </div>
+    <div id="examples-wrap"><div class="muted">Try one:</div><div class="examples" id="examples"></div></div>
+    <div id="chat"></div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- metrics -->
+  <section class="panel" id="tab-metrics" hidden>
+    <div id="metrics"><p class="muted">Loading…</p></div>
+  </section>
+</main>
+
+<form class="chat" id="chat-form" autocomplete="off">
+  <div class="inner">
+    <input id="q" maxlength="1000" placeholder="Ask about a product, compare, or describe what you need…" aria-label="Question">
+    <button class="btn primary" type="submit">Ask</button>
+  </div>
+</form>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const state = { catalogB64: null, catalogLabel: "20 sample datasheets (pre-built)", history: [], memory: "", busy: false };
+
+// ---------- tabs
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== "tab-" + t.dataset.tab));
+  $("#chat-form").style.display = t.dataset.tab === "ask" ? "" : "none";
+  if (t.dataset.tab === "metrics") loadMetrics();
+}));
+
+async function api(path, opts = {}) {
+  const r = await fetch("/api" + path, opts);
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { msg = (await r.json()).detail || msg; } catch (_) {}
+    throw new Error(`${r.status}: ${msg}`);
+  }
+  return r.json();
+}
+
+// ---------- ask
+function renderAnswering() {
+  $("#answering").innerHTML = `Answering from: <strong>${esc(state.catalogLabel)}</strong> · every value comes with its datasheet and page` +
+    (state.memory ? ` · memory: ${esc(state.memory)}` : "");
+}
+
+function addMsg(role, html, meta, raw) {
+  const el = document.createElement("div");
+  el.className = "msg " + role;
+  el.innerHTML = `<div class="who">${role === "user" ? "🧑" : "🤖"}</div><div class="body">` +
+    (meta ? `<div class="meta">${esc(meta)}</div>` : "") + html +
+    (raw ? `<details><summary>Raw catalog output (column = value [file page], as the tests check it)</summary><pre>${esc(raw)}</pre></details>` : "") +
+    `</div>`;
+  $("#chat").appendChild(el);
+  el.scrollIntoView({ behavior: "smooth", block: "end" });
+  return el;
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question || state.busy) return;
+  state.busy = true;
+  $("#examples-wrap").hidden = true;
+  addMsg("user", `<p>${esc(question)}</p>`);
+  const pending = addMsg("bot", `<p class="typing">Checking the catalog…</p>`);
+  try {
+    const r = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, history: state.history.slice(-30), catalog_b64: state.catalogB64 }) });
+    pending.remove();
+    addMsg("bot", r.html, `${r.label} · tools: ${r.tools.join(", ") || "-"}`, r.raw);
+    state.history.push(question);
+    state.memory = r.memory;
+    renderAnswering();
+  } catch (e) {
+    pending.remove();
+    addMsg("bot", `<p class="err">Something went wrong: ${esc(e.message)}</p>`);
+  } finally {
+    state.busy = false;
+  }
+}
+
+function resetChat() {
+  state.history = []; state.memory = "";
+  $("#chat").innerHTML = "";
+  $("#examples-wrap").hidden = false;
+  renderAnswering();
+}
+
+$("#chat-form").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value; $("#q").value = ""; ask(q); });
+$("#new-chat").addEventListener("click", resetChat);
+
+// ---------- ingest
+const filesInput = $("#files");
+filesInput.addEventListener("change", () => ($("#build-uploads").disabled = !filesInput.files.length));
+const drop = $("#drop");
+["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove("over")));
+drop.addEventListener("drop", (e) => { e.preventDefault(); filesInput.files = e.dataTransfer.files; filesInput.dispatchEvent(new Event("change")); });
+
+async function runIngest(useSamples) {
+  $("#ingest-status").innerHTML = `<p class="typing">Running the pipeline…</p>`;
+  $("#ingest-result").innerHTML = "";
+  try {
+    let r;
+    if (useSamples) {
+      r = await api("/ingest/samples", { method: "POST" });
+    } else {
+      const fd = new FormData();
+      [...filesInput.files].forEach((f) => fd.append("files", f));
+      r = await api("/ingest", { method: "POST", body: fd });
+    }
+    state.catalogB64 = r.excel_b64;
+    state.catalogLabel = r.label;
+    resetChat();
+    $("#ingest-status").innerHTML = `<div class="info">Catalog built from ${esc(r.label)}. The Ask tab now answers from it.</div>` +
+      `<div class="log">${esc(r.log.join("\n"))}</div>`;
+    showIngest(r);
+  } catch (e) {
+    $("#ingest-status").innerHTML = `<p class="err">Pipeline failed: ${esc(e.message)}</p>`;
+  }
+}
+$("#use-samples").addEventListener("click", () => runIngest(true));
+$("#build-uploads").addEventListener("click", () => runIngest(false));
+
+function table(rows, cols) {
+  if (!rows.length) return `<p class="muted">None.</p>`;
+  cols = cols || Object.keys(rows[0]);
+  return `<div class="tablewrap"><table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map((r) => `<tr>${cols.map((c) => { const v = r[c];
+      return `<td class="${typeof v === "number" ? "num" : ""}">${v === null || v === undefined ? "—" : esc(v)}</td>`; }).join("")}</tr>`).join("") +
+    `</tbody></table></div>`;
+}
+
+function card(k, v, d, title) {
+  return `<div class="card" ${title ? `title="${esc(title)}"` : ""}><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>` +
+    (d ? `<div class="d">${esc(d)}</div>` : "") + `</div>`;
+}
+
+function showIngest(r) {
+  const s = r.summary;
+  const bytes = Uint8Array.from(atob(r.excel_b64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  const bad = r.files.filter((f) => f.status.includes("layout not recognised")).map((f) => f.file);
+  $("#ingest-result").innerHTML =
+    `<div class="cards">${card("PDFs read", s.pdfs)}${card("Products", s.products)}${card("Spec rows extracted", s.spec_rows)}` +
+    `${card("Columns", s.columns)}${card("Findings (err / warn / info)", s.findings)}</div>` +
+    `<a href="${url}" download="nvidia_marketplace_catalog.xlsx"><button class="btn primary">⬇ Download Excel catalog</button></a>` +
+    `<h2>Per file</h2>${table(r.files)}` +
+    (bad.length ? `<div class="note">${bad.length} file(s) are not in the supported datasheet layout and produced no specs: ${esc(bad.join(", "))}.</div>` : "") +
+    `<h2>Catalog (key columns; the Excel file has all of them)</h2>${table(r.catalog)}` +
+    `<h2>Data quality</h2><div class="sev">${["error", "warning", "info"].map((v) =>
+      `<label><input type="checkbox" class="sevbox" value="${v}" ${v !== "info" ? "checked" : ""}> ${v}</label>`).join("")}</div><div id="dq"></div>`;
+  const drawDq = () => {
+    const pick = [...document.querySelectorAll(".sevbox:checked")].map((x) => x.value);
+    $("#dq").innerHTML = table(r.issues.filter((i) => pick.includes(i.severity)), r.issues.length ? Object.keys(r.issues[0]) : []);
+  };
+  document.querySelectorAll(".sevbox").forEach((b) => b.addEventListener("change", drawDq));
+  drawDq();
+}
+
+// ---------- metrics
+let metricsLoaded = false;
+async function loadMetrics() {
+  if (metricsLoaded) return;
+  try {
+    const m = await api("/metrics");
+    metricsLoaded = true;
+    const p = m.pipeline, g = m.grounding, rs = m.retrieval_sets, rr = m.retrieval_rankings, er = m.entity_resolution,
+          b = m.behaviour, lat = m.latency_ms, ex = p.extraction_check;
+    const v2 = m.first_runs.find((f) => f.set.includes("v2"));
+    const key = { "Question map": "question_map", "Held-out v1": "heldout_v1", "Held-out v2": "heldout_v2",
+                  "Business map": "business_map", "Held-out Director": "heldout_director", "Rephrasing": "rephrase" };
+    const runs = m.first_runs.map((f) => {
+      const k = Object.entries(key).find(([n]) => f.set.startsWith(n));
+      const now = k && m.answer_sets[k[1]];
+      return { "test set": f.set, "first run (untuned)": f.first_run, "now (seen, after fixes)": now ? `${now.passed}/${now.total}` : "—", note: f.note };
+    });
+    const dq = Object.values(p.data_quality).reduce((a, x) => a + x, 0);
+    $("#metrics").innerHTML =
+      `<p class="muted">Measured on the 20 sample datasheets by <code>python -m evaluation.metrics</code>. Last computed ${esc(m.generated)}.</p>` +
+      `<h2>Trust: are the numbers right?</h2><div class="cards">` +
+      card("Extraction accuracy", `${ex.accuracy_pct}%`, `${ex.match}/${ex.checked} table values`, ex.method) +
+      card("Citation accuracy in answers", `${g.value_found_on_pdf_page_pct}%`, `${g.citations_checked} citations checked`,
+           "Each 'column = value [file p.N]' in every answer, found on that PDF page by an independent PDF reader.") +
+      card("Answered when it should refuse", b.answered_when_should_refuse, `refusal recall ${b.refusal_recall_pct}%`) +
+      card("Data-quality findings", dq, Object.entries(p.data_quality).map(([k, v]) => `${v} ${k}`).join(" / ")) + `</div>` +
+      `<h2>Understanding questions</h2><div class="cards">` +
+      card("Unseen wording (first run)", `${Math.round(v2.first_pct)}%`, "held-out v2, 40 questions",
+           "The honest estimate for new phrasing: an independent agent wrote these before any tuning.") +
+      card("Retrieval F1", rs.macro_f1, `P ${rs.macro_precision} · R ${rs.macro_recall}`, rs.gold_method) +
+      card("Ranking Hit@1 / MRR", `${Math.round(rr.hit_at_1_pct)}% / ${rr.mrr}`, `${rr.queries} questions`) +
+      card("Product-name resolution", `${er.accuracy_pct}%`, `${er.cases} name variants`) + `</div>` +
+      `<div class="note">Retrieval, ranking and name-resolution questions were phrased by the developer, so they show the data layer returns
+        the right products once a question is understood. How well <strong>new</strong> wording is understood is the first-run held-out
+        score: <strong>${Math.round(v2.first_pct)}%</strong>. In production a language model would do that step.</div>` +
+      `<h2>Answer accuracy: first run vs now</h2>${table(runs)}` +
+      `<h2>Pipeline and speed</h2><div class="cards">` +
+      card("Pipeline run time", `${p.run_seconds} s`, `${p.pdfs} PDFs → ${p.products} products`) +
+      card("Values with file + page", p.values_with_page, `${p.spec_rows_extracted} spec-table rows`) +
+      card("Field fill rate", `${p.field_fill_rate_pct}%`, "of product × spec cells", "Low because modules and boxes publish different specs.") +
+      card("Answer latency p50 / p95", `${lat.p50} / ${lat.p95} ms`, `${lat.questions} questions`) + `</div>` +
+      `<details><summary>Retrieval detail: product sets</summary>${table(rs.rows.map((x) => ({ question: x.question, gold: x.gold.length,
+        returned: x.returned.length, precision: x.precision, recall: x.recall, f1: x.f1 })))}</details>` +
+      `<details><summary>Retrieval detail: rankings</summary>${table(rr.rows.map((x) => ({ question: x.question,
+        "correct top": x.acceptable_top.join(", "), "rank of correct": x.rank_of_correct })))}</details>`;
+  } catch (e) {
+    $("#metrics").innerHTML = `<p class="err">Could not load metrics: ${esc(e.message)}</p>`;
+  }
+}
+
+// ---------- start
+(async () => {
+  renderAnswering();
+  try {
+    const r = await api("/examples");
+    $("#build").textContent = `Build ${r.build}.`;
+    $("#use-samples").textContent = `Use the ${r.samples} sample datasheets`;
+    $("#examples").innerHTML = r.examples.map((x) => `<button class="btn">${esc(x)}</button>`).join("");
+    document.querySelectorAll("#examples button").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
+  } catch (e) {
+    $("#examples").innerHTML = `<p class="err">The API is not reachable: ${esc(e.message)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>
