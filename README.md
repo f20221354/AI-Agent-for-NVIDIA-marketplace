@@ -12,7 +12,7 @@ python -m venv .venv
 .venv/bin/python -m ingest --input datasheets --output output/nvidia_marketplace_catalog.xlsx
 ```
 
-One run takes under a second and prints four steps (extract, build, check, write). To run the tests:
+One run takes under a second and prints four steps (extract, build, check, write). Each run also writes a plain-text **run log** next to the Excel file, `output/nvidia_marketplace_catalog_run_log.txt`: start time and duration, the four steps, one line per PDF (spec rows read, product, columns filled, warnings) and every data-quality finding. In the web app, the Ingest tab has a **Download run log** button beside the Excel download. To run the tests:
 
 ```bash
 .venv/bin/python -m unittest discover tests -v

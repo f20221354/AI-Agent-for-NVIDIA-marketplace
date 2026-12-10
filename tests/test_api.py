@@ -118,6 +118,9 @@ class Api(unittest.TestCase):
         b = self.c.post("/api/ingest/samples").json()
         self.assertEqual(b["summary"]["products"], 20)
         self.assertEqual(len(b["catalog"]), 20)
+        self.assertIn("ingestion run log", b["run_log"])                 # downloadable run log
+        self.assertIn("== Per file", b["run_log"])
+        self.assertIn("== Data-quality findings", b["run_log"])
         r = self.c.post("/api/ask", json={"question": "how heavy is the aetina?", "catalog_b64": b["excel_b64"]}).json()
         self.assertIn("164", r["html"])
 

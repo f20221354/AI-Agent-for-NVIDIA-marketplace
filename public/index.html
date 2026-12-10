@@ -259,7 +259,9 @@ function showIngest(r) {
   $("#ingest-result").innerHTML =
     `<div class="cards">${card("PDFs read", s.pdfs)}${card("Products", s.products)}${card("Spec rows extracted", s.spec_rows)}` +
     `${card("Columns", s.columns)}${card("Findings (err / warn / info)", s.findings)}</div>` +
-    `<a href="${url}" download="nvidia_marketplace_catalog.xlsx"><button class="btn primary">⬇ Download Excel catalog</button></a>` +
+    `<a href="${url}" download="nvidia_marketplace_catalog.xlsx"><button class="btn primary">⬇ Download Excel catalog</button></a> ` +
+    `<a href="${URL.createObjectURL(new Blob([r.run_log || r.log.join("\n")], { type: "text/plain" }))}" download="nvidia_marketplace_catalog_run_log.txt">` +
+    `<button class="btn">⬇ Download run log</button></a>` +
     `<h2>Per file</h2>${table(r.files)}` +
     (bad.length ? `<div class="note">${bad.length} file(s) are not in the supported datasheet layout and produced no specs: ${esc(bad.join(", "))}.</div>` : "") +
     `<h2>Catalog (key columns; the Excel file has all of them)</h2>${table(r.catalog)}` +

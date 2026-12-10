@@ -120,6 +120,7 @@ def build(in_dir, label):
         "catalog": [{k: clean(p.values.get(k)) for k in KEY_COLUMNS} for p in res["products"]],
         "issues": [i.__dict__ for i in res["issues"]],
         "excel_b64": base64.b64encode(out.read_bytes()).decode(),
+        "run_log": Path(res["log_file"]).read_text(encoding="utf-8"),
     }
 
 
