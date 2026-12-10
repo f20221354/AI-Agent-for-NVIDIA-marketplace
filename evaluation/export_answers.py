@@ -146,7 +146,8 @@ def main():
                ("Review_batch_5", "review_batch5.json", "External review 5: 15 fresh questions (interface counts, dimensions, PoE per port) plus 3 variants"),
                ("Review_batch_6", "review_batch6.json", "External review 6: 13 fresh questions (shared Ethernet/PoE ports, counts, shelf depth) plus 3 variants"),
                ("Review_batch_7", "review_batch7.json", "External review 7: 13 fresh questions (reserved/uplink ports, ports remaining, shipping cost) plus 3 variants"),
-               ("Review_batch_8", "review_batch8.json", "External review 8: 12 fresh questions (ports reserved for expansion, production/EOL, supply ranges) plus 4 variants")]
+               ("Review_batch_8", "review_batch8.json", "External review 8: 12 fresh questions (ports reserved for expansion, production/EOL, supply ranges) plus 4 variants"),
+               ("Review_batch_9", "review_batch9.json", "External review 9: the reserved-port decision under 8 paraphrases (it flipped on 'keep one unused for maintenance'), the 42 V GMSL selection, and a no-reservation control")]
     revs = [(t, f, d, review(f)) for t, f, d in reviews]
 
     wb = Workbook()
@@ -183,7 +184,8 @@ def main():
              "Review_batch_5": "reviewer's 15 fresh questions: 8 pass, 3 partial, 4 fail (before these fixes)",
              "Review_batch_6": "reviewer's 13 fresh questions: 10 pass, 2 partial, 1 fail (before these fixes)",
              "Review_batch_7": "reviewer's 13 fresh questions: 9 pass, 3 partial, 1 fail (before these fixes)",
-             "Review_batch_8": "reviewer's 12 fresh questions: 10 pass, 0 partial, 2 fail (before these fixes)"}
+             "Review_batch_8": "reviewer's 12 fresh questions: 10 pass, 0 partial, 2 fail (before these fixes)",
+             "Review_batch_9": "reviewer's 10 fresh questions: 9 pass, 1 fail (a paraphrase flipped the reserved-port decision); the paraphrase set was added after"}
     summary = [["Question_Map_104", "Question Map PDF: 73 product + 31 Director/business", len(qm),
                 sum(r[7] == "PASS" for r in qm), first["Question_Map_104"]]]
     summary += [[t, d, len(rows), sum(r[8] == "PASS" for r in rows), first[t]] for t, f, d, rows in held]

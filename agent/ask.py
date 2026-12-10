@@ -391,14 +391,30 @@ def requirements(q):
     elif m := re.search(rf"{cnt}\s+(?:poe\s+)?(?:ip\s+)?cameras?\b.{{0,30}}?\b(?:plus|and|with)\s+{cnt}?\s*(?:separate\s+|dedicated\s+)?"
                         rf"(?:ethernet\s+|lan\s+|network\s+)?(?:uplinks?|router|switch|network connection)", q):
         cams, reserved, why = as_n(m.group(1)), as_n(m.group(2) or "1"), "uplink"
-    # "reserve one of the two PoE ports for future expansion; can I connect two PoE cameras now?"
+    # A port held back ("reserve one of the two PoE ports for expansion", "keep one PoE port unused for maintenance",
+    # "while leaving one PoE port free", "with one PoE port kept spare") is not available for the devices in the question.
     kinds = {"poe": ("poe", "poe_ports", "PoE ports"), **{k: (k, col, name) for k, _, col, name in INTERFACES}}
-    if m := re.search(rf"\b(?:reserve|reserving|set aside|keep|keeping|hold back|save|leave)\s+{cnt}\s+(?:of\s+(?:the|its)\s+(?:\d+\s+)?)?"
-                      rf"(poe|ethernet|lan|gmsl|mipi|usb|serial|can)\s+(?:ports?|inputs?|jacks?)", q):
-        kind = {"lan": "ethernet"}.get(m.group(2), m.group(2))
-        rest = q[m.end():]
-        if c := re.search(rf"{cnt}\s+(?:more\s+)?(?:\w+\s+)?(?:poe\s+|gmsl\s+|mipi\s+|usb\s+|ip\s+)?(?:cameras?|devices?|sensors?)", rest):
-            hold, use = as_n(m.group(1)), as_n(c.group(1))
+    port = r"(poe|ethernet|lan|gmsl|mipi|usb|serial|can)\s+(?:ports?|inputs?|jacks?|sockets?)"
+    hold_words = r"(?:unused|free|spare|open|empty|idle|available|reserved|in reserve|for (?:maintenance|expansion|future|later|service|debug\w*))"
+    held = None                                     # (count word, port kind, span of the phrase)
+    if m := (re.search(rf"\b(?:reserve|reserving|reserved|set aside|keep|keeping|kept|hold back|holding back|save|saving|leave|leaving)"
+                       rf"\s+{cnt}\s+(?:of\s+(?:the|its)\s+(?:\d+\s+)?)?(?:\w+\s+)?{port}", q)
+             or re.search(rf"\b{cnt}\s+{port}\s+(?:(?:kept|left|remaining|staying|to stay|to remain|stays|remains|is|as)\s+)?"
+                          rf"(?:as\s+a\s+)?{hold_words}", q)):
+        held = (m.group(1), m.group(2), m.span())
+    elif h := re.search(rf"\b(?:reserve|reserving|keep|keeping|leave|leaving|set aside|hold back|save)\s+{cnt}\s+"
+                        rf"(?:of\s+(?:them|those)\s+)?{hold_words}", q):
+        # port named elsewhere: "the Aetina has two PoE ports; if I keep one unused ..." / "two PoE cameras? I'd keep one free"
+        if pk := (re.search(port, q) or re.search(r"\b(poe|gmsl|mipi)\s+(?:ip\s+)?cameras?", q)):
+            held = (h.group(1), pk.group(1), h.span())
+    if held:
+        kind = {"lan": "ethernet"}.get(held[1], held[1])
+        a, b = held[2]
+        rest = q[:a] + " " * (b - a) + q[b:]
+        already = (r.get(kind) or ("",))[0].endswith("free)")    # "two PoE cameras and two Ethernet ports free" handled above
+        c = re.search(rf"{cnt}\s+(?:more\s+)?(?:\w+\s+)?(?:poe\s+|gmsl\s+|mipi\s+|usb\s+|ip\s+)?(?:cameras?|devices?|sensors?)", rest)
+        if c and not already:
+            hold, use = as_n(held[0]), as_n(c.group(1))
             key, col, name = kinds[kind]
             r[key] = (f"≥ {hold + use} {name} ({hold} reserved + {use} in use now)", col, lambda v, n=hold + use: v >= n)
             r.pop("cameras", None)

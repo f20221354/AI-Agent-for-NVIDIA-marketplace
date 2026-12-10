@@ -1,0 +1,153 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Can the Aetina power two PoE cameras if I keep one PoE port unused for maintenance?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "Which active partner box accepts 42 V and can directly connect four GMSL cameras?",
+  "must_contain": [
+   "Vecow EAC-2100",
+   "accepts 42 V",
+   "≥ 4 GMSL camera inputs"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "If I reserve one of the two PoE ports on the Aetina for future expansion, can I connect two PoE cameras right now?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "The Aetina has two PoE ports. If I keep one unused for maintenance, can it power two PoE cameras?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "Can the Aetina power two PoE cameras? I would keep one free for maintenance.",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Can I connect two PoE cameras to the Aetina while leaving one PoE port free for maintenance?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Can the Aetina run two PoE cameras with one PoE port kept spare?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Can the Aetina run two PoE cameras and keep a PoE port open as a spare?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Of the Aetina PoE ports, I want to keep one unused for maintenance. Can I still connect two PoE cameras?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Can the Vecow EAC-2100 run one PoE camera with one PoE port kept free for maintenance?",
+  "must_contain": [
+   "Yes:",
+   "≥ 2 PoE ports (1 reserved + 1 in use now)"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "Can the Aetina power two PoE cameras?",
+  "must_contain": [
+   "Yes:",
+   "≥ 2 PoE ports"
+  ],
+  "must_not_contain": [
+   "No.",
+   "reserved"
+  ],
+  "source": "variant"
+ }
+]
