@@ -369,11 +369,21 @@ def requirements(q):
                 r[key] = (f"≥ {n} {name}", col, lambda v, n=n: v >= n)
             if key in ("gmsl", "mipi"):
                 r.pop("cameras", None)          # "GMSL inputs for five cameras": the count is GMSL, not the total
-        elif key in ("gmsl", "mipi"):
+        elif key in ("gmsl", "mipi") and not re.search(r"\b(what|how many|count|number of)\b", q):
             r[key] = (f"≥ 1 {name}", col, lambda v: v >= 1)
         elif key == "can":
             r[key] = ("CAN bus", "has_can", lambda v: bool(v))
+    # "two PoE cameras and still have two Ethernet ports free": the cameras occupy Ethernet ports too
+    if (m := re.search(r"(\d+)\s+(?:\w+\s+)?(?:poe\s+)?(?:ip\s+)?cameras?\b.{0,60}?\b(\d+)\s+(?:\w+\s+)?"
+                       r"(?:ethernet|lan|gbe|rj-?45)\s+ports?\s+(?:(?:be|are|is|remain|stay|still)\s+)?(?:left\s+)?(?:free|spare|left|available|unused|open)", q)):
+        cams, free = int(m.group(1)), int(m.group(2))
+        r["ethernet"] = (f"≥ {cams + free} Ethernet ports ({cams} for the PoE cameras + {free} free)", "ethernet_ports",
+                         lambda v, n=cams + free: v >= n)
     eth = r.get("ethernet")
+    if not eth and re.search(r"\b(ethernet|lan|gbe|rj-?45)\b", q) and re.search(
+            r"\b(every|each|all|both)\b.{0,40}\bpoe\b|\bpoe\b.{0,40}\b(every|each|all|both)\b", q):
+        r["poe"] = ("PoE on every Ethernet port", ("poe_ports", "ethernet_ports"),
+                    lambda p, e: p is not None and e is not None and p >= e)
     if eth and re.search(r"\b(every|each|all)\b.{0,40}\bpoe\b|\bpoe\b.{0,25}\b(every|each|all)\b", q):
         n = int(re.search(r"\d+", eth[0]).group())
         r["poe"] = (f"≥ {n} PoE ports (every Ethernet port)", "poe_ports", lambda v, n=n: v >= n)

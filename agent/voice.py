@@ -284,7 +284,9 @@ PAIRS = [("power_min_w", "power_max_w", "runs from {a} to {b} W"),
 PHRASE = {"ai_tops": "delivers {v} TOPS", "ai_tops_super": "reaches {v} TOPS in Super mode",
           "power_super_max_w": "goes up to {v} W in Super mode", "memory_gb": "has {v} GB of memory", "weight_g": "weighs {v} g",
           "price_usd": "costs ${v}", "lifecycle_status": "is listed as {v}", "max_power_consumption_w": "draws up to {v} W",
-          "camera_inputs_total": "takes {v} cameras", "poe_ports": "has {v} PoE ports", "cooling": "is {v}",
+          "camera_inputs_total": "takes {v} cameras", "poe_ports": "has {v} PoE ports", "gmsl_camera_inputs": "has {v} GMSL camera inputs", "mipi_camera_inputs": "has {v} MIPI camera inputs",
+          "ethernet_ports": "has {v} Ethernet ports", "can_ports": "has {v} CAN ports", "serial_ports": "has {v} serial ports",
+          "usb_ports": "has {v} USB ports", "cooling": "is {v}",
           }
 
 

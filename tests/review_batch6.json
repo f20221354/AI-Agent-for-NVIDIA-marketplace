@@ -1,0 +1,216 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Does Vecow have enough GMSL inputs for four cameras?",
+  "must_contain": [
+   "Yes:",
+   "4 GMSL",
+   "exactly at the limit, no margin"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "I need five cameras connected by GMSL only. Is Vecow suitable?",
+  "must_contain": [
+   "No.",
+   "≥ 5 GMSL camera inputs",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "Does the Aetina provide three separate CAN ports?",
+  "must_contain": [
+   "No.",
+   "≥ 3 CAN ports",
+   "2 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "Can the Seeed J2012 fit upright with 58 mm of vertical clearance?",
+  "must_contain": [
+   "Yes:",
+   "height ≤ 58 mm",
+   "1 mm under the limit"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "Does the Vecow EAC-2100 fit upright with 60 mm of vertical clearance?",
+  "must_contain": [
+   "No.",
+   "62 mm",
+   "2 mm over the limit"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Will the Aetina fit on a 120 mm long shelf if its 128 mm side must run along the shelf?",
+  "must_contain": [
+   "No.",
+   "128 mm",
+   "8 mm over the limit"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Can I connect two PoE cameras and still have one Ethernet port free on the Aetina?",
+  "must_contain": [
+   "Yes:",
+   "≥ 3 Ethernet ports (2 for the PoE cameras + 1 free)"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Which active partner box can accept 45 V and has four GMSL inputs?",
+  "must_contain": [
+   "Vecow EAC-2100",
+   "accepts 45 V",
+   "≥ 4 GMSL camera inputs"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Does the Seeed J2012 provide PoE on both of its Ethernet ports?",
+  "must_contain": [
+   "No.",
+   "PoE on every Ethernet port",
+   "PoE ports 1",
+   "Ethernet ports 2"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "What is the GMSL port count on the Vecow EAC-2100?",
+  "must_contain": [
+   "has 4 GMSL camera inputs"
+  ],
+  "must_not_contain": [
+   "Yes:",
+   "≥ 1"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "What is the operating temperature range of the Aetina, and what condition affects it?",
+  "must_contain": [
+   "-25 °C to 80 °C",
+   "depends on power mode"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "What is the delivery date if I order a Neousys NRU-120S today?",
+  "must_contain": [
+   "Not stated",
+   "lead times"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 13,
+  "history": [],
+  "question": "Can I connect two PoE cameras and still have two Ethernet ports free on the Aetina?",
+  "must_contain": [
+   "No.",
+   "≥ 4 Ethernet ports (2 for the PoE cameras + 2 free)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 14,
+  "history": [],
+  "question": "Does the Aetina supply PoE on all of its Ethernet ports?",
+  "must_contain": [
+   "No.",
+   "PoE on every Ethernet port",
+   "PoE ports 2",
+   "Ethernet ports 3"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 15,
+  "history": [],
+  "question": "If two PoE cameras are plugged into the Vecow EAC-2100, will two Ethernet ports be left free?",
+  "must_contain": [
+   "Yes:",
+   "≥ 4 Ethernet ports (2 for the PoE cameras + 2 free)"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 16,
+  "history": [],
+  "question": "How many MIPI inputs does the Aetina have?",
+  "must_contain": [
+   "has 2 MIPI camera inputs"
+  ],
+  "must_not_contain": [
+   "Yes:",
+   "≥ 1"
+  ],
+  "source": "variant"
+ }
+]

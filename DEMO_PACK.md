@@ -14,7 +14,7 @@
 | **Catalog file** | [`excel_output/nvidia_marketplace_catalog.xlsx`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/excel_output/nvidia_marketplace_catalog.xlsx) in the [GitHub repo](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace) |
 | **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
 | **All outputs** | The [`excel_output/`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/tree/main/excel_output) folder: the catalog, its run log, `question_answers.xlsx` and the Question Map PDF |
-| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 244 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **345 of 348 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the three latest fresh batches from an external reviewer were 9/6/1, 8/2/2 and 8/3/4 pass/partial/fail before fixes) |
+| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 260 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **361 of 364 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the four latest fresh batches from an external reviewer were 9/6/1, 8/2/2, 8/3/4 and 10/2/1 pass/partial/fail before fixes) |
 | **Downloads in the live app** | Excel catalog and run log (Ingest tab); the Q&A workbook, the Question Map PDF and **Download this conversation (Excel)** for whatever was asked during the call (Ask tab) |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
@@ -130,6 +130,11 @@ Run them in this order. Each shows a different type of question, and the last sh
 **Ask:** "I need exactly two PoE ports and a 30 V input." → it selects the **Vecow EAC-2100** and shows both checks (exactly 2 PoE ✓, 30 V within 9–50 V ✓). Then click **Download this conversation (Excel)**.
 **Say:** "This is the workflow: a customer asks a selection question, sees why the product qualifies, and Sales forwards the evidence, with datasheet pages, to an engineer."
 
+### Engineer's pair: a decision, the margin, and the page *(suggested by the external reviewer)*
+**Ask:** "Does Vecow have enough GMSL inputs for four cameras?" → **"Yes"**, exactly at the limit (4 GMSL inputs). Then "…for five cameras?" → **"No."** 1 short.
+**Ask:** "Does the Vecow EAC-2100 fit upright with 60 mm of vertical clearance?" → **"No."** 62 mm tall: 2 mm over, citing datasheet p.2.
+**Say:** "The customer gets a decision, the margin, and the page to check it on."
+
 ### Backup queries (if there's time, or if they ask "can it handle…")
 Replies to these were also checked on the live app on 10 December 2026.
 
@@ -158,6 +163,8 @@ Replies to these were also checked on the live app on 10 December 2026.
 | "Does Vecow have enough GMSL inputs for five cameras?" | **"No."** 4 GMSL inputs: 1 short (three cameras → "Yes") |
 | "Can you confirm two independent CAN ports on the Aetina AIB-MN33-S1?" | **"No."** 1 CAN port: 1 short |
 | "My enclosure has 55 mm of vertical clearance. Will the Seeed J2012 fit upright?" | **"No."** 57 mm tall: 2 mm over. "Which is shorter, the Neousys or the Seeed?" → Seeed, by 9 mm (57 vs 66 mm) |
+| "Can I connect two PoE cameras and still have two Ethernet ports free on the Aetina?" | **"No."** The cameras use 2 of its 3 Ethernet ports, so 4 are needed: 1 short. With one port free → **"Yes"**, exactly at the limit |
+| "Does the Seeed J2012 provide PoE on both of its Ethernet ports?" | **"No."** PoE ports 1, Ethernet ports 2 |
 | "We need four Ethernet ports, and every one must supply PoE. Does the Vecow qualify?" | **"No."** 4 Ethernet ports, but only 2 supply PoE: 2 short |
 | "Does the Vecow fit a payload limit of 1.30 kg exactly?" | **"Yes"**, 1,300 g: exactly at the limit, no margin |
 | "What maximum PoE budget in watts does the Vecow datasheet state?" | Says the budget **isn't stated** and won't substitute the port count or PoE standard |
