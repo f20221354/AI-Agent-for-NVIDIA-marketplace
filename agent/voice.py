@@ -135,7 +135,7 @@ def lead(q, a):
     t = tools[0] if tools else ""
     sl = a.shortlist or []
 
-    if t in ("perf_basis", "perf_ratio", "carrier"):   # the handler already wrote the direct answer as line 1
+    if t in ("perf_basis", "perf_ratio", "carrier", "difference"):   # the handler already wrote the direct answer as line 1
         return first
     if t == "filter":
         reqs = next((l.split(":", 1)[1].strip() for l in text.splitlines() if l.startswith("Requirements:")), "your requirements")
@@ -160,17 +160,29 @@ def lead(q, a):
         s = (f"{len(sl)} products meet the checked requirements ({reqs})." if len(sl) > 1 else
              f"One product meets the checked requirements ({reqs}).")
         s += f" I'd go with **{A.short(live[0])}**" + (f" (or {', '.join(A.short(n) for n in live[1:3])})" if len(live) > 1 else "") + "."
+        cond = (A.BY_NAME.get(live[0]) or {}).get("operating_temp_condition")
+        if cond and "operating_temp_condition" in text:     # a temperature was asked: say when the rating applies
+            s += (f" Its temperature rating comes with a datasheet condition (\"{cond}\"), "
+                  "so confirm the power mode and load before quoting it.")
         if eol:
             s += f" {', '.join(eol)} also qualif{'ies' if len(eol) == 1 else 'y'} but {'is' if len(eol) == 1 else 'are'} end-of-life, so avoid for new designs."
         return s
 
     if t == "rank":
         m = re.match(r"Ranked by (.+?) \((.+)\):", first)
-        top = next((l for l in text.splitlines() if l.startswith("1. ")), "")
-        mm = re.match(r"1\. ([^:]+): ([^\[]+)", top)
+        o = re.search(r"\b(second|2nd|third|3rd|fourth|4th|fifth|5th)\b", q.lower())
+        k = {"second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4, "fifth": 5, "5th": 5}[o.group(1)] if o else 1
+        row = next((l for l in text.splitlines() if l.startswith(f"{k}. ")), "")
+        mm = re.match(rf"{k}\. ([^:]+): ([^\[]+)", row)
         if m and mm:
-            unit = " TOPS" if "TOPS" in m.group(1) and "TOPS" not in mm.group(2) else ""
-            return f"**{mm.group(1).strip()}** comes out on top for {m.group(1)}: {mm.group(2).strip()}{unit}."
+            u = re.search(r"\((g|W|V|°C|GB|mm)\)", first)
+            unit = " TOPS" if "TOPS" in m.group(1) and "TOPS" not in mm.group(2) else f" {u.group(1)}" if u else ""
+            what = re.sub(r"\s*\(.*\)", "", m.group(1))
+            if k > 1:
+                return f"**{mm.group(1).strip()}** is number {k} by {what}: {mm.group(2).strip()}{unit}."
+            return f"**{mm.group(1).strip()}** comes out on top for {what}: {mm.group(2).strip()}{unit}."
+        if o:
+            return f"Fewer than {k} products state this, so there is no number {k}."
 
     if t == "budget" and sl:
         price = A.BY_NAME[sl[0]].get("price_usd")
@@ -216,9 +228,12 @@ def lead(q, a):
         verdicts = re.findall(r"^(.+?) — (.+)\? (yes|no|not stated)$", text, re.M)
         if verdicts:                                 # "can it run at 85 °C ambient?": the verdict comes first
             say = {"yes": "Yes: the **{n}** datasheet confirms \"{r}\".",
-                   "no": "No: according to its datasheet, the **{n}** does not meet \"{r}\".",
+                   "no": "No. The **{n}** datasheet lists {got}, which does not meet \"{r}\".",
                    "not stated": "The **{n}** datasheet doesn't confirm \"{r}\", so I can't say yes. The related values it does state are below."}
-            return " ".join(say[v].format(n=n, r=r) for n, r, v in verdicts)
+            def got(n):
+                fs = [(c, v) for l in text.splitlines() if l.startswith(f"- {n}:") for c, v, _ in facts_of(l)]
+                return ", ".join(f"{label(c)} {fmt(c, v)}" for c, v in fs) or "a different value"
+            return " ".join(say[v].format(n=n, r=r, got=got(n)) for n, r, v in verdicts)
         if len(a.products) == 1:
             fs = [(c, v) for l in text.splitlines() for c, v, _ in facts_of(l) if c != "source_file"]
             if fs and not first.startswith(("Correction", "Pin")):
@@ -297,7 +312,7 @@ def render(q, a):
         body = [num_fix(l) for l in a.text.splitlines()]
         body = [humanize_line(l) if not l.startswith("- ") else l for l in body]
     else:
-        body = [humanize_line(l) for l in a.text.splitlines()[t in ("perf_basis", "perf_ratio", "carrier"):]
+        body = [humanize_line(l) for l in a.text.splitlines()[t in ("perf_basis", "perf_ratio", "carrier", "difference"):]
                 if not (head and l.startswith(("Requirements:", "Recommend:", "Every match is EOL")))]
     out = []
     if head:

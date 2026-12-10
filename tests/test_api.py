@@ -1,5 +1,7 @@
 """The Vercel web API: same answers as the agent, stateless chat memory, per-visitor catalogs, upload checks."""
 import base64
+import html
+import re
 import unittest
 from pathlib import Path
 
@@ -64,6 +66,33 @@ class Api(unittest.TestCase):
         self.assertEqual(r["status"], "partial")
         self.assertIn("Not on form factor alone", r["html"])
         self.assertIn("pinout, power delivery and I/O", r["html"])
+
+    def test_review_batch_decisions(self):
+        """Second external review: the headline must match the evidence and finish the operation asked for."""
+        ask = lambda q: self.c.post("/api/ask", json={"question": q}).json()
+        text = lambda r: html.unescape(re.sub(r"<[^>]+>", "", r["html"]))
+        cases = [  # question, must appear in the reply, must not appear in the reply
+            ("Is the Seeed J2012 rated IP67?", ["No. The", "IP40"], ["Yes"]),
+            ("Which systems accept the entire 10–36 V range?", ["Vecow EAC-2100", "whole 10–36 V"], ["Neousys"]),
+            ("Which systems run on either 10 V or 36 V?", ["Neousys NRU-120S", "Vecow EAC-2100"], []),
+            ("Which active boxes have no PoE?", ["No product in the catalog is confirmed", "AI Blox"],
+             ["I'd go with **Aetina", "I'd go with Aetina"]),
+            ("Which systems weigh strictly less than 700 g?", ["Aetina AIB-MN33-S1", "< 700 g"], ["AI Blox Blox - MX1010-1: ✅"]),
+            ("Which system is second lightest?", ["AI Blox Blox - MX1010-1 is number 2 by weight: 700 g"], []),
+            ("What's the weight difference between Vecow and Seeed?", ["270 g heavier"], []),
+            ("Which box can run from −25 °C to +75 °C?", ["Aetina AIB-MN33-S1", "Depends on power mode"], []),
+            ("What is the TX2's memory bandwidth?", ["59.7"], []),
+            ("Is the Neousys NRU-120S still active?", ["EOL"], []),
+            ("What is the warranty period of the Aetina box?", ["Not stated"], []),
+            ("What is the YOLOv8 latency on the Orin NX 16GB?", ["Not stated"], []),
+        ]
+        for q, must, must_not in cases:
+            with self.subTest(question=q):
+                t = text(ask(q))
+                for m in must:
+                    self.assertIn(m, t)
+                for m in must_not:
+                    self.assertNotIn(m, t)
 
     def test_memory_is_replayed_from_history(self):
         r = self.c.post("/api/ask", json={"history": ["Which boxes work at -20 °C?", "Which of those are fanless?"],

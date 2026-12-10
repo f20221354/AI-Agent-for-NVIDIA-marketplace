@@ -196,15 +196,18 @@ def normalise(q):
 def requirements(q):
     """Requirements stated in this question: key -> (label, columns, test)."""
     r = {}
-    if m := re.search(r"(under|below|less than|at most|max(?:imum)?|limit of|up to|within|without exceeding|must not exceed|≤|<)\s*(?:a\s+)?(?:hard\s+)?\s*(\d+)\s*w\b|(\d+)\s*w\s+(?:(?:module|power)\s+)*(cap|limit|budget|max)", q):
+    if m := re.search(r"(strictly (?:under|below|less than)|under|below|less than|at most|max(?:imum)?|limit of|up to|within|without exceeding|must not exceed|≤|<)\s*(?:a\s+)?(?:hard\s+)?\s*(\d+)\s*w\b|(\d+)\s*w\s+(?:(?:module|power)\s+)*(cap|limit|budget|max)", q):
         w = num(m.group(2) or m.group(3))
-        if m.group(1) in ("less than", "<"):
+        if m.group(1) and re.match(r"strictly|less than|<", m.group(1)):
             r["power"] = (f"< {w:g} W (maximum base power)", "power_max_w", lambda v, w=w: v < w)
         else:
             r["power"] = (f"≤ {w:g} W (maximum base power)", "power_max_w", lambda v, w=w: v <= w)
-    if m := re.search(r"(under|below|less than|lighter than|at most|≤)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
+    if m := re.search(r"(strictly (?:under|below|less than|lighter than)|under|below|less than|lighter than|at most|≤|<)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
-        r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
+        if re.match(r"strictly|less than|lighter than|<", m.group(1)):
+            r["weight"] = (f"< {g:g} g", "weight_g", lambda v, g=g: v < g)
+        else:
+            r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
     if m := re.search(r"(\d+)\s*(?:\+|or more)?\s*(?:x\s*)?poe\+?(?:[- ](?:powered\s*)?(?:ip\s*)?(?:cameras|ports?|devices))?\b|"
                       r"(\d+)\s*(?:ip\s*)?cameras\s*(?:over|via|with|using|on|through|from)\s*poe|(\d+)\s*ports? of poe", q):
         n = int(m.group(1) or m.group(2) or m.group(3))
@@ -226,10 +229,22 @@ def requirements(q):
         t = num(m.group(1))
         if t >= 40:
             r["hot"] = (f"runs at {t:g} °C ambient", "operating_temp_max_c", lambda v, t=t: v >= t)
-    if m := re.search(r"(?<![\w.])(\d{1,3}(?:\.\d+)?)\s?v(?:dc)?\b", q):
-        v = num(m.group(1))
-        r["voltage"] = (f"accepts {v:g} V", ["input_voltage_min_v", "input_voltage_max_v"],
-                        lambda lo, hi, v=v: lo is not None and hi is not None and lo <= v <= hi)
+    vcols = ["input_voltage_min_v", "input_voltage_max_v"]
+    either = bool(re.search(r"\beither\b|\bany of\b|\bone of\b", q))
+    if m := re.search(r"(?<![\w.])(\d{1,3}(?:\.\d+)?)\s?v?\s*(?:-|to|and)\s*(\d{1,3}(?:\.\d+)?)\s?v(?:dc)?\b", q):
+        a, b = sorted((num(m.group(1)), num(m.group(2))))
+        if either:
+            r["voltage"] = (f"accepts {a:g} V or {b:g} V", vcols,
+                            lambda lo, hi, a=a, b=b: lo is not None and hi is not None and (lo <= a <= hi or lo <= b <= hi))
+        else:
+            r["voltage"] = (f"accepts the whole {a:g}–{b:g} V range", vcols,
+                            lambda lo, hi, a=a, b=b: lo is not None and hi is not None and lo <= a and hi >= b)
+    elif vs := [num(x) for x in re.findall(r"(?<![\w.])(\d{1,3}(?:\.\d+)?)\s?v(?:dc)?\b", q)]:
+        anyof = either or (len(vs) > 1 and re.search(r"\bor\b", q))
+        ok = any if anyof else all
+        txt = (" or " if anyof else " and ").join(f"{v:g} V" for v in vs)
+        r["voltage"] = (f"accepts {txt}", vcols,
+                        lambda lo, hi, vs=tuple(vs), ok=ok: lo is not None and hi is not None and ok(lo <= v <= hi for v in vs))
     if m := re.search(r"(at least|minimum of|min\.?|over|more than|above|greater than|≥|>)\s*(\d+)\s*tops|(\d+)\s*\+\s*tops|(\d+)\s*tops or more", q):
         t = num(m.group(2) or m.group(3) or m.group(4))
         if m.group(1) in ("over", "more than", "above", "greater than", ">"):
@@ -252,8 +267,22 @@ def requirements(q):
         r["rail"] = ("railway certified (EN 50155)", "certifications", lambda v: "50155" in str(v))
     if re.search(r"canbus", q):
         r["can"] = ("CAN bus", "has_can", lambda v: bool(v))
-    if re.search(r"waterproof|ip6\d", q):
-        r["ip"] = ("IP rated", "ip_rating", lambda v: bool(v))
+    if m := re.search(r"\bip ?([0-6x])([0-9x])\b", q):
+        a, b = m.group(1), m.group(2)
+        def ip_ok(v, a=a, b=b):
+            d = re.search(r"IP(\d|X)(\d|X)", str(v).upper())
+            return bool(d) and all(w == "x" or (h != "X" and int(h) >= int(w)) for w, h in ((a, d.group(1)), (b, d.group(2))))
+        r["ip"] = (f"rated IP{a.upper()}{b.upper()} or better", "ip_rating", ip_ok)
+    elif re.search(r"waterproof|water-?resistant", q):
+        r["ip"] = ("water protection IPx5 or better", "ip_rating",
+                   lambda v: bool(re.search(r"IP.([5-9])", str(v).upper())))
+    NO = r"\b(?:no|without|non|zero|lacks?|doesn'?t have|does not have)[- ]"
+    if re.search(NO + r"poe\b", q):
+        r.pop("poe", None)
+        r["no_poe"] = ("no PoE", "poe_ports", lambda v: v == 0)
+    if re.search(NO + r"(?:5g|cellular)\b", q):
+        r.pop("5g", None)
+        r["no_5g"] = ("no cellular modem", "cellular", lambda v: str(v).lower() in ("none", "no", "0"))
     if re.search(r"still (sold|available|active)|\bactive\b|not eol|in production", q) and "production use" not in q:
         r["active"] = ("Active (not EOL)", "lifecycle_status", lambda v: v == "Active")
     return r
@@ -355,7 +384,10 @@ def run_filter(reqs, categories, rank=None, keep=None):
     for p, s, checks in res:
         if s in ("pass", "unknown") or not passed:
             eol = " ⚠ EOL: not for new designs" if p.get("lifecycle_status") == "EOL" else ""
-            lines.append(f"- {short(p['display_name'])}: {s.upper()}{eol} ({detail(checks)}) [{p['source_file']}]")
+            cond = ""
+            if reqs.keys() & {"cold", "hot"} and p.get("operating_temp_condition"):
+                cond = f"; operating_temp_condition = {cite_cell(p['display_name'], 'operating_temp_condition')}"
+            lines.append(f"- {short(p['display_name'])}: {s.upper()}{eol} ({detail(checks)}{cond}) [{p['source_file']}]")
     unknown = [short(p["display_name"]) for p, s, _ in res if s == "unknown"]
     if unknown:
         lines.append(f"Can't tell (requirement not stated in datasheet): {', '.join(unknown)}")
@@ -731,6 +763,32 @@ def perf_ratio(raw, q, names):
     return Answer("answered", "\n".join(lines), ["perf_ratio"], products=[a, b])
 
 
+DIFF = r"\bdifference\b|\bdiffer by\b|how much (heavier|lighter|more|less|higher|lower|bigger|smaller)|\bgap\b|\bdelta\b"
+UNIT = [("_g", "g"), ("_w", "W"), ("_v", "V"), ("_c", "°C"), ("_usd", "USD"), ("_gbps", "GB/s"), ("_gb", "GB"),
+        ("_mm", "mm"), ("tops", "TOPS"), ("tflops", "TFLOPS")]
+
+
+def difference(names, cols):
+    """'weight difference between Vecow and Seeed': do the subtraction for each stated column, cite both values."""
+    from agent.voice import label                   # presentation names only; voice imports this module
+    num_ok = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    usable = [c for c in cols if all(num_ok(BY_NAME[n].get(c)) for n in names)][:3]
+    if not usable:
+        return None
+    parts, lines = [], []
+    for col in usable:
+        a, b = sorted(names, key=lambda n: BY_NAME[n][col])
+        va, vb, d = BY_NAME[a][col], BY_NAME[b][col], BY_NAME[b][col] - BY_NAME[a][col]
+        unit = next((u for suf, u in UNIT if col.endswith(suf) or suf in col), "")
+        more = "heavier" if col == "weight_g" else "higher"
+        what = "" if len(usable) == 1 else f"{label(col)}: "
+        parts.append(f"{what}the {short(b)} is {d:,g} {unit} {more} than the {short(a)} ({vb:,g} vs {va:,g} {unit})"
+                     if d else f"{what}both list {va:,g} {unit}")
+        lines += [f"- {short(n)}: {col} = {cite_cell(n, col)}" for n in (b, a)]
+    head = "; ".join(parts) + "."
+    return Answer("answered", "\n".join([head[0].upper() + head[1:]] + lines), ["difference"], products=list(names))
+
+
 def ask(q, session: Session):
     raw = q
     q = re.sub(r"\bCAN\b|\b[Cc][Aa][Nn][- ]?[Bb][Uu][Ss]\b", "canbus", q)
@@ -856,6 +914,9 @@ def ask(q, session: Session):
         return Answer("partial", "The catalog does not verify that temperature at the requested load or mode. "
                       "Confirm the combined operating conditions with the manufacturer.\n" +
                       "\n".join(evidence), ["thermal_conditions"], products=names)
+    if len(names) == 2 and re.search(DIFF, q) and (hit := difference(
+            names, cols or (["weight_g"] if re.search(r"heavier|lighter", q) else []))):
+        return hit
     if names and (cols or new_reqs):                # question about specific product(s)
         cols = cols + [c for _, cs, _ in new_reqs.values() for c in ([cs] if isinstance(cs, str) else cs) if c not in cols]
         status, lines = lookup(names, cols, q)

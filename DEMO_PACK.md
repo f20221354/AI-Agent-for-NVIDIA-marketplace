@@ -80,12 +80,12 @@ Run them in this order. Each shows a different type of question, and the last sh
 ### Q3. Search with 5 requirements *(convinces Sales: "customers find the right product")*
 **Ask:** "I need a fanless box that runs at −20 °C, has 5G, takes at least 2 cameras and runs on 24 V."
 
-> 2 products meet the checked requirements (≥ 2 cameras, runs at -20 °C, accepts 24 V, 5G, fanless). I'd go with **Vecow EAC-2100**. Seeed Studio reComputer Industrial J2012 also qualifies but is end-of-life, so avoid for new designs.
+> 2 products meet the checked requirements (≥ 2 cameras, runs at -20 °C, accepts 24 V, 5G, fanless). I'd go with **Vecow EAC-2100**. Its temperature rating comes with a datasheet condition ("Depends on power mode"), so confirm the power mode and load before quoting it. Seeed Studio reComputer Industrial J2012 also qualifies but is end-of-life, so avoid for new designs.
 >
 > **From the datasheets:**
-> - Seeed Studio reComputer Industrial J2012: ⚠️ meets them, but end-of-life (≥ 2 cameras ✓ 3; runs at -20 °C ✓ -20; accepts 24 V ✓ 12/24; 5G ✓ 5G; fanless ✓ Fanless)  · _Seeed Studio reComputer Industrial J2012 datasheet_
-> - Vecow EAC-2100: ✅ meets them (≥ 2 cameras ✓ 6; runs at -20 °C ✓ -20; accepts 24 V ✓ 9/50; 5G ✓ 5G; fanless ✓ Fanless)  · _Vecow EAC-2100 datasheet_
-> - Aetina AIB-MN33-S1: UNKNOWN (≥ 2 cameras ✓ 4; runs at -20 °C ✓ -25; accepts 24 V ✓ 12/24; 5G ✓ 5G; fanless ? not stated)  · _Aetina AIB-MN33-S1 datasheet_
+> - Seeed Studio reComputer Industrial J2012: ⚠️ meets them, but end-of-life (≥ 2 cameras ✓ 3; runs at -20 °C ✓ -20; accepts 24 V ✓ 12/24; 5G ✓ 5G; fanless ✓ Fanless; temperature condition: Requires airflow)  · _Seeed Studio reComputer Industrial J2012 datasheet, p.1; Seeed Studio reComputer Industrial J2012 datasheet_
+> - Vecow EAC-2100: ✅ meets them (≥ 2 cameras ✓ 6; runs at -20 °C ✓ -20; accepts 24 V ✓ 9/50; 5G ✓ 5G; fanless ✓ Fanless; temperature condition: Depends on power mode)  · _Vecow EAC-2100 datasheet, p.1; Vecow EAC-2100 datasheet_
+> - Aetina AIB-MN33-S1: UNKNOWN (≥ 2 cameras ✓ 4; runs at -20 °C ✓ -25; accepts 24 V ✓ 12/24; 5G ✓ 5G; fanless ? not stated; temperature condition: Depends on power mode)  · _Aetina AIB-MN33-S1 datasheet, p.1; Aetina AIB-MN33-S1 datasheet_
 > Can't tell (requirement not stated in datasheet): Aetina AIB-MN33-S1
 >
 > _Want me to check the Vecow EAC-2100 against more requirements, or explain any of these specs?_
@@ -135,6 +135,11 @@ Replies to these were also checked on the live app on 10 December 2026.
 | "I need two MIPI camera inputs and two PoE ports." | **Aetina AIB-MN33-S1**, with both checks shown separately (2 MIPI ✓, 2 PoE ✓); products that don't state MIPI stay UNKNOWN |
 | "Can two modules with the same form factor share a carrier board?" | **"Not on form factor alone."** Lists the modules per connector and the one stated pin-compatibility claim; tells the engineer to verify pinout, power and I/O |
 | "Which systems are fanless and support 10 gigabit optical networking?" | Asks for clarification: it can check fanless but not the 10-gigabit optical condition, so it won't recommend on half the requirements |
+| "Is the Seeed J2012 rated IP67?" | **"No."** The datasheet lists IP40 |
+| "Which systems accept the entire 10–36 V range?" | Checks both ends: only the **Vecow EAC-2100** (9–50 V). "Either 10 V or 36 V" also accepts the EOL Neousys (8–35 V) |
+| "Which active boxes have no PoE?" | None confirmed: Aetina and Vecow have PoE; the AI Blox doesn't state PoE, so it stays unknown |
+| "Which system is second lightest?" / "Weight difference between Vecow and Seeed?" | **AI Blox, 700 g** / **Seeed is 270 g heavier** (1,570 vs 1,300 g) |
+| "Which box can run from −25 °C to +75 °C?" | **Aetina**, with the datasheet condition "depends on power mode" in the recommendation |
 | "Since the Orin Nano 8GB has 2 NVDLA engines…" | Corrects the user: the datasheet says **0** |
 | "Price of the Vecow?" / "MTBF?" / "warranty?" | **Not stated**: it refuses rather than guessing |
 
