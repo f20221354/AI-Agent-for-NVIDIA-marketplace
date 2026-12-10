@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-10 16:03",
+  "generated": "2026-12-10 16:37",
   "pipeline": {
     "pdfs": 20,
     "products": 20,
     "columns": 98,
     "spec_rows_extracted": 466,
     "values_with_page": 598,
-    "run_seconds": 0.56,
+    "run_seconds": 0.54,
     "extraction_check": {
       "checked": 501,
       "match": 501,
@@ -488,6 +488,6 @@
     "questions": 283,
     "p50": 0.3,
     "p95": 0.5,
-    "max": 9.8
+    "max": 10.0
   }
 }

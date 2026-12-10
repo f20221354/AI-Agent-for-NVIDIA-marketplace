@@ -1,0 +1,118 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "I have 48 V available. Which partner box weighs no more than 1 kg and accepts my supply?",
+  "must_contain": [
+   "No product in the catalog is confirmed",
+   "≤ 1000 g"
+  ],
+  "must_not_contain": [
+   "Vecow EAC-2100: ✅",
+   "> 1000 g"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [
+   "Is the Aetina AIB-MN33-S1 PoE budget enough for two cameras?"
+  ],
+  "question": "Can it power one 8 W camera plus one 25 W camera?",
+  "must_contain": [
+   "No.",
+   "33 W",
+   "30 W",
+   "3 W short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "How much payload remains after installing the Seeed J2012 in a 2 kg allowance?",
+  "must_contain": [
+   "430 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "Which partner systems weigh under 2 kg?",
+  "must_contain": [
+   "< 2000 g"
+  ],
+  "must_not_contain": [
+   "≤ 2000 g"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "I need exactly two PoE ports and a 30 V input.",
+  "must_contain": [
+   "Vecow EAC-2100",
+   "exactly 2 PoE ports",
+   "accepts 30 V"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Can the Aetina AIB-MN33-S1 power a 12 W camera and a 15 W camera over PoE?",
+  "must_contain": [
+   "Yes",
+   "27 W",
+   "3 W to spare"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "How much weight is left if I put the Vecow EAC-2100 on a drone with a 1 kg allowance?",
+  "must_contain": [
+   "exceeds",
+   "300 g"
+  ],
+  "must_not_contain": [],
+  "source": "variant"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Which modules draw no more than 15 W?",
+  "must_contain": [
+   "≤ 15 W"
+  ],
+  "must_not_contain": [
+   "> 15 W"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Which partner systems weigh not more than 700 g?",
+  "must_contain": [
+   "Aetina AIB-MN33-S1",
+   "AI Blox Blox - MX1010-1",
+   "≤ 700 g"
+  ],
+  "must_not_contain": [
+   "Vecow EAC-2100: ✅"
+  ],
+  "source": "variant"
+ }
+]

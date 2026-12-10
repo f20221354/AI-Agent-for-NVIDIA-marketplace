@@ -87,10 +87,10 @@ One workbook with every question we test with and the assistant's **actual** ans
 | Heldout_v1 / Heldout_v2 (independent agents) | 30 / 40 | 30 / 37 |
 | Heldout_Director (independent agent) | 40 | 40 |
 | Rephrasings (10 questions × 6 wordings) | 60 | 60 |
-| Review_batch_1 / Review_batch_2 (external reviews) | 12 / 20 | 12 / 20 |
-| **Total** | **306** | **303** |
+| Review_batch_1 / 2 / 3 (external reviews; batch 3 = the 5 cases named in the review + 4 variants) | 12 / 20 / 9 | 12 / 20 / 9 |
+| **Total** | **315** | **312** |
 
-The synthetic sets are now seen (rules were fixed after their first run); their first-run scores are on the Summary sheet. On the live app, the Ask tab links this workbook and the Question Map PDF, and **Download this conversation (Excel)** exports the visitor's own questions and answers.
+**Read 312/315 as a result on these recorded evaluation sets, not as general customer accuracy.** The synthetic sets are now seen (rules were fixed after their first run); their first-run scores are on the Summary sheet, and the most recent fresh batch from an external reviewer scored 9 pass / 6 partial / 1 fail before its fixes. On the live app, the Ask tab links this workbook and the Question Map PDF, and **Download this conversation (Excel)** exports the visitor's own questions and answers.
 
 ## Asking the catalog (Part II): a rules-based catalog assistant
 
@@ -231,7 +231,7 @@ streamlit_app/       the same app in Streamlit (alternative host)
 evaluation/          all metrics (python -m evaluation.metrics)
 tests/               spot checks, pdftotext cross-check, question-map evaluation
 excel_output/        all deliverables: nvidia_marketplace_catalog.xlsx (+ _run_log.txt),
-                     question_answers.xlsx (306 questions with actual answers),
+                     question_answers.xlsx (315 questions with actual answers),
                      NVIDIA_Marketplace_Question_Map.pdf
 research/            persona question map and demo preparation
 requirements.txt

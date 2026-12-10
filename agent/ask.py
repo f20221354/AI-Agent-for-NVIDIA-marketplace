@@ -186,6 +186,9 @@ def normalise(q):
     q = re.sub(r"\bpower[- ]over[- ]ethernet\b|\bpoe\+|\bpoe plus\b", "poe", q)
     for w, n in sorted(NUMBER_WORDS.items(), key=lambda x: -len(x[0])):
         q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|mipi|gmsl|usb|ethernet|lan|gb|gigs?|gigabytes?)\b)", str(n), q)
+    q = re.sub(r"\b(?:no|not) (?:more|greater|heavier|higher|bigger|larger) than\b|\bnot (?:over|above|exceeding)\b|"
+               r"\bmust not exceed\b|\bdoes not exceed\b|\bshould not exceed\b", "at most", q)
+    q = re.sub(r"\b(?:no|not) (?:less|fewer|lower|smaller|lighter) than\b|\bnot (?:under|below)\b", "at least", q)
     q = re.sub(r"\((\d+ ?gb)\)", r"\1", q)                                          # "orin nano (8gb)"
     q = re.sub(r"(\d+) ?(?:gigs?|gigabytes?|gb)(?: of (?:memory|ram))?\b", r"\1gb", q)       # "16 gigs of memory"
     q = re.sub(r"\b(nx|nano|agx orin|xavier)[- ]?(4|8|16|32|64)\b(?!gb| ?w\b| ?tops)", r"\1 \2gb", q)   # "nx16", "nano8"
@@ -195,6 +198,22 @@ def normalise(q):
 
 NO_AIRFLOW = (r"\bsealed\b|\bairtight\b|\bunventilated\b|no (?:forced )?(?:airflow|air flow|ventilation|vents?)|"
               r"without (?:any )?(?:airflow|air flow|ventilation)|\bno fans? in the (?:enclosure|cabinet)")
+
+
+WORD_N = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
+
+
+def load_list(q):
+    """'one 8 W camera plus one 25 W camera' -> [(1, 8.0), (1, 25.0)]; needs at least one watt figure per device."""
+    if not re.search(r"\bpoe\b|\bpower\b|\bbudget\b|\bsupply\b|\bdrive\b|\brun\b", q):
+        return []
+    found = re.findall(r"(?:\b(\d+|a|an|one|two|three|four|five|six)\s*(?:x\s*)?)?(\d+(?:\.\d+)?)\s*-?\s*w(?:atts?)?\s+"
+                       r"(?:poe\s+)?(?:ip\s+)?(?:cameras?|devices?|loads?|sensors?|radios?|aps?)\b", q)
+    out = []
+    for k, w in found:
+        k = WORD_N.get(k, None) if k and not k.isdigit() else int(k) if k else 1
+        out.append((k or 1, num(w)))
+    return out if len(out) >= 2 or (out and out[0][0] > 1) else []
 
 
 def requirements(q):
@@ -208,7 +227,7 @@ def requirements(q):
             r["power"] = (f"≤ {w:g} W (maximum base power)", "power_max_w", lambda v, w=w: v <= w)
     if m := re.search(r"(strictly (?:under|below|less than|lighter than)|under|below|less than|lighter than|at most|≤|<)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
-        if re.match(r"strictly|less than|lighter than|<", m.group(1)):
+        if re.match(r"strictly|less than|lighter than|under|below|<", m.group(1)):
             r["weight"] = (f"< {g:g} g", "weight_g", lambda v, g=g: v < g)
         else:
             r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
@@ -237,6 +256,11 @@ def requirements(q):
         n, w = int(g[0]), num(g[1])
         total = n * w
         r["poe_budget"] = (f"PoE budget ≥ {total:g} W ({n} × {w:g} W)", "poe_budget_w", lambda v, t=total: v >= t)
+        r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
+    elif loads := load_list(q):
+        n, total = sum(k for k, _ in loads), sum(k * w for k, w in loads)
+        parts = " + ".join(f"{k} × {w:g} W" if k > 1 else f"{w:g} W" for k, w in loads)
+        r["poe_budget"] = (f"PoE budget ≥ {total:g} W ({parts})", "poe_budget_w", lambda v, t=total: v >= t)
         r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
     if m := re.search(r"(strictly (?:over|above|more than|heavier than)|more than|over|above|heavier than|greater than|at least|>|≥)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
@@ -799,6 +823,27 @@ UNIT = [("_gbps", "GB/s"), ("_g", "g"), ("_w", "W"), ("_v", "V"), ("_c", "°C"),
         ("_mm", "mm"), ("tops", "TOPS"), ("tflops", "TFLOPS"), ("_super", "")]
 
 
+def headroom(name, q):
+    """'how much payload remains after installing the Seeed in a 2 kg allowance' -> 2000 - 1570 = 430 g."""
+    if not re.search(r"\b(remain|remains|remaining|left|leftover|spare|headroom|margin)\b", q):
+        return None
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(kg|g|w)\b", q)
+    if not m:
+        return None
+    unit = m.group(2)
+    col, factor, u = {"kg": ("weight_g", 1000, "g"), "g": ("weight_g", 1, "g"), "w": ("power_max_w", 1, "W")}[unit]
+    v = BY_NAME[name].get(col)
+    if not isinstance(v, (int, float)):
+        return Answer("not_in_data", f"The {short(name)} datasheet doesn't state its {col.split('_')[0]}, so I can't work out "
+                      f"what remains.\n- {short(name)}: {col} not stated", ["headroom"], products=[name])
+    allowance = num(m.group(1)) * factor
+    left = allowance - v
+    what = "weight" if col == "weight_g" else "power"
+    head = (f"{left:,g} {u} of the {allowance:,g} {u} allowance remains after the {short(name)} ({v:,g} {u})." if left >= 0 else
+            f"Nothing remains: the {short(name)} ({v:,g} {u}) exceeds the {allowance:,g} {u} {what} allowance by {-left:,g} {u}.")
+    return Answer("answered", head + f"\n- {short(name)}: {col} = {cite_cell(name, col)}", ["headroom"], products=[name])
+
+
 def difference(names, cols):
     """'weight difference between Vecow and Seeed': do the subtraction for each stated column, cite both values."""
     from agent.voice import label                   # presentation names only; voice imports this module
@@ -896,6 +941,8 @@ def ask(q, session: Session):
     use_case = next(((pat, uc) for pat, uc in USE_CASES.items() if re.search(pat, q)), None)
     refine = bool(re.search(r"\b(those|these|them|of those|still)\b", q)) and bool(session.shortlist)
 
+    if len(names) == 1 and (hit := headroom(names[0], q)):
+        return hit
     if new_reqs and not names:
         # Preserve unparsed engineering conditions in compound shortlist requests.
         clauses = re.split(r"\band\b|,", qx)
@@ -959,6 +1006,15 @@ def ask(q, session: Session):
                 vals = [BY_NAME[n].get(c) for c in cl]
                 verdict = "not stated" if all(v is None for v in vals) else "yes" if test(*vals) else "no"
                 stated = ", ".join(f"{plain(c)} {fmt(c, v)}" for c, v in zip(cl, vals) if v is not None)
+                lim = re.match(r"([≥≤<>])\s*([\d,.]+)\s*(W|g|GB|V|TOPS)?", label.split("budget ")[-1])
+                nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)]
+                if lim and len(nums) == 1 and verdict in ("yes", "no"):
+                    gap = abs(nums[0] - num(lim.group(2)))
+                    unit = f" {lim.group(3)}" if lim.group(3) else ""
+                    if verdict == "no" and gap:
+                        stated += f"; {gap:,g}{unit} {'short' if lim.group(1) in '≥>' else 'over the limit'}"
+                    elif verdict == "yes" and gap:
+                        stated += f"; {gap:,g}{unit} {'to spare' if lim.group(1) in '≥>' else 'under the limit'}"
                 cond = BY_NAME[n].get("operating_temp_condition")
                 if key in ("hot", "cold") and verdict == "yes" and cond:
                     verdict = "yes, conditional"

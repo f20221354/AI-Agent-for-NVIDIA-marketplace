@@ -135,7 +135,7 @@ def lead(q, a):
     t = tools[0] if tools else ""
     sl = a.shortlist or []
 
-    if t in ("perf_basis", "perf_ratio", "carrier", "difference"):   # the handler already wrote the direct answer as line 1
+    if t in ("perf_basis", "perf_ratio", "carrier", "difference", "headroom"):   # the handler already wrote the direct answer as line 1
         return first
     if t == "filter":
         reqs = next((l.split(":", 1)[1].strip() for l in text.splitlines() if l.startswith("Requirements:")), "your requirements")
@@ -327,7 +327,7 @@ def render(q, a):
         body = [num_fix(l) for l in a.text.splitlines()]
         body = [humanize_line(l) if not l.startswith("- ") else l for l in body]
     else:
-        body = [humanize_line(l) for l in a.text.splitlines()[t in ("perf_basis", "perf_ratio", "carrier", "difference"):]
+        body = [humanize_line(l) for l in a.text.splitlines()[t in ("perf_basis", "perf_ratio", "carrier", "difference", "headroom"):]
                 if not (head and l.startswith(("Requirements:", "Recommend:", "Every match is EOL")))]
     out = []
     if head:

@@ -1,6 +1,6 @@
 # Metrics
 
-Generated 2026-12-10 16:03 by `python -m evaluation.metrics`.
+Generated 2026-12-10 16:37 by `python -m evaluation.metrics`.
 
 ## Headline
 
@@ -95,7 +95,7 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "columns": 98,
   "spec_rows_extracted": 466,
   "values_with_page": 598,
-  "run_seconds": 0.56,
+  "run_seconds": 0.54,
   "extraction_check": {
     "checked": 501,
     "match": 501,

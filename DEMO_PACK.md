@@ -14,7 +14,7 @@
 | **Catalog file** | [`excel_output/nvidia_marketplace_catalog.xlsx`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/excel_output/nvidia_marketplace_catalog.xlsx) in the [GitHub repo](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace) |
 | **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
 | **All outputs** | The [`excel_output/`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/tree/main/excel_output) folder: the catalog, its run log, `question_answers.xlsx` and the Question Map PDF |
-| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 202 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **303 of 306 pass**; the 3 misses are known and listed |
+| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 211 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **312 of 315 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the latest fresh batch from an external reviewer was 9 pass / 6 partial / 1 fail before fixes) |
 | **Downloads in the live app** | Excel catalog and run log (Ingest tab); the Q&A workbook, the Question Map PDF and **Download this conversation (Excel)** for whatever was asked during the call (Ask tab) |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
@@ -126,6 +126,10 @@ Run them in this order. Each shows a different type of question, and the last sh
 
 **Say:** No module datasheet in the set gives a camera count; it depends on the carrier board and is in NVIDIA's design guide, which would be added to the catalog in a pilot. A generic chatbot would give a confident number here.
 
+### Closing move: their workflow end to end
+**Ask:** "I need exactly two PoE ports and a 30 V input." → it selects the **Vecow EAC-2100** and shows both checks (exactly 2 PoE ✓, 30 V within 9–50 V ✓). Then click **Download this conversation (Excel)**.
+**Say:** "This is the workflow: a customer asks a selection question, sees why the product qualifies, and Sales forwards the evidence, with datasheet pages, to an engineer."
+
 ### Backup queries (if there's time, or if they ask "can it handle…")
 Replies to these were also checked on the live app on 10 December 2026.
 
@@ -145,6 +149,9 @@ Replies to these were also checked on the live app on 10 December 2026.
 | "Which box can run from −25 °C to +75 °C?" | **Aetina**, with the datasheet condition "depends on power mode" in the recommendation |
 | "Can the Seeed J2012 run at 55 °C in a sealed enclosure with no airflow?" | **"No."** 55 °C is inside its range, but the datasheet's condition is "requires airflow", and every part of the request has to hold |
 | "Two cameras each need 18 W of PoE. Is the Aetina's budget sufficient?" | **"No."** 2 × 18 W = 36 W against a 30 W PoE budget, even though it has the 2 ports |
+| "I have 48 V available. Which partner box weighs no more than 1 kg and accepts my supply?" | **No confirmed match**: "no more than 1 kg" is read as ≤ 1,000 g; the light boxes take only 12–24 V and the Vecow weighs 1,300 g |
+| "Can the Aetina power one 8 W camera plus one 25 W camera?" | **"No."** 33 W needed against a 30 W PoE budget: 3 W short |
+| "How much payload remains after installing the Seeed J2012 in a 2 kg allowance?" | **430 g** remains (2,000 − 1,570 g) |
 | "Since the Orin Nano 8GB has 2 NVDLA engines…" | Corrects the user: the datasheet says **0** |
 | "Price of the Vecow?" / "MTBF?" / "warranty?" | **Not stated**: it refuses rather than guessing |
 
