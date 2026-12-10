@@ -249,6 +249,9 @@ def lead(q, a):
                     s_ = f"Yes: the **{n}** datasheet confirms {' and '.join(ok)}."
                 out.append(s_)
             return " ".join(out)
+        if m := re.search(r"^Not stated in the (.+?) datasheet: ([a-z0-9_]+)\.$", text, re.M):
+            return (f"The **{m.group(1)}** datasheet doesn't state its {label(m.group(2))}, so I won't put a number on it. "
+                    "The related values it does state are below.")
         if len(a.products) == 1:
             fs = [(c, v) for l in text.splitlines() for c, v, _ in facts_of(l) if c != "source_file"]
             if fs and not first.startswith(("Correction", "Pin")):

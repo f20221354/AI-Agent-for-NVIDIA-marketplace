@@ -1,0 +1,190 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Which partner boxes take 35 V and weigh no more than 1.3 kg?",
+  "must_contain": [
+   "Vecow EAC-2100: ✅",
+   "≤ 1300 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "Which partner boxes take 35 V and weigh less than 1.3 kg?",
+  "must_contain": [
+   "No product in the catalog is confirmed",
+   "< 1300 g"
+  ],
+  "must_not_contain": [
+   "Vecow EAC-2100: ✅"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "My payload allowance is 3 kg. How much headroom is left after installing the Neousys NRU-120S?",
+  "must_contain": [
+   "300 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "We have 1 kg for the computer. Would installing the Vecow EAC-2100 leave any weight to spare?",
+  "must_contain": [
+   "exceeds",
+   "300 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "Can the Aetina power one 10 W camera plus one 22 W camera over PoE?",
+  "must_contain": [
+   "No.",
+   "32 W",
+   "2 W short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Can Aetina power three 7 W PoE cameras at once, one camera per port?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports",
+   "PoE ports 2"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Two PoE cameras draw 14 W each. How many watts of total PoE budget would remain on the Aetina?",
+  "must_contain": [
+   "2 W of the 30 W total PoE budget remains"
+  ],
+  "must_not_contain": [
+   "power_max_w"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Does the Aetina have enough total PoE budget for one 9 W camera and one 11 W camera?",
+  "must_contain": [
+   "Yes",
+   "20 W",
+   "10 W to spare"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Which partner boxes accept 10 V and have a published weight of at most 2.7 kg?",
+  "must_contain": [
+   "Neousys NRU-120S",
+   "Vecow EAC-2100",
+   "≤ 2700 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Does a Vecow EAC-2100 fit a 1,250 g payload limit?",
+  "must_contain": [
+   "No.",
+   "1300 g",
+   "50 g over the limit"
+  ],
+  "must_not_contain": [
+   "Pin compatibility",
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "Which partner box weighs exactly 700 g?",
+  "must_contain": [
+   "AI Blox Blox - MX1010-1",
+   "= 700 g"
+  ],
+  "must_not_contain": [
+   "Vecow EAC-2100: ✅",
+   "Aetina AIB-MN33-S1: ✅"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "What maximum PoE budget in watts does the Vecow EAC-2100 datasheet state?",
+  "must_contain": [
+   "doesn't state its total PoE budget"
+  ],
+  "must_not_contain": [
+   "power"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 13,
+  "history": [],
+  "question": "Three PoE cameras draw 12 W each. How much PoE budget is left on the Aetina?",
+  "must_contain": [
+   "exceeds the 30 W total PoE budget by 6 W",
+   "only 2 PoE ports"
+  ],
+  "must_not_contain": [],
+  "source": "variant"
+ },
+ {
+  "case": 14,
+  "history": [],
+  "question": "Will the Aetina fit a 200 g payload limit?",
+  "must_contain": [
+   "Yes",
+   "≤ 200 g"
+  ],
+  "must_not_contain": [
+   "Pin compatibility"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 15,
+  "history": [],
+  "question": "What is the PoE budget of the Aetina?",
+  "must_contain": [
+   "total PoE budget 30 W"
+  ],
+  "must_not_contain": [
+   "doesn't state"
+  ],
+  "source": "variant"
+ }
+]

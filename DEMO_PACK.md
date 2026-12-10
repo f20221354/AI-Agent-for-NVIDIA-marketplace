@@ -14,7 +14,7 @@
 | **Catalog file** | [`excel_output/nvidia_marketplace_catalog.xlsx`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/excel_output/nvidia_marketplace_catalog.xlsx) in the [GitHub repo](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace) |
 | **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
 | **All outputs** | The [`excel_output/`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/tree/main/excel_output) folder: the catalog, its run log, `question_answers.xlsx` and the Question Map PDF |
-| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 211 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **312 of 315 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the latest fresh batch from an external reviewer was 9 pass / 6 partial / 1 fail before fixes) |
+| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 226 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **327 of 330 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the two latest fresh batches from an external reviewer were 9/6/1 and 8/2/2 pass/partial/fail before fixes) |
 | **Downloads in the live app** | Excel catalog and run log (Ingest tab); the Q&A workbook, the Question Map PDF and **Download this conversation (Excel)** for whatever was asked during the call (Ask tab) |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
@@ -152,6 +152,10 @@ Replies to these were also checked on the live app on 10 December 2026.
 | "I have 48 V available. Which partner box weighs no more than 1 kg and accepts my supply?" | **No confirmed match**: "no more than 1 kg" is read as ≤ 1,000 g; the light boxes take only 12–24 V and the Vecow weighs 1,300 g |
 | "Can the Aetina power one 8 W camera plus one 25 W camera?" | **"No."** 33 W needed against a 30 W PoE budget: 3 W short |
 | "How much payload remains after installing the Seeed J2012 in a 2 kg allowance?" | **430 g** remains (2,000 − 1,570 g) |
+| "Which partner boxes take 35 V and weigh no more than 1.3 kg?" → then "…less than 1.3 kg?" | **Vecow** (exactly 1,300 g) → **no product qualifies**. One word changes the answer, and the assistant follows it |
+| "Two PoE cameras draw 14 W each. How much PoE budget remains on the Aetina?" | **2 W** of the 30 W budget |
+| "Does a Vecow EAC-2100 fit a 1,250 g payload limit?" | **"No."** 1,300 g: 50 g over the limit |
+| "What maximum PoE budget in watts does the Vecow datasheet state?" | Says the budget **isn't stated** and won't substitute the port count or PoE standard |
 | "Since the Orin Nano 8GB has 2 NVDLA engines…" | Corrects the user: the datasheet says **0** |
 | "Price of the Vecow?" / "MTBF?" / "warranty?" | **Not stated**: it refuses rather than guessing |
 

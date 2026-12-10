@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-10 16:37",
+  "generated": "2026-12-10 16:47",
   "pipeline": {
     "pdfs": 20,
     "products": 20,
     "columns": 98,
     "spec_rows_extracted": 466,
     "values_with_page": 598,
-    "run_seconds": 0.54,
+    "run_seconds": 0.55,
     "extraction_check": {
       "checked": 501,
       "match": 501,
@@ -470,8 +470,8 @@
     "clarification_requests": 8,
     "clarify_correct_pct": 100.0,
     "status_mix": {
-      "answered": 182,
-      "partial": 59,
+      "answered": 181,
+      "partial": 60,
       "not_in_data": 30,
       "clarify": 8,
       "out_of_scope": 3
@@ -488,6 +488,6 @@
     "questions": 283,
     "p50": 0.3,
     "p95": 0.5,
-    "max": 10.0
+    "max": 10.2
   }
 }

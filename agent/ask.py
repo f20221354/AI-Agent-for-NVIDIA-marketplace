@@ -127,7 +127,7 @@ ATTRS = [  # (pattern, columns)
     (r"module (is )?inside|which module", ["compute_module", "module_family", "linked_module_id"]),
     (r"bare|ready to use|ready-to-use|device type", ["category", "device_type"]),
     (r"voltage|\d+\s?v\b", ["input_voltage_min_v", "input_voltage_max_v"]),
-    (r"connector|form factor|pin|swap|drop-in|\bfits?\b|carrier board", ["form_factor", "pin_compatible_with"]),
+    (r"connector|form factor|pin|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget)\b)|carrier board", ["form_factor", "pin_compatible_with"]),
     (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete", ["lifecycle_status", "lifecycle_until_year"]),
     (r"\bip\d*\b|ip rating|waterproof", ["ip_rating"]),
     (r"fanless|cooling|\bfan\b", ["cooling"]),
@@ -167,6 +167,8 @@ def attrs_in(q):
     for pat, cs in ATTRS:
         if re.search(pat, q):
             cols += [c for c in cs if c not in cols]
+    if "poe_budget_w" in cols and not re.search(r"power (draw|consumption)|consum|\btdp\b|the (box|computer|system)'?s? power", q):
+        cols = [c for c in cols if c not in ("power_min_w", "power_max_w", "power_super_max_w")]
     return cols
 
 
@@ -186,6 +188,7 @@ def normalise(q):
     q = re.sub(r"\bpower[- ]over[- ]ethernet\b|\bpoe\+|\bpoe plus\b", "poe", q)
     for w, n in sorted(NUMBER_WORDS.items(), key=lambda x: -len(x[0])):
         q = re.sub(rf"\b{w}\b(?= ?(\w+[- ])?(poe|cam|camera|cameras|ports?|mipi|gmsl|usb|ethernet|lan|gb|gigs?|gigabytes?)\b)", str(n), q)
+    q = re.sub(r"(?<=\d),(?=\d{3}\b)", "", q)                     # "1,250 g" -> "1250 g"
     q = re.sub(r"\b(?:no|not) (?:more|greater|heavier|higher|bigger|larger) than\b|\bnot (?:over|above|exceeding)\b|"
                r"\bmust not exceed\b|\bdoes not exceed\b|\bshould not exceed\b", "at most", q)
     q = re.sub(r"\b(?:no|not) (?:less|fewer|lower|smaller|lighter) than\b|\bnot (?:under|below)\b", "at least", q)
@@ -214,6 +217,23 @@ def load_list(q):
         k = WORD_N.get(k, None) if k and not k.isdigit() else int(k) if k else 1
         out.append((k or 1, num(w)))
     return out if len(out) >= 2 or (out and out[0][0] > 1) else []
+
+
+def poe_demand(q):
+    """Powered devices in the question -> (count, total W, '2 × 14 W'), or None.
+    'N cameras each need W', 'N cameras draw W each', 'N x W', 'one 8 W camera plus one 25 W camera'."""
+    dev = r"(?:poe\s*)?(?:ip\s*)?(?:cameras?|devices?|ports?|sensors?|radios?|aps?)"
+    m = (re.search(rf"(\d+)\s*(?:x\s*)?{dev}\b.{{0,40}}?\beach\b.{{0,30}}?(\d+(?:\.\d+)?)\s*w\b", q)
+         or re.search(rf"(\d+)\s*(?:x\s*)?{dev}\b.{{0,30}}?(\d+(?:\.\d+)?)\s*w(?:atts?)?\s*each\b", q)
+         or re.search(r"(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*w\b(?=.{0,30}poe)|poe.{0,40}?(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*w\b", q))
+    if m:
+        g = [x for x in m.groups() if x]
+        n, w = int(g[0]), num(g[1])
+        return n, n * w, f"{n} × {w:g} W"
+    if loads := load_list(q):
+        n, total = sum(k for k, _ in loads), sum(k * w for k, w in loads)
+        return n, total, " + ".join(f"{k} × {w:g} W" if k > 1 else f"{w:g} W" for k, w in loads)
+    return None
 
 
 def requirements(q):
@@ -250,18 +270,16 @@ def requirements(q):
             r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
         else:
             r["cameras"] = (f"≥ {n} cameras", "camera_inputs_total", lambda v, n=n: v >= n)
-    if m := (re.search(r"(\d+)\s*(?:x\s*)?(?:poe\s*)?(?:ip\s*)?(?:cameras|devices|ports?)\b.{0,40}?\beach\b.{0,30}?(\d+(?:\.\d+)?)\s*w\b", q)
-             or re.search(r"(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*w\b.{0,30}poe|poe.{0,40}?(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*w\b", q)):
-        g = [x for x in m.groups() if x]
-        n, w = int(g[0]), num(g[1])
-        total = n * w
-        r["poe_budget"] = (f"PoE budget ≥ {total:g} W ({n} × {w:g} W)", "poe_budget_w", lambda v, t=total: v >= t)
-        r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
-    elif loads := load_list(q):
-        n, total = sum(k for k, _ in loads), sum(k * w for k, w in loads)
-        parts = " + ".join(f"{k} × {w:g} W" if k > 1 else f"{w:g} W" for k, w in loads)
+    if demand := poe_demand(q):
+        n, total, parts = demand
         r["poe_budget"] = (f"PoE budget ≥ {total:g} W ({parts})", "poe_budget_w", lambda v, t=total: v >= t)
         r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
+    if m := re.search(r"(\d+(?:\.\d+)?)\s*(kg|g)\s+(?:payload\s+|weight\s+|mass\s+)?(?:limit|allowance|budget|cap|ceiling|max(?:imum)?)\b", q):
+        g = num(m.group(1)) * (1000 if m.group(2) == "kg" else 1)
+        r["weight"] = (f"≤ {g:g} g", "weight_g", lambda v, g=g: v <= g)
+    if m := re.search(r"\bexactly\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
+        g = num(m.group(1)) * (1000 if m.group(2) == "kg" else 1)
+        r["weight"] = (f"= {g:g} g", "weight_g", lambda v, g=g: v == g)
     if m := re.search(r"(strictly (?:over|above|more than|heavier than)|more than|over|above|heavier than|greater than|at least|>|≥)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
         g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
         if m.group(1) in ("at least", "≥"):
@@ -378,6 +396,10 @@ def cite_cell(name, col):
     return f"{f.value} [{src}]"
 
 
+# single values a customer asks for by name: if missing, say so before showing related values
+NAMED_VALUES = {"poe_budget_w", "ip_rating", "weight_g", "memory_bw_gbps", "ai_tops_basis", "price_usd", "mtbf_hours"}
+
+
 def lookup(names, cols, q):
     lines, have, miss = [], 0, 0
     for n in names:
@@ -387,6 +409,9 @@ def lookup(names, cols, q):
             if v is not None:
                 parts.append(f"{c} = {v}")
         have, miss = have + bool(parts), miss + (not parts)
+        if parts and len(cols) > 1 and cols[0] in NAMED_VALUES and cite_cell(n, cols[0]) is None:
+            lines.append(f"Not stated in the {short(n)} datasheet: {cols[0]}.")
+            miss += 1
         lines.append(f"- {short(n)}: " + ("; ".join(parts) if parts else "not stated in its datasheet"))
     # wrong assumption check, e.g. "has 2 NVDLA engines"
     for m in re.finditer(r"has (\d+) (nvdla|cuda|tensor|cpu)", q):
@@ -827,6 +852,21 @@ def headroom(name, q):
     """'how much payload remains after installing the Seeed in a 2 kg allowance' -> 2000 - 1570 = 430 g."""
     if not re.search(r"\b(remain|remains|remaining|left|leftover|spare|headroom|margin)\b", q):
         return None
+    if re.search(r"\bpoe\b", q) and (demand := poe_demand(q)):
+        n, total, parts = demand
+        budget, ports = BY_NAME[name].get("poe_budget_w"), BY_NAME[name].get("poe_ports")
+        if not isinstance(budget, (int, float)):
+            return Answer("not_in_data", f"The {short(name)} datasheet doesn't state a total PoE budget, so I can't work out "
+                          f"what remains after {parts}.\n- {short(name)}: poe_budget_w not stated", ["headroom"], products=[name])
+        left = budget - total
+        head = (f"{left:,g} W of the {budget:,g} W total PoE budget remains after {parts} ({total:,g} W)." if left >= 0 else
+                f"Nothing remains: {parts} ({total:,g} W) exceeds the {budget:,g} W total PoE budget by {-left:,g} W.")
+        if isinstance(ports, int) and ports < n:
+            head += f" It also has only {ports} PoE port{'s' * (ports != 1)} for {n} devices."
+        lines = [head, f"- {short(name)}: poe_budget_w = {cite_cell(name, 'poe_budget_w')}"]
+        if ports is not None:
+            lines.append(f"- {short(name)}: poe_ports = {cite_cell(name, 'poe_ports')}")
+        return Answer("answered", "\n".join(lines), ["headroom"], products=[name])
     m = re.search(r"(\d+(?:\.\d+)?)\s*(kg|g|w)\b", q)
     if not m:
         return None

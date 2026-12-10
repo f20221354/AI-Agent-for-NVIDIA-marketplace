@@ -1,6 +1,6 @@
 # Metrics
 
-Generated 2026-12-10 16:37 by `python -m evaluation.metrics`.
+Generated 2026-12-10 16:47 by `python -m evaluation.metrics`.
 
 ## Headline
 
@@ -76,8 +76,8 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "clarification_requests": 8,
   "clarify_correct_pct": 100.0,
   "status_mix": {
-    "answered": 182,
-    "partial": 59,
+    "answered": 181,
+    "partial": 60,
     "not_in_data": 30,
     "clarify": 8,
     "out_of_scope": 3
@@ -95,7 +95,7 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "columns": 98,
   "spec_rows_extracted": 466,
   "values_with_page": 598,
-  "run_seconds": 0.54,
+  "run_seconds": 0.55,
   "extraction_check": {
     "checked": 501,
     "match": 501,
