@@ -110,16 +110,17 @@
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" data-tab="ask">Ask a question</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="ingest">Build the catalog from PDFs (Ingest)</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="metrics">How well it works (Metrics)</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="downloads">Downloads</button>
+    <button class="tab" role="tab" aria-selected="true" data-tab="ingest">1 · Build the catalog from PDFs</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ask">2 · Ask a question</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="metrics">3 · How well it works</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="downloads">4 · Downloads</button>
   </div>
 
   <!-- ---------------------------------------------------------------- ingest -->
-  <section class="panel" id="tab-ingest" hidden>
-    <p class="muted" style="max-width:760px">This is step 2 above, run live. You don't need it to ask questions: the 20 sample datasheets are already loaded.
-      Run it to see how the catalog is built, or upload your own datasheets and the Ask tab will answer from them instead.</p>
+  <section class="panel" id="tab-ingest">
+    <p class="muted" style="max-width:760px">Start here. Click <strong>Use the 20 sample datasheets</strong> to see the PDFs turned into the Excel catalog (step 2 above),
+      or upload your own datasheets. Then go to <strong>2 · Ask a question</strong>: it answers from the catalog you built.
+      (The 20 sample datasheets are already loaded, so you can also go straight to the questions.)</p>
     <div class="row">
       <label class="drop" id="drop">
         <strong>Datasheet PDFs</strong><br>
@@ -137,7 +138,7 @@
   </section>
 
   <!-- ---------------------------------------------------------------- ask -->
-  <section class="panel" id="tab-ask">
+  <section class="panel" id="tab-ask" hidden>
     <div class="askbar">
       <div class="muted" id="answering"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
@@ -174,7 +175,7 @@
     <span id="build"></span></footer>
 </main>
 
-<form class="chat" id="chat-form" autocomplete="off">
+<form class="chat" id="chat-form" autocomplete="off" style="display:none">
   <div class="inner">
     <input id="q" maxlength="1000" placeholder="e.g. Does the Vecow EAC-2100 fit in 60 mm of vertical clearance?" aria-label="Question">
     <button class="btn primary" type="submit">Ask</button>
@@ -293,9 +294,10 @@ async function runIngest(useSamples) {
     state.catalogB64 = r.excel_b64;
     state.catalogLabel = r.label;
     resetChat();
-    $("#ingest-status").innerHTML = `<div class="info">Catalog built from ${esc(r.label)}. The Ask tab now answers from it.</div>` +
+    $("#ingest-status").innerHTML = `<div class="info">Catalog built from ${esc(r.label)}. <a href="#" id="go-ask">Go to 2 · Ask a question</a>: it now answers from this catalog.</div>` +
       `<div class="log">${esc(r.log.join("\n"))}</div>`;
     showIngest(r);
+    $("#go-ask").addEventListener("click", (e) => { e.preventDefault(); document.querySelector('.tab[data-tab="ask"]').click(); });
   } catch (e) {
     $("#ingest-status").innerHTML = `<p class="err">Pipeline failed: ${esc(e.message)}</p>`;
   }

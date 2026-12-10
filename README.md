@@ -22,7 +22,7 @@ One test compares every extracted table value against the page text from `pdftot
 
 ## Web app: PDFs → Excel → ask (hosted on Vercel)
 
-The web app opens on **Ask a question** and has three more tabs: **Build the catalog from PDFs (Ingest)**, **How well it works (Metrics)** and **Downloads**. A short "how it works" strip at the top explains the three steps (datasheets → Excel catalog → answers) for a first-time visitor. It is a thin layer over the same code as the command line (`ingest.run` and `agent.ask`):
+The web app has four tabs in order: **1 · Build the catalog from PDFs** (opens first), **2 · Ask a question**, **3 · How well it works** and **4 · Downloads**. A short "how it works" strip at the top explains the three steps (datasheets → Excel catalog → answers) for a first-time visitor. It is a thin layer over the same code as the command line (`ingest.run` and `agent.ask`):
 
 - `public/index.html`: the page (plain HTML and JavaScript, no build step).
 - `api/index.py`: a FastAPI app with `/api/ingest`, `/api/ingest/samples`, `/api/ask`, `/api/metrics` and `/api/examples`. On Vercel it runs as one Python function.
