@@ -1,6 +1,6 @@
 # Metrics
 
-Generated 2026-12-10 17:53 by `python -m evaluation.metrics`.
+Generated 2026-12-10 18:00 by `python -m evaluation.metrics`.
 
 ## Headline
 
@@ -13,7 +13,7 @@ Generated 2026-12-10 17:53 by `python -m evaluation.metrics`.
 | Product-name resolution (developer-written variants) | 96.4% of 28 |
 | Answered when it should have refused | 0 |
 | **Accuracy on unseen wording (first run, held-out v2)** | **75%** |
-| Latency p50 / p95 (rule-based router; an LLM step adds seconds) | 0.4 / 0.7 ms |
+| Latency p50 / p95 (rule-based router; an LLM step adds seconds) | 0.3 / 0.6 ms |
 
 **How to read this.** Extraction and citation accuracy are checked against the PDFs by an independent reader, so they hold for these 20 datasheets. Retrieval scores use gold sets computed separately with pandas, but the questions were phrased by the developer: they show the data layer returns the right products once a question is understood, not how well new wording is understood. For that, use the first-run held-out score (75%).
 
@@ -95,7 +95,7 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "columns": 98,
   "spec_rows_extracted": 466,
   "values_with_page": 598,
-  "run_seconds": 0.54,
+  "run_seconds": 0.53,
   "extraction_check": {
     "checked": 501,
     "match": 501,

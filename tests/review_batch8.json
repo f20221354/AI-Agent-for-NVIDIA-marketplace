@@ -1,0 +1,201 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "On the Vecow EAC-2100, one Ethernet jack goes to the router. Can the other three power a PoE camera each?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports",
+   "1 short",
+   "≥ 4 Ethernet ports (1 already in use + 3 for PoE cameras)"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "How many Ethernet ports remain on the Vecow EAC-2100 after connecting two PoE cameras directly?",
+  "must_contain": [
+   "2 of the 4 Ethernet ports remain"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "How many Ethernet ports remain on the Aetina after connecting two PoE cameras directly?",
+  "must_contain": [
+   "1 of the 3 Ethernet ports remains"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "I have a 24 V supply and 56 mm of vertical clearance. Does the Seeed J2012 meet both limits?",
+  "must_contain": [
+   "No.",
+   "height ≤ 56 mm",
+   "1 mm over the limit",
+   "accepts 24 V"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "At 24 V, which active partner box is lighter than 200 g and has at least two MIPI camera inputs?",
+  "must_contain": [
+   "Aetina AIB-MN33-S1",
+   "< 200 g",
+   "≥ 2 MIPI camera inputs"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Can I order a Neousys NRU-120S for a new design and count on it being in production?",
+  "must_contain": [
+   "No.",
+   "Neousys NRU-120S",
+   "EOL"
+  ],
+  "must_not_contain": [
+   "developer kit",
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Which is heavier in grams, Aetina or AI Blox MX1010, and what is the difference?",
+  "must_contain": [
+   "536 g heavier"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "How many watts of PoE budget remain on Aetina after two 11 W cameras?",
+  "must_contain": [
+   "8 W of the 30 W total PoE budget remains"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Can the Vecow EAC-2100 run on a continuous supply ranging from 8 V to 48 V?",
+  "must_contain": [
+   "No.",
+   "8–48 V",
+   "9 V"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Can you quote the shipping cost for a Seeed J2012 to Mumbai?",
+  "must_contain": [
+   "Not stated in the datasheets: shipping costs"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "Can the Aetina use two 12 W PoE cameras and a third 2 W PoE camera without an external switch?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports",
+   "1 short",
+   "26 W"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "If I reserve one of the two PoE ports on the Aetina for future expansion, can I connect two PoE cameras right now?",
+  "must_contain": [
+   "No.",
+   "≥ 3 PoE ports (1 reserved + 2 in use now)",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 13,
+  "history": [],
+  "question": "If I reserve one PoE port on the Vecow EAC-2100 for later, can I still connect one PoE camera now?",
+  "must_contain": [
+   "Yes:",
+   "≥ 2 PoE ports (1 reserved + 1 in use now)"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 14,
+  "history": [],
+  "question": "Keeping one GMSL input spare, can the Vecow take four GMSL cameras?",
+  "must_contain": [
+   "No.",
+   "≥ 5 GMSL camera inputs (1 reserved + 4 in use now)"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 15,
+  "history": [],
+  "question": "Is the Vecow EAC-2100 still in production?",
+  "must_contain": [
+   "Yes:",
+   "Active (not EOL)"
+  ],
+  "must_not_contain": [
+   "developer kit"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 16,
+  "history": [],
+  "question": "Can I use the Orin Nano Super Developer Kit in production?",
+  "must_contain": [
+   "whether the developer kit is approved for production"
+  ],
+  "must_not_contain": [],
+  "source": "variant"
+ }
+]

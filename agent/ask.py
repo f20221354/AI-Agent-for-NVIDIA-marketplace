@@ -128,7 +128,7 @@ ATTRS = [  # (pattern, columns)
     (r"bare|ready to use|ready-to-use|device type", ["category", "device_type"]),
     (r"voltage|\d+\s?v\b", ["input_voltage_min_v", "input_voltage_max_v"]),
     (r"connector|form factor|\bpins?\b|pin-|pinout|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget|mm|clearance|enclosure|cabinet|upright|height|space)\b)(?<!\bmm of clearance\b)|carrier board", ["form_factor", "pin_compatible_with"]),
-    (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete", ["lifecycle_status", "lifecycle_until_year"]),
+    (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete|in production|new designs?|count on", ["lifecycle_status", "lifecycle_until_year"]),
     (r"\bip\d*\b|ip rating|waterproof", ["ip_rating"]),
     (r"fanless|cooling|\bfan\b", ["cooling"]),
     (r"size|dimension|how big", ["length_mm", "width_mm", "height_mm", "weight_g"]),
@@ -391,6 +391,17 @@ def requirements(q):
     elif m := re.search(rf"{cnt}\s+(?:poe\s+)?(?:ip\s+)?cameras?\b.{{0,30}}?\b(?:plus|and|with)\s+{cnt}?\s*(?:separate\s+|dedicated\s+)?"
                         rf"(?:ethernet\s+|lan\s+|network\s+)?(?:uplinks?|router|switch|network connection)", q):
         cams, reserved, why = as_n(m.group(1)), as_n(m.group(2) or "1"), "uplink"
+    # "reserve one of the two PoE ports for future expansion; can I connect two PoE cameras now?"
+    kinds = {"poe": ("poe", "poe_ports", "PoE ports"), **{k: (k, col, name) for k, _, col, name in INTERFACES}}
+    if m := re.search(rf"\b(?:reserve|reserving|set aside|keep|keeping|hold back|save|leave)\s+{cnt}\s+(?:of\s+(?:the|its)\s+(?:\d+\s+)?)?"
+                      rf"(poe|ethernet|lan|gmsl|mipi|usb|serial|can)\s+(?:ports?|inputs?|jacks?)", q):
+        kind = {"lan": "ethernet"}.get(m.group(2), m.group(2))
+        rest = q[m.end():]
+        if c := re.search(rf"{cnt}\s+(?:more\s+)?(?:\w+\s+)?(?:poe\s+|gmsl\s+|mipi\s+|usb\s+|ip\s+)?(?:cameras?|devices?|sensors?)", rest):
+            hold, use = as_n(m.group(1)), as_n(c.group(1))
+            key, col, name = kinds[kind]
+            r[key] = (f"≥ {hold + use} {name} ({hold} reserved + {use} in use now)", col, lambda v, n=hold + use: v >= n)
+            r.pop("cameras", None)
     if reserved:
         r["ethernet"] = (f"≥ {cams + reserved} Ethernet ports ({reserved} {why} + {cams} for PoE cameras)", "ethernet_ports",
                          lambda v, n=cams + reserved: v >= n)
@@ -1037,6 +1048,9 @@ def ask(q, session: Session):
         names = list(session.products)
 
     for pat, topic in NOT_IN_DATA:
+        if topic.startswith("whether the developer kit") and not (
+                re.search(r"dev(eloper)?\s?kits?|devkit", q) or any("Developer Kit" in n for n in names)):
+            continue                          # "is the Neousys still in production?" is a lifecycle question
         if re.search(pat, q):
             related = attrs_in(q)
             extra = []

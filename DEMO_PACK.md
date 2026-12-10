@@ -14,7 +14,7 @@
 | **Catalog file** | [`excel_output/nvidia_marketplace_catalog.xlsx`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/excel_output/nvidia_marketplace_catalog.xlsx) in the [GitHub repo](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace) |
 | **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
 | **All outputs** | The [`excel_output/`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/tree/main/excel_output) folder: the catalog, its run log, `question_answers.xlsx` and the Question Map PDF |
-| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 276 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **377 of 380 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the four latest fresh batches from an external reviewer were 9/6/1, 8/2/2, 8/3/4, 10/2/1 and 9/3/1 pass/partial/fail before fixes) |
+| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 292 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **393 of 396 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the four latest fresh batches from an external reviewer were 9/6/1, 8/2/2, 8/3/4, 10/2/1, 9/3/1 and 10/0/2 pass/partial/fail before fixes) |
 | **Downloads in the live app** | Excel catalog and run log (Ingest tab); the Q&A workbook, the Question Map PDF and **Download this conversation (Excel)** for whatever was asked during the call (Ask tab) |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
@@ -131,11 +131,12 @@ Run them in this order. Each shows a different type of question, and the last sh
 **Say:** "This is the workflow: a customer asks a selection question, sees why the product qualifies, and Sales forwards the evidence, with datasheet pages, to an engineer."
 
 ### Engineer's pair: a decision, the margin, and the page *(suggested by the external reviewer)*
+**Ask:** "Can the Aetina use two 12 W PoE cameras and a third 2 W PoE camera without an external switch?" → **"No."** 26 W fits the 30 W budget, but three cameras need three PoE ports and it has two. The reviewer's pick for the prospect.
 **Ask:** "Does Vecow have enough GMSL inputs for four cameras?" → **"Yes"**, exactly at the limit (4 GMSL inputs). Then "…for five cameras?" → **"No."** 1 short.
 **Ask:** "Does the Vecow EAC-2100 fit upright with 60 mm of vertical clearance?" → **"No."** 62 mm tall: 2 mm over, citing datasheet p.2.
 **Ask:** "Can I connect two PoE cameras and still have two Ethernet ports free on the Vecow EAC-2100?" → **"Yes"** (4 ports, exactly at the limit). Change one word: "…three Ethernet ports free?" → **"No."** 1 short.
 **Say:** "The customer gets a decision, the margin, and the page to check it on. Change one requirement and the decision changes with it."
-**If asked "what fell short?":** a fresh reviewer question, "one Ethernet jack goes to the router; can the other two power a PoE camera each?", was answered *yes* for the Seeed J2012 (2 Ethernet ports, 1 PoE). It is fixed and in the tests now, and it is why a pilot logs unanswered questions: a rules-based parser needs a rule for each new way of stating a constraint.
+**If asked "what fell short?":** a fresh reviewer question, "one Ethernet jack goes to the router; can the other two power a PoE camera each?", was answered *yes* for the Seeed J2012 (2 Ethernet ports, 1 PoE). Later ones: a PoE port reserved for future expansion was still counted as usable, and "can I count on the Neousys being in production?" got a developer-kit answer instead of "EOL". All are fixed and in the tests now, and they are why a pilot logs unanswered questions and is tested with real distributor questions before unattended use: a rules-based parser needs a rule for each new way of stating a constraint.
 
 ### Backup queries (if there's time, or if they ask "can it handle…")
 Replies to these were also checked on the live app on 10 December 2026.
@@ -167,6 +168,8 @@ Replies to these were also checked on the live app on 10 December 2026.
 | "My enclosure has 55 mm of vertical clearance. Will the Seeed J2012 fit upright?" | **"No."** 57 mm tall: 2 mm over. "Which is shorter, the Neousys or the Seeed?" → Seeed, by 9 mm (57 vs 66 mm) |
 | "Can I connect two PoE cameras and still have two Ethernet ports free on the Aetina?" | **"No."** The cameras use 2 of its 3 Ethernet ports, so 4 are needed: 1 short. With one port free → **"Yes"**, exactly at the limit |
 | "On the Seeed J2012, one Ethernet jack goes to the router. Can the other two power a PoE camera each?" | **"No."** Needs 3 Ethernet ports (1 in use + 2), it has 2; and 1 PoE port, not 2. Same question for the Aetina → **"Yes"** |
+| "If I reserve one of the two PoE ports on the Aetina for future expansion, can I connect two PoE cameras right now?" | **"No."** Needs 3 PoE ports (1 reserved + 2 now), it has 2 |
+| "Can I order a Neousys NRU-120S for a new design and count on it being in production?" | **"No."** Listed as EOL |
 | "How many Ethernet ports remain on the Seeed J2012 after connecting one PoE camera?" | **1 of the 2** |
 | "What is the confirmed shipping cost to Pune for an Aetina?" | **Not stated** (shipping costs): it won't guess |
 | "Does the Seeed J2012 provide PoE on both of its Ethernet ports?" | **"No."** PoE ports 1, Ethernet ports 2 |
