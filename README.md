@@ -1,0 +1,194 @@
+# NVIDIA Marketplace catalog: datasheet ingestion
+
+This pipeline reads the 20 Jetson and partner-system datasheets in `datasheets/` and writes one Excel catalog, `output/nvidia_marketplace_catalog.xlsx`. It is plain Python with no LLM, embeddings or other AI model, and every value in the catalog cites the datasheet and page it came from.
+
+## How to run
+
+Requires Python 3.10+ (tested on 3.14).
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m ingest --input datasheets --output output/nvidia_marketplace_catalog.xlsx
+```
+
+One run takes under a second and prints four steps (extract, build, check, write). To run the tests:
+
+```bash
+.venv/bin/python -m unittest discover tests -v
+```
+
+One test compares every extracted table value against the page text from `pdftotext` (poppler, `brew install poppler`), which is an independent PDF reader. On the current set, all 501 table values match the page they cite.
+
+## App (optional): PDFs → Excel → ask
+
+```bash
+.venv/bin/streamlit run app.py                # opens http://localhost:8501
+```
+
+The app is a thin wrapper around the same code as the command line (`ingest.run` and `agent.ask`), with no logic of its own.
+
+- **Tab 1:** upload datasheet PDFs, or use the 20 samples. It runs the pipeline, shows the result per file, the catalog and the data-quality findings, and offers the Excel file for download. A PDF in an unsupported layout is reported as an error and left out of the catalog.
+- **Tab 2:** chat with the catalog that was just built. Answers carry citations, follow-ups use session memory, and missing data is marked "not stated".
+
+Each visitor's chat answers from their own catalog (the samples, or the PDFs they uploaded); the switch happens under a lock, so visitors never see each other's data. The caption shows a build id, so a stale server is easy to spot.
+
+The pipeline itself needs only pdfplumber and openpyxl; `requirements.txt` also lists Streamlit because Streamlit Cloud reads that one file.
+
+### Hosting on Streamlit Community Cloud
+
+1. Push this folder to a GitHub repository.
+2. On [share.streamlit.io](https://share.streamlit.io), choose **Create app**, pick the repository, branch `main` and main file `app.py`, then **Deploy**.
+3. `requirements.txt` installs the Python packages and `packages.txt` installs poppler, which the Metrics tab's "Recompute" uses to check citations against the PDFs.
+
+Uploaded PDFs are processed in a temporary folder on the server. They are never shown to other visitors, but they stay on the server until the app restarts, so the public app should be used with public datasheets only.
+
+## Metrics
+
+`python -m evaluation.metrics` writes `research/metrics.json` and `research/metrics.md`. The app's **3 · Metrics** tab shows the same numbers.
+
+| Group | Metric | Now | How it's measured |
+|---|---|---|---|
+| Trust | Extraction accuracy | 100% (501/501) | Each table value found on its cited page by pdftotext |
+| Trust | Citation accuracy in answers | 100% (392 citations) | Each `column = value [file p.N]` in every answer, checked against that PDF page |
+| Trust | Answered when it should refuse | 0 | Questions about missing or out-of-scope data that got a confident answer |
+| Understanding | **Unseen wording, first run** | **75%** (held-out v2) | Independent agent, before any tuning: the honest estimate |
+| Understanding | **Director / business wording, first run** | **65%** (held-out Director) | 40 questions about the tool itself (trust, ROI, pilot, data policy) plus 6 product traps; independent agent, before tuning |
+| Retrieval | Product-set P / R / F1 | 1.0 / 1.0 / 1.0 (14 queries) | Gold sets from separate pandas filters; developer-phrased questions |
+| Retrieval | Ranking Hit@1 / MRR | 100% / 1.0 (7 queries) | Ties count as correct; developer-phrased questions |
+| Retrieval | Product-name resolution | 96.4% (28 variants) | The miss: "devkit" written as one word |
+| Pipeline | Run time · values with page · fill rate | 0.55 s · 597 · 30.7% | Fill rate is low because modules and boxes publish different specs |
+| Speed | Answer latency p50 / p95 | 0.1 / 0.2 ms | Rule-based router; an LLM step adds seconds |
+
+The retrieval questions were phrased by the developer. Their perfect scores show the data layer returns the right products once a question is understood. Understanding new wording is measured only by the first-run held-out score.
+
+## Asking the catalog (Part II)
+
+```bash
+.venv/bin/python -m agent.ask                 # chat in the terminal (keeps memory across turns)
+.venv/bin/python -m agent.run_demo            # the 5 demo queries -> research/demo_query_results.md
+.venv/bin/python -m tests.eval_question_map   # all 73 product questions -> research/question_map_eval.md
+```
+
+| Module | Job |
+|---|---|
+| `agent/tools.py` | Exact lookups, comparisons and filters over the Catalog sheet. Every value comes back with its file, page and original wording. A missing value is "unknown", never a pass. |
+| `agent/memory.py` | Session memory: the use case, requirements, shortlist and last product, so that follow-ups like "which of those are fanless?" or "what's its power draw?" work. |
+| `agent/about.py` | Answers the 31 Director and business questions from the Question Map (trust, accuracy, ROI, pilot, corrections, data policy…) with numbers read live from `research/metrics.json` and the catalog. Price, data policy and access are refused and routed to Rapidflare Sales. `python -m tests.eval_director` scores it. |
+| `agent/glossary.py` | Plain-language definitions of 40 spec terms (TOPS, sparse vs dense, operating temperature, TTP, PoE, GMSL, IP rating, EOL…): what each is and why it matters for a buyer, followed by the catalog's cited range for that spec. Definitions are labelled as general background, not datasheet values. Try "glossary" or "what is TOPS?". |
+| `agent/search.py` | BM25 keyword search (plain Python) over descriptions and certifications, for questions no column answers. It says which words appear in no datasheet. |
+| `agent/ask.py` | A rule-based router that turns a question into tool calls. It stands in for the LLM so everything runs offline. In production the LLM does this parsing and writes the prose, and the numbers still come only from the tools. |
+
+**No vector store.** With 20 products and typed columns, exact filters return exactly the products that qualify, with a page citation, and they can prove a gap ("0 of 12 modules state a camera count"). Vector search would add an embedding model and return "similar" text instead. It becomes worth it for thousands of long documents (manuals, design guides), not for 20 spec sheets.
+
+**Results.** These are honest numbers. The router was fixed after each test set had run, so only first runs measure unseen wording.
+
+| Test set | Written by | First run (untuned) | Now |
+|---|---|---|---|
+| Question map, 73 product questions | me | 69/73 | 73/73 |
+| Held-out v1, 30 questions | separate agent, no access to code | 24/30 strict, 28/30 by behaviour | 30/30 |
+| Held-out v2, 40 questions | separate agent, after v1 fixes | **30/40** | 37/40 |
+
+Expect about 75–80% on new wordings from the rule-based router, which is why the LLM does this step in production. Every wrong answer found was fixed. The 3 remaining v2 misses give no wrong facts: an unneeded clarifying question, a missing row and an unhelpful out-of-scope reply. Run `python -m tests.eval_question_map` and `python -m tests.eval_heldout`. The results are in `research/question_map_eval.md` and `research/heldout_eval.md`.
+
+## End-to-end workflow
+
+```mermaid
+flowchart LR
+    A[20 datasheet PDFs] --> B["extract.py<br/>pdfplumber word positions:<br/>title, description,<br/>3-column spec table, page no."]
+    B --> C["schema.py<br/>77 attribute mappings<br/>to typed columns + units<br/>(numbers, ranges, dims, booleans)"]
+    C --> D["catalog.py<br/>1. table values<br/>2. description regex (only if table empty)<br/>3. derived rules (category, module link,<br/>camera total, identity)"]
+    D --> E["quality.py<br/>automatic checks:<br/>completeness, description vs table,<br/>cross-document, claims, portfolio"]
+    D --> F["excel.py"]
+    E --> F
+    F --> G[("nvidia_marketplace_catalog.xlsx<br/>README, Catalog, Catalog_Sources,<br/>Specs_Long, Data_Quality,<br/>Data_Dictionary, Sources")]
+    G --> H["Agent (Part II)<br/>pandas / DuckDB filters<br/>over Catalog + citations"]
+```
+
+| Module | Job |
+|---|---|
+| `ingest/extract.py` | Finds the header row (bold line with "Spec", "Attribute", "Value") and uses the x-positions of its words as column boundaries. Rejoins wrapped lines, skips repeated headers and the "Page N" footer, and records the page of every row. |
+| `ingest/schema.py` | Column definitions (key, group, unit, type) and the mapping from each datasheet attribute to one or more columns with a parser. An attribute with no mapping is reported as an error, never dropped silently. |
+| `ingest/catalog.py` | Builds one record per product. Value precedence: spec table → description regex (fills gaps only) → derived rule. Links partner systems and kits to the module datasheet they contain. |
+| `ingest/quality.py` | Generic checks that run on every build (see "Catalog review" below). |
+| `ingest/excel.py` | Writes the workbook. |
+
+## Catalog format and why
+
+The output is a single `.xlsx`, because Sales and the applications engineers already work in Excel, and an agent can load it with pandas in one line.
+
+| Sheet | What it holds | Why |
+|---|---|---|
+| **Catalog** | One row per product (20) and one column per spec (98). The unit is in the column name (`power_max_w`, `memory_bw_gbps`). | A wide table answers filter questions ("≥ 40 TOPS, ≤ 25 W, −20 °C") with one query. |
+| **Catalog_Sources** | Same shape as Catalog. Each cell says where the value came from: `p.1 table`, `p.1 description` or `derived`. | Every number can be traced to a page with a single cell lookup. |
+| **Specs_Long** | One row per extracted value (597 rows): product, file, page, section, original attribute, raw text, column and parsed value. | Full audit trail. Keeps the original wording, such as "Depends on power mode". |
+| **Data_Quality** | 45 automatic findings (9 warnings, 36 info). | Shows where the data is thin or inconsistent before a customer finds it. |
+| **Data_Dictionary** | Every column with its group, unit, meaning, how many products have it, and the source attribute or rule. | Tells a reader or an agent what each column means. |
+| **Sources** | The 20 files with their page counts and row counts. | Shows what was ingested. |
+
+Design choices that prevent wrong answers:
+
+- **Base and Super mode are separate columns** (`ai_tops` 100 and `ai_tops_super` 157 for Orin NX 16GB; the same applies to power and memory bandwidth). Mixing them is the most likely way to quote the wrong number.
+- **Temperature has three columns**: module thermal transfer plate (`module_ttp_max_c`), junction (`module_junction_max_c`) and system ambient (`operating_temp_*_c`). A module's 85 °C TTP limit is not an 85 °C ambient rating.
+- **The TOPS basis is kept** (`ai_tops_basis`: INT8 sparse or dense) where the datasheet states it, and FP4 TFLOPS has its own column, so the agent does not compare FP4 with INT8.
+- **Partner systems link to their module** (`linked_module_id`, `module_link_method`: exact, family + memory, or family only). The agent can then say which module a box uses and compare its figures with the module datasheet.
+- **Text is kept as text.** Values such as "M.2 Key E, Key M" or "CE, FCC Class A" stay readable rather than being split into many boolean columns. Yes/no and count columns are added only where people filter on them (`has_can`, `poe_ports`, `m2_slots`).
+
+## Extraction shortfalls and what would break
+
+**What works on this set.** All 20 PDFs share one layout: a title, a description paragraph, and a 3-column "Spec type | Attribute | Value" table across one or two pages. The extractor relies on that layout, finding the header row by its text and font weight rather than by fixed coordinates.
+
+**Known shortfalls on these 20 files**
+
+- **The description is only partly used.** Regexes pick out price, part number, lifecycle year, "up to N W", fanless, IP rating, functional safety and FP16 GFLOPS, and only where the table is empty. Any other fact that appears only in prose (for example "supports up to 6 cameras" phrased differently) is lost.
+- **Counts that are not stated stay empty.** AI Blox says PoE "yes" but gives no port count, so its camera total is blank. The pipeline does not guess.
+- **Module links depend on names.** Aetina (Orin NX 8GB), Vecow (Xavier NX 8GB) and IGX Orin 700 have no matching module datasheet in the set, so they stay unlinked and are flagged.
+- **Units are assumed per attribute.** The parser expects "W", "GB", "°C" and similar. A datasheet that writes "35000 mW" or "°F" would parse to a wrong number. Unknown or unparsable values are reported as errors.
+- **The description regexes assume English** and NVIDIA's phrasing.
+
+**What breaks with other layouts**
+
+| Layout | Effect | Fix without AI |
+|---|---|---|
+| 2-column table (Attribute, Value) or a different header wording | Header not found; the file reports an extraction error. | Configurable header synonyms; column detection from gaps between word clusters. |
+| Ruled or bordered tables, multi-column comparison tables (one column per SKU) | Rows merge or the SKUs mix. | `pdfplumber.extract_tables()` with line detection; one product per value column. |
+| Specs as bullet lists or prose (common in partner brochures) | Nothing extracted beyond the description regexes. | A layout-specific parser per vendor template. |
+| Scanned PDFs (images) | No text layer, so nothing is extracted. | OCR (Tesseract). Note that OCR is itself a model, which this brief rules out. |
+| Rotated pages, footnote markers ("25 W¹"), merged cells | Wrong or polluted values. | Normalisation rules, footnote stripping. |
+| New attribute names ("Max. Power" vs. "Maximum Power") | Reported as "unmapped attribute" error. | Add the synonym to `MAPPINGS`. This is a one-line change, and the error makes the gap visible. |
+
+**Where an LLM would help** (outside this pipeline, which must stay model-free)
+
+1. **Attribute mapping for new vendors.** An LLM could suggest which catalog column a new attribute name belongs to, and a human would approve the change to `MAPPINGS`. This happens once per new name, not on every run.
+2. **Facts that appear only in prose.** An LLM could read descriptions and brochure text into the same columns, with the sentence quoted as the source and marked `llm` in Catalog_Sources so reviewers can tell it apart.
+3. **Unfamiliar layouts.** For a vendor template that no parser handles, an LLM could produce a draft table, which is then validated with the same quality checks.
+4. **Answering questions (Part II).** The agent uses the LLM to turn a question into a catalog filter and to explain the result. It should use pandas or DuckDB for the numbers, not RAG over the PDFs, so that answers are exact and cite the page.
+
+## Catalog review: what the automatic checks found
+
+These come from `Data_Quality` and are worth knowing before the demo.
+
+1. **The T4000 "over 4× AGX Orin AI compute" claim** is 2.2× when compared like for like: 600 vs. 275 INT8 TOPS for AGX Orin 64GB. The 4× figure most likely compares FP4 (1,200 TFLOPS) with INT8. The agent should quote both numbers with their basis.
+2. **Same module, different figure.** Neousys NRU-120S says 22 TOPS (INT8 dense) for the AGX Xavier 32GB inside it; NVIDIA's module datasheet says 32 TOPS. The difference is sparse vs. dense, not an error, but a customer will notice it.
+3. **TOPS basis is stated for only 2 of 15 products** that publish TOPS. Ranking products on raw TOPS across bases can mislead, so the agent should say so when it ranks.
+4. **Lifecycle information exists for only 6 of 20 products**: 5 have a status, and IGX Orin 700 says "until 2033". Three products are end-of-life (Jetson TX2, Seeed reComputer J2012 and Neousys NRU-120S). Neousys is the only box with 4 PoE camera ports, so a recommendation for 4 PoE cameras lands on an EOL product.
+5. **AI Blox MX1010-1 states neither TOPS nor memory**, so it cannot appear in performance or memory filters.
+6. **Super-mode figures in the descriptions.** The Orin Nano and Orin NX descriptions quote Super-mode power ranges that are higher than the table's base figures. Both are kept, in separate columns.
+7. **Three products have no module datasheet** for the compute module inside them (Aetina: Orin NX 8GB; Vecow: Xavier NX 8GB; IGX Orin 700). Module-level questions about these products cannot be fully answered.
+8. **The description and table agree everywhere else.** USB counts (including OTG ports), Ethernet, memory, temperature and power ranges were checked automatically, and the only remaining note is Seeed's "PoE optional" wording.
+9. **Data the set does not contain:** camera lanes (CSI) per module, security features (secure boot, TPM), prices (only the Orin Nano Super Developer Kit states one: $249), and certifications for any module (only the 5 partner systems list them). Questions on these should get "not in the datasheets" rather than a guess.
+
+## Repository layout
+
+```
+DEMO_PACK.md / .pdf  demo-call pack: catalog, use cases, 5 queries with answers, Sales questions, assumptions
+datasheets/          20 input PDFs
+ingest/              pipeline (python -m ingest)
+agent/               catalog tools, session memory, BM25 search, router
+app.py               Streamlit app: 1 ingest PDFs -> Excel, 2 ask the catalog, 3 metrics
+evaluation/          all metrics (python -m evaluation.metrics)
+tests/               spot checks, pdftotext cross-check, question-map evaluation
+output/              nvidia_marketplace_catalog.xlsx
+research/            persona question map and demo preparation
+requirements.txt
+```

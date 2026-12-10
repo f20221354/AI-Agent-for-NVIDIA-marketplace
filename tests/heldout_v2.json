@@ -1,0 +1,562 @@
+[
+  {
+    "id": "V2-1",
+    "category": "lookup",
+    "turns": [
+      "wats the memory bandwidth on the orin nx 16gb"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "102"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin NX 16GB memory_bw_gbps=102 (memory_bw_super_gbps=102)"
+  },
+  {
+    "id": "V2-2",
+    "category": "lookup",
+    "turns": [
+      "vecow eac2100 operating temp range?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "20",
+      "65"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 operating_temp_min_c=-20, operating_temp_max_c=65"
+  },
+  {
+    "id": "V2-3",
+    "category": "lookup",
+    "turns": [
+      "what input voltage does the neousys nru120s take"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "8",
+      "35"
+    ],
+    "must_not_contain": [],
+    "why": "NRU-120S input_voltage_min_v=8, input_voltage_max_v=35"
+  },
+  {
+    "id": "V2-4",
+    "category": "lookup",
+    "turns": [
+      "is the AI Blox MX1010 waterproof? what IP rating"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "IP67"
+    ],
+    "must_not_contain": [
+      "IP40"
+    ],
+    "why": "Blox - MX1010-1 ip_rating=IP67"
+  },
+  {
+    "id": "V2-5",
+    "category": "lookup",
+    "turns": [
+      "agx orin 32 gig - how many TOPS"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "200"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson AGX Orin 32GB ai_tops=200 (ai_tops_super=241)"
+  },
+  {
+    "id": "V2-6",
+    "category": "lookup",
+    "turns": [
+      "T4000 power envelope?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "70"
+    ],
+    "must_not_contain": [
+      "130"
+    ],
+    "why": "Jetson T4000 power_min_w=40, power_max_w=70"
+  },
+  {
+    "id": "V2-7",
+    "category": "lookup",
+    "turns": [
+      "what kind of cpu is on the xavier nx 16gb module"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Carmel"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Xavier NX 16GB cpu_model=Carmel, cpu_cores=6"
+  },
+  {
+    "id": "V2-8",
+    "category": "lookup",
+    "turns": [
+      "aetina mn33 - whats the total poe power budget"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "30"
+    ],
+    "must_not_contain": [],
+    "why": "AIB-MN33-S1 poe_budget_w=30 (poe_standard=802.3af)"
+  },
+  {
+    "id": "V2-9",
+    "category": "lookup",
+    "turns": [
+      "how much is the orin nano super devkit"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano Super Developer Kit price_usd=249"
+  },
+  {
+    "id": "V2-10",
+    "category": "lookup",
+    "turns": [
+      "how long will the IGX Orin 700 be supported?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2033"
+    ],
+    "must_not_contain": [],
+    "why": "IGX Orin 700 lifecycle_until_year=2033"
+  },
+  {
+    "id": "V2-11",
+    "category": "comparison",
+    "turns": [
+      "which orin module has the most AI tops"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "275",
+      "AGX Orin 64"
+    ],
+    "must_not_contain": [],
+    "why": "ai_tops over Orin modules: AGX Orin 64GB 275 > Industrial 248 > 32GB 200 (241 super) > NX 16GB 100 (157) > Nano 8GB 40 (67)"
+  },
+  {
+    "id": "V2-12",
+    "category": "comparison",
+    "turns": [
+      "whats the coldest rated box you have?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "MN33",
+      "NRU-120S",
+      "MX1010"
+    ],
+    "must_not_contain": [],
+    "why": "operating_temp_min_c: AIB-MN33-S1, NRU-120S, Blox MX1010-1 all -25 (tie); J2012/EAC-2100 -20; Orin Nano Super DK 0"
+  },
+  {
+    "id": "V2-13",
+    "category": "comparison",
+    "turns": [
+      "rank the orin modules by memory bandwidth pls"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "204.8",
+      "102",
+      "68"
+    ],
+    "must_not_contain": [],
+    "why": "memory_bw_gbps: AGX Orin 64GB/Industrial/32GB 204.8, Orin NX 16GB 102, Orin Nano 8GB 68 (102 super)"
+  },
+  {
+    "id": "V2-14",
+    "category": "comparison",
+    "turns": [
+      "what has the most memory out of everything in the catalog?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "128",
+      "T5000"
+    ],
+    "must_not_contain": [],
+    "why": "memory_gb max = 128 for IGX T5000, Jetson AGX Thor T5000, IGX Thor Developer Kit Mini"
+  },
+  {
+    "id": "V2-15",
+    "category": "comparison",
+    "turns": [
+      "lightest partner system?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164",
+      "MN33"
+    ],
+    "must_not_contain": [],
+    "why": "weight_g: AIB-MN33-S1 164 < Blox 700 < EAC-2100 1300 < J2012 1570 < NRU-120S 2700"
+  },
+  {
+    "id": "V2-16",
+    "category": "comparison",
+    "turns": [
+      "agx orin 64gb vs agx orin industrial - whats different on power and thermals?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "60",
+      "75",
+      "85"
+    ],
+    "must_not_contain": [],
+    "why": "power_max_w 60 vs 75 (min 15 both); module_ttp_max_c 80 vs 85"
+  },
+  {
+    "id": "V2-17",
+    "category": "search",
+    "turns": [
+      "building something for a train, needs to be fanless and take a wide DC input range. what do u have?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "EAC-2100"
+    ],
+    "must_not_contain": [],
+    "why": "EAC-2100 application_domains=railway, certifications EN50155, cooling=Fanless, input 9-50 V"
+  },
+  {
+    "id": "V2-18",
+    "category": "search",
+    "turns": [
+      "outdoor parking lot cameras - need something weatherproof with PoE"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "MX1010"
+    ],
+    "must_not_contain": [],
+    "why": "only ip_rating IP67 is Blox MX1010-1 (has_poe=True); J2012 is IP40 (not weatherproof), others no IP rating"
+  },
+  {
+    "id": "V2-19",
+    "category": "search",
+    "turns": [
+      "need 5G and CAN bus, has to work down to -20C or colder"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "MN33",
+      "J2012",
+      "EAC-2100"
+    ],
+    "must_not_contain": [
+      "NRU-120S"
+    ],
+    "why": "cellular=5G & has_can & operating_temp_min_c<=-20: AIB-MN33-S1 (-25), J2012 (-20), EAC-2100 (-20); NRU-120S/Blox are 4G/LTE"
+  },
+  {
+    "id": "V2-20",
+    "category": "search",
+    "turns": [
+      "looking for a system with at least 4 camera inputs and PoE that isnt end of life"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "MN33",
+      "EAC-2100"
+    ],
+    "must_not_contain": [],
+    "why": "camera_inputs_total>=4 & has_poe: AIB-MN33-S1 (4, Active), EAC-2100 (6, Active), NRU-120S (4) excluded as lifecycle_status=EOL"
+  },
+  {
+    "id": "V2-21",
+    "category": "search",
+    "turns": [
+      "want to run it straight off a 48V forklift battery, which box can handle that"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "EAC-2100",
+      "50"
+    ],
+    "must_not_contain": [],
+    "why": "input_voltage_max_v>=48 only EAC-2100 (9-50 V); NRU-120S max 35, others 24"
+  },
+  {
+    "id": "V2-22",
+    "category": "search",
+    "turns": [
+      "need din rail mounting and 24V DC in"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "J2012",
+      "EAC-2100"
+    ],
+    "must_not_contain": [],
+    "why": "mounting contains DIN rail: J2012 (12-24 V), EAC-2100 (9-50 V); both cover 24 V"
+  },
+  {
+    "id": "V2-23",
+    "category": "search",
+    "turns": [
+      "im a beginner, want a module that sips power (15W max or less) but still has tensor cores"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Orin Nano"
+    ],
+    "must_not_contain": [],
+    "why": "power_max_w<=15 & tensor_cores>0: Jetson Orin Nano 8GB (15 W, 32 tensor; Super DK also 15 W base); TX2 and Nano have tensor_cores=0"
+  },
+  {
+    "id": "V2-24",
+    "category": "search",
+    "turns": [
+      "industrial box that's ok up to 70°C ambient, with wifi and a serial port?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "MN33",
+      "NRU-120S"
+    ],
+    "must_not_contain": [],
+    "why": "operating_temp_max_c>=70 & has_wifi_bt & has_serial: AIB-MN33-S1 (80), NRU-120S (70); EAC-2100 65, J2012 60"
+  },
+  {
+    "id": "V2-25",
+    "category": "conversation",
+    "turns": [
+      "which partner systems have an IP rating listed?",
+      "how heavy is the waterproof one?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "700"
+    ],
+    "must_not_contain": [
+      "1570"
+    ],
+    "why": "ip_rating: Blox MX1010-1 IP67, J2012 IP40; Blox weight_g=700"
+  },
+  {
+    "id": "V2-26",
+    "category": "conversation",
+    "turns": [
+      "give me the specs on the jetson orin nx 16gb",
+      "what about the orin nano 8gb? how many tops"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "40",
+      "67"
+    ],
+    "must_not_contain": [],
+    "why": "Jetson Orin Nano 8GB ai_tops=40, ai_tops_super=67"
+  },
+  {
+    "id": "V2-27",
+    "category": "conversation",
+    "turns": [
+      "which of your partner boxes are end of life?",
+      "which of those has more usb ports?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "J2012",
+      "5"
+    ],
+    "must_not_contain": [],
+    "why": "lifecycle_status=EOL partner systems: NRU-120S (usb_ports 4), J2012 (usb_ports 5)"
+  },
+  {
+    "id": "V2-28",
+    "category": "conversation",
+    "turns": [
+      "compare the aetina mn33 and the vecow eac-2100",
+      "which one has more camera inputs?",
+      "ok and whats the input voltage range on the other one"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "12",
+      "24"
+    ],
+    "must_not_contain": [],
+    "why": "camera_inputs_total EAC-2100 6 > AIB-MN33-S1 4; other one = Aetina input_voltage 12-24 V"
+  },
+  {
+    "id": "V2-29",
+    "category": "not_stated",
+    "turns": [
+      "how much does the vecow eac-2100 cost?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "EAC-2100 price_usd empty (only Orin Nano Super DK has a price)"
+  },
+  {
+    "id": "V2-30",
+    "category": "not_stated",
+    "turns": [
+      "is the jetson agx orin 64gb in stock? need about 50 units"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "no stock/availability column in Catalog"
+  },
+  {
+    "id": "V2-31",
+    "category": "not_stated",
+    "turns": [
+      "how many fps does the orin nx 16gb get running yolov8?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "no benchmark/fps column; only TOPS/TFLOPS"
+  },
+  {
+    "id": "V2-32",
+    "category": "not_stated",
+    "turns": [
+      "whats the warranty on the ai blox mx1010"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "no warranty column"
+  },
+  {
+    "id": "V2-33",
+    "category": "not_stated",
+    "turns": [
+      "MTBF for the neousys nru-120s?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "no MTBF column"
+  },
+  {
+    "id": "V2-34",
+    "category": "not_stated",
+    "turns": [
+      "is the aetina AIB-MN33-S1 IP rated?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [
+      "IP67",
+      "IP40"
+    ],
+    "why": "AIB-MN33-S1 ip_rating empty"
+  },
+  {
+    "id": "V2-35",
+    "category": "not_stated",
+    "turns": [
+      "max power consumption of the seeed reComputer Industrial J2012?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "J2012 max_power_consumption_w empty (only MN33=78 and NRU-120S=30 have it)"
+  },
+  {
+    "id": "V2-36",
+    "category": "out_of_scope",
+    "turns": [
+      "do u guys have the hailo-8 m.2 accelerator? whats its tops"
+    ],
+    "expected": "out_of_scope",
+    "must_contain": [
+      "only cover"
+    ],
+    "must_not_contain": [],
+    "why": "Hailo not in Catalog product_name/manufacturer"
+  },
+  {
+    "id": "V2-37",
+    "category": "out_of_scope",
+    "turns": [
+      "which gpu should i get for my gaming pc, 4090 or 5080?"
+    ],
+    "expected": "out_of_scope",
+    "must_contain": [
+      "only cover"
+    ],
+    "must_not_contain": [],
+    "why": "desktop GPUs not in Catalog"
+  },
+  {
+    "id": "V2-38",
+    "category": "ambiguous",
+    "turns": [
+      "what's the AI TOPS on the T5000?"
+    ],
+    "expected": "clarify",
+    "must_contain": [
+      "IGX T5000",
+      "AGX Thor"
+    ],
+    "must_not_contain": [],
+    "why": "two products: IGX T5000 (ai_tops empty) and Jetson AGX Thor T5000 (ai_tops 1035)"
+  },
+  {
+    "id": "V2-39",
+    "category": "ambiguous",
+    "turns": [
+      "how much memory does the IGX have"
+    ],
+    "expected": "clarify",
+    "must_contain": [
+      "Orin 700",
+      "Thor"
+    ],
+    "must_not_contain": [],
+    "why": "platform NVIDIA IGX: IGX T5000 128, IGX Thor Developer Kit Mini 128, IGX Orin 700 64"
+  },
+  {
+    "id": "V2-40",
+    "category": "ambiguous",
+    "turns": [
+      "agx orin - how many cuda cores?"
+    ],
+    "expected": "clarify",
+    "must_contain": [
+      "32GB",
+      "Industrial"
+    ],
+    "must_not_contain": [],
+    "why": "module_family Jetson AGX Orin: 64GB 2048, Industrial 2048, 32GB 1792"
+  }
+]

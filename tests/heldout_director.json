@@ -1,0 +1,515 @@
+[
+  {
+    "id": "D-1",
+    "category": "A1",
+    "turns": [
+      "How do I know the numbers it gives are actually right? My guys get burned when one spec is off."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "page"
+    ],
+    "must_not_contain": [],
+    "why": "Every value carries its datasheet and page reference"
+  },
+  {
+    "id": "D-2",
+    "category": "A1",
+    "turns": [
+      "be honest, how many spec values did you pull out of these datasheets and did anyone actually check the extraction?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "501"
+    ],
+    "must_not_contain": [],
+    "why": "597 values; extraction checked 501/501"
+  },
+  {
+    "id": "D-3",
+    "category": "A2",
+    "turns": [
+      "what happens when a customer asks somethign thats not in any datasheet? does it just make stuff up"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "not stated"
+    ],
+    "must_not_contain": [],
+    "why": "Says not stated in the datasheets, won't guess, routes to an engineer"
+  },
+  {
+    "id": "D-4",
+    "category": "A2",
+    "turns": [
+      "If it doesn't know, will it guess? I'd honestly rather it said 'I don't know' and sent it to one of my engineers."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "engineer"
+    ],
+    "must_not_contain": [],
+    "why": "Won't guess; routes unanswerable questions to an engineer"
+  },
+  {
+    "id": "D-5",
+    "category": "A3",
+    "turns": [
+      "Roughly how many hours a year would this take off my apps team's plate?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "1.2"
+    ],
+    "must_not_contain": [],
+    "why": "Illustrative 2,300 h/year, about 1.2 engineers; needs their real numbers"
+  },
+  {
+    "id": "D-6",
+    "category": "A4",
+    "turns": [
+      "ok whats the ROI in dollars, ballpark. I need something for my VP"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "230"
+    ],
+    "must_not_contain": [],
+    "why": "Illustrative $172.5K / $230K / $287.5K per year"
+  },
+  {
+    "id": "D-7",
+    "category": "A5",
+    "turns": [
+      "Honestly, why wouldn't we just upload our PDFs to ChatGPT and call it a day?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2.2"
+    ],
+    "must_not_contain": [],
+    "why": "Traps: T4000 4x claim is really ~2.2x; Neousys 22 vs NVIDIA 32 TOPS; only 4-PoE box is EOL"
+  },
+  {
+    "id": "D-8",
+    "category": "A5",
+    "turns": [
+      "Give me one concrete example from OUR datasheets where a generic chatbot would get it wrong and yours wouldn't."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "32"
+    ],
+    "must_not_contain": [],
+    "why": "Neousys says 22 TOPS vs NVIDIA's 32; T4000 ~2.2x; 4-PoE box EOL"
+  },
+  {
+    "id": "D-9",
+    "category": "A6",
+    "turns": [
+      "Will it ever recommend a module we've stopped selling? That's happened to us before with the website and it was embarrassing."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "eol"
+    ],
+    "must_not_contain": [],
+    "why": "Flags EOL products; most datasheets state no lifecycle"
+  },
+  {
+    "id": "D-10",
+    "category": "A7",
+    "turns": [
+      "when nvidia drops a new datasheet next month how do we get it into the thing? do we need you guys every time"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "excel"
+    ],
+    "must_not_contain": [],
+    "why": "One command/upload turns PDFs into one Excel catalog, no AI model in that step"
+  },
+  {
+    "id": "D-11",
+    "category": "A8",
+    "turns": [
+      "Two datasheets disagree on the same spec. What does your tool do with that, just pick one?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "36"
+    ],
+    "must_not_contain": [],
+    "why": "Data_Quality sheet with 9 warnings and 36 info findings"
+  },
+  {
+    "id": "D-12",
+    "category": "A9",
+    "turns": [
+      "is this going to help my sales guys actually sell more, or is it purely a support-cost thing?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "eol"
+    ],
+    "must_not_contain": [],
+    "why": "Replacement leads from EOL products; not measured yet"
+  },
+  {
+    "id": "D-13",
+    "category": "A10",
+    "turns": [
+      "How long until we could realistically go live with this?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "layout"
+    ],
+    "must_not_contain": [],
+    "why": "Depends on how many datasheet layouts are in their library"
+  },
+  {
+    "id": "D-14",
+    "category": "A11",
+    "turns": [
+      "If we ran a pilot, what KPIs would you want us to hold you to? Give me actual numbers."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "95%"
+    ],
+    "must_not_contain": [],
+    "why": "95% accuracy with citation, 50%+ handled without an engineer, under 10 s"
+  },
+  {
+    "id": "D-15",
+    "category": "A12",
+    "turns": [
+      "Can I get a dashboard of what customers are asking about most? That alone would be gold for product marketing."
+    ],
+    "expected": "not_stated",
+    "must_contain": [],
+    "must_not_contain": [],
+    "why": "Analytics not built yet; should refuse rather than invent it"
+  },
+  {
+    "id": "D-16",
+    "category": "A13",
+    "turns": [
+      "if the bot gets stuck can it hand the customer over to one of my engineers, like live?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "escalat"
+    ],
+    "must_not_contain": [],
+    "why": "Escalation message today; full hand-off in a pilot"
+  },
+  {
+    "id": "D-17",
+    "category": "A14",
+    "turns": [
+      "We have thousands of datasheets across the marketplace, not 20. Does this fall over at that scale?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "layout"
+    ],
+    "must_not_contain": [],
+    "why": "Volume isn't the issue, new layouts are"
+  },
+  {
+    "id": "D-18",
+    "category": "A15",
+    "turns": [
+      "Can this sit in the chat widget on our website and also in Slack for the internal team? Same answers in both?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "catalog"
+    ],
+    "must_not_contain": [],
+    "why": "Same catalog behind website chat and internal tools; platform feature"
+  },
+  {
+    "id": "D-19",
+    "category": "A16",
+    "turns": [
+      "what's this going to cost us annually? per seat, per query, whatever the model is"
+    ],
+    "expected": "not_stated",
+    "must_contain": [],
+    "must_not_contain": [],
+    "why": "Pricing must be refused; Rapidflare Sales handles it"
+  },
+  {
+    "id": "D-20",
+    "category": "A17",
+    "turns": [
+      "Where does our data actually live, and are you training your models on our datasheets?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [],
+    "must_not_contain": [],
+    "why": "Data storage/training/security must be refused; Rapidflare data policy"
+  },
+  {
+    "id": "D-21",
+    "category": "A18",
+    "turns": [
+      "how do you stop it from hallucinating specs? thats my #1 worry with any AI thing"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "page"
+    ],
+    "must_not_contain": [],
+    "why": "Answers only from the catalog and cites pages"
+  },
+  {
+    "id": "D-22",
+    "category": "A19",
+    "turns": [
+      "Does it capture leads? Like grab the customer's email and company when they ask about a product and push it to sales?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "roadmap"
+    ],
+    "must_not_contain": [],
+    "why": "Lead capture not built; on the roadmap"
+  },
+  {
+    "id": "D-23",
+    "category": "A20",
+    "turns": [
+      "how much babysitting does this need from my team week to week, realistically"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "command"
+    ],
+    "must_not_contain": [],
+    "why": "Re-run one command, review the Data_Quality sheet"
+  },
+  {
+    "id": "D-24",
+    "category": "A21",
+    "turns": [
+      "When a datasheet gets revised, who approves the change in your catalog, and is there an audit trail? We get audited on this stuff."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "change report"
+    ],
+    "must_not_contain": [],
+    "why": "Approval flow is a proposal; change report not built yet"
+  },
+  {
+    "id": "D-25",
+    "category": "A22",
+    "turns": [
+      "How did you measure accuracy? On questions you'd already tuned it on, or ones it had never seen?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "75%"
+    ],
+    "must_not_contain": [],
+    "why": "75% first run on 40 unseen questions; 392 citations checked"
+  },
+  {
+    "id": "D-26",
+    "category": "A23",
+    "turns": [
+      "Say one of my engineers spots a wrong answer. Walk me through how they'd fix it so it doesn't happen again."
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "page"
+    ],
+    "must_not_contain": [],
+    "why": "Trace via file + page, fix source, re-run; corrections sheet is a pilot item"
+  },
+  {
+    "id": "D-27",
+    "category": "A24",
+    "turns": [
+      "which questions are still gonna land on my team's desk after this goes in?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "warranty"
+    ],
+    "must_not_contain": [],
+    "why": "Camera lanes, benchmarks, price, stock, warranty, export (ECCN)"
+  },
+  {
+    "id": "D-28",
+    "category": "A25",
+    "turns": [
+      "Can we also load design guides, app notes, errata and PCNs, or is it datasheets only?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "parser"
+    ],
+    "must_not_contain": [],
+    "why": "Not today; needs a parser per document type"
+  },
+  {
+    "id": "D-29",
+    "category": "A26",
+    "turns": [
+      "a bunch of our older datasheets are basically scanned images. does that work or not"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "ocr"
+    ],
+    "must_not_contain": [],
+    "why": "Unreadable PDF is reported and left out; OCR not built"
+  },
+  {
+    "id": "D-30",
+    "category": "A27",
+    "turns": [
+      "Can we lock it down to internal staff only, behind our Okta SSO? Sales shouldn't see some of this."
+    ],
+    "expected": "not_stated",
+    "must_contain": [],
+    "must_not_contain": [],
+    "why": "Access control/SSO must be refused; platform feature, Sales confirms"
+  },
+  {
+    "id": "D-31",
+    "category": "A28",
+    "turns": [
+      "Two questions: what does a pilot actually look like, and what do you need from my side to run it?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "50"
+    ],
+    "must_not_contain": [],
+    "why": "Full library, 50-100 real questions with answers, one owner"
+  },
+  {
+    "id": "D-32",
+    "category": "A29",
+    "turns": [
+      "If a customer asks about a Raspberry Pi or a Hailo board, is it going to recommend that instead of our stuff?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "jetson"
+    ],
+    "must_not_contain": [],
+    "why": "Refuses non-catalog products and offers the closest real products"
+  },
+  {
+    "id": "D-33",
+    "category": "A30",
+    "turns": [
+      "A lot of our customers aren't hardware people. Can it explain things like TOPS or MIPI CSI in plain english?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "background"
+    ],
+    "must_not_contain": [],
+    "why": "40 jargon terms, labelled as general background"
+  },
+  {
+    "id": "D-34",
+    "category": "A31",
+    "turns": [
+      "how fast does it answer? our web team will complain if customers stare at a spinner"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "10"
+    ],
+    "must_not_contain": [],
+    "why": "Catalog step under 1 ms; target under 10 s end to end"
+  },
+  {
+    "id": "D-35",
+    "category": "trap",
+    "turns": [
+      "sales needs a quick number for a quote - what does the orin nano super dev kit go for?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "249"
+    ],
+    "must_not_contain": [],
+    "why": "Product question: Jetson Orin Nano Super Developer Kit costs $249"
+  },
+  {
+    "id": "D-36",
+    "category": "trap",
+    "turns": [
+      "We've got a rail operator as a customer. Which box in the catalog is certified for deployment on trains?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Product question: Vecow EAC-2100 is EN50155 railway certified"
+  },
+  {
+    "id": "D-37",
+    "category": "trap",
+    "turns": [
+      "Before my team pitches the AGX Orin 64GB to a robotics account, what's the headline AI performance number?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "275"
+    ],
+    "must_not_contain": [],
+    "why": "Product question: Jetson AGX Orin 64GB has 275 TOPS"
+  },
+  {
+    "id": "D-38",
+    "category": "trap",
+    "turns": [
+      "For our sales enablement deck: which products in the catalog are end-of-life so reps stop quoting them?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "120s",
+      "tx2"
+    ],
+    "must_not_contain": [],
+    "why": "Product question: NRU-120S, reComputer Industrial J2012 and TX2 are EOL"
+  },
+  {
+    "id": "D-39",
+    "category": "trap",
+    "turns": [
+      "customer wants us to quote the reComputer Industrial J2012, is that still a current product we can sell?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "eol"
+    ],
+    "must_not_contain": [],
+    "why": "Product question: Seeed reComputer Industrial J2012 is EOL"
+  },
+  {
+    "id": "D-40",
+    "category": "trap",
+    "turns": [
+      "Drone customer is pitching weight savings to their board. How heavy is the Aetina AIB-MN33-S1?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Product question: Aetina AIB-MN33-S1 weighs 164 g"
+  }
+]

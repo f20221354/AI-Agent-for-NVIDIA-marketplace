@@ -1,0 +1,481 @@
+{
+  "generated": "2026-12-10 12:51",
+  "pipeline": {
+    "pdfs": 20,
+    "products": 20,
+    "columns": 98,
+    "spec_rows_extracted": 466,
+    "values_with_page": 597,
+    "run_seconds": 0.55,
+    "extraction_check": {
+      "checked": 501,
+      "match": 501,
+      "mismatch": 0,
+      "accuracy_pct": 100.0,
+      "method": "every table value's words found on the cited page by pdftotext"
+    },
+    "field_fill_rate_pct": 30.7,
+    "value_sources": {
+      "title/other": 40,
+      "derived": 77,
+      "table": 501,
+      "description": 39
+    },
+    "data_quality": {
+      "warning": 9,
+      "info": 36
+    },
+    "least_filled_columns": {
+      "drive_bays_2_5in": 1,
+      "application_domains": 1,
+      "poe_budget_w": 1,
+      "sfp_qsfp_ports": 1,
+      "gmsl_camera_inputs": 1,
+      "lifecycle_until_year": 1,
+      "part_number": 1,
+      "price_usd": 1
+    }
+  },
+  "retrieval_sets": {
+    "queries": 14,
+    "macro_precision": 1.0,
+    "macro_recall": 1.0,
+    "macro_f1": 1.0,
+    "exact_match_pct": 100.0,
+    "gold_method": "pandas filters on the Excel file, written separately from the agent; empty cell = not a match",
+    "rows": [
+      {
+        "question": "Which boxes work at -20 \u00b0C?",
+        "gold": [
+          "AI Blox Blox - MX1010-1",
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "AI Blox Blox - MX1010-1",
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which boxes are fanless?",
+        "gold": [
+          "AI Blox Blox - MX1010-1",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "AI Blox Blox - MX1010-1",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which boxes have 5G?",
+        "gold": [
+          "Aetina AIB-MN33-S1",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Aetina AIB-MN33-S1",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Give me a box with at least 4 cameras",
+        "gold": [
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Give me a box with at least 4 cameras that is still active",
+        "gold": [
+          "Aetina AIB-MN33-S1",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Aetina AIB-MN33-S1",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which box can run off a 48V battery?",
+        "gold": [
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "need din rail mounting and 24V DC in",
+        "gold": [
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which modules run under 15 W?",
+        "gold": [
+          "NVIDIA Jetson Nano",
+          "NVIDIA Jetson Orin Nano 8GB",
+          "NVIDIA Jetson TX2"
+        ],
+        "returned": [
+          "NVIDIA Jetson Nano",
+          "NVIDIA Jetson Orin Nano 8GB",
+          "NVIDIA Jetson TX2"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which modules have more than 100 TOPS?",
+        "gold": [
+          "NVIDIA Jetson AGX Orin 32GB",
+          "NVIDIA Jetson AGX Orin 64GB",
+          "NVIDIA Jetson AGX Orin Industrial",
+          "NVIDIA Jetson AGX Thor T5000",
+          "NVIDIA Jetson T4000"
+        ],
+        "returned": [
+          "NVIDIA Jetson AGX Orin 32GB",
+          "NVIDIA Jetson AGX Orin 64GB",
+          "NVIDIA Jetson AGX Orin Industrial",
+          "NVIDIA Jetson AGX Thor T5000",
+          "NVIDIA Jetson T4000"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which boxes are railway certified?",
+        "gold": [
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which box takes GMSL cameras?",
+        "gold": [
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which boxes have CAN bus?",
+        "gold": [
+          "AI Blox Blox - MX1010-1",
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "AI Blox Blox - MX1010-1",
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "I need a fanless box that runs at -20 \u00b0C, has 5G, takes at least 2 cameras and runs on 24 V.",
+        "gold": [
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "returned": [
+          "Seeed Studio reComputer Industrial J2012",
+          "Vecow EAC-2100"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      },
+      {
+        "question": "Which boxes need 4 PoE cameras?",
+        "gold": [
+          "Neousys NRU-120S"
+        ],
+        "returned": [
+          "Neousys NRU-120S"
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "exact": true
+      }
+    ]
+  },
+  "retrieval_rankings": {
+    "queries": 7,
+    "hit_at_1_pct": 100.0,
+    "mrr": 1.0,
+    "rows": [
+      {
+        "question": "which one is the lightest box?",
+        "acceptable_top": [
+          "Aetina AIB-MN33-S1"
+        ],
+        "returned_top3": [
+          "Aetina AIB-MN33-S1",
+          "AI Blox Blox - MX1010-1",
+          "Vecow EAC-2100"
+        ],
+        "rank_of_correct": 1
+      },
+      {
+        "question": "which box has the most cameras?",
+        "acceptable_top": [
+          "Vecow EAC-2100"
+        ],
+        "returned_top3": [
+          "Vecow EAC-2100",
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S"
+        ],
+        "rank_of_correct": 1
+      },
+      {
+        "question": "what is the fastest module?",
+        "acceptable_top": [
+          "NVIDIA Jetson AGX Thor T5000"
+        ],
+        "returned_top3": [
+          "NVIDIA Jetson AGX Thor T5000",
+          "NVIDIA Jetson T4000",
+          "NVIDIA Jetson AGX Orin 64GB"
+        ],
+        "rank_of_correct": 1
+      },
+      {
+        "question": "which module has the most memory?",
+        "acceptable_top": [
+          "NVIDIA IGX T5000",
+          "NVIDIA Jetson AGX Thor T5000"
+        ],
+        "returned_top3": [
+          "NVIDIA IGX T5000",
+          "NVIDIA Jetson AGX Thor T5000",
+          "NVIDIA Jetson T4000"
+        ],
+        "rank_of_correct": 1
+      },
+      {
+        "question": "which box has the coldest temperature rating?",
+        "acceptable_top": [
+          "AI Blox Blox - MX1010-1",
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S"
+        ],
+        "returned_top3": [
+          "Aetina AIB-MN33-S1",
+          "Neousys NRU-120S",
+          "AI Blox Blox - MX1010-1"
+        ],
+        "rank_of_correct": 1
+      },
+      {
+        "question": "Which module has the best AI performance per watt?",
+        "acceptable_top": [
+          "NVIDIA Jetson T4000"
+        ],
+        "returned_top3": [
+          "NVIDIA Jetson T4000",
+          "NVIDIA Jetson AGX Thor T5000",
+          "NVIDIA Jetson AGX Orin 32GB"
+        ],
+        "rank_of_correct": 1
+      },
+      {
+        "question": "rank the agx orin modules by TOPS",
+        "acceptable_top": [
+          "NVIDIA Jetson AGX Orin 64GB"
+        ],
+        "returned_top3": [
+          "NVIDIA Jetson AGX Orin 64GB",
+          "NVIDIA Jetson AGX Orin Industrial",
+          "NVIDIA Jetson AGX Orin 32GB"
+        ],
+        "rank_of_correct": 1
+      }
+    ]
+  },
+  "entity_resolution": {
+    "cases": 28,
+    "accuracy_pct": 96.4,
+    "misses": [
+      {
+        "text": "orin nano super devkit",
+        "expected": "NVIDIA Jetson Orin Nano Super Developer Kit",
+        "got": "clarify",
+        "ok": false
+      }
+    ]
+  },
+  "answer_sets": {
+    "question_map": {
+      "passed": 73,
+      "total": 73,
+      "pct": 100.0,
+      "seen": true
+    },
+    "business_map": {
+      "passed": 31,
+      "total": 31,
+      "pct": 100.0,
+      "seen": true
+    },
+    "probes": {
+      "passed": 8,
+      "total": 8,
+      "pct": 100.0,
+      "seen": true
+    },
+    "heldout_v1": {
+      "passed": 30,
+      "total": 30,
+      "pct": 100.0,
+      "seen": true
+    },
+    "heldout_v2": {
+      "passed": 37,
+      "total": 40,
+      "pct": 92.5,
+      "seen": true
+    },
+    "heldout_director": {
+      "passed": 40,
+      "total": 40,
+      "pct": 100.0,
+      "seen": true
+    }
+  },
+  "first_runs": [
+    {
+      "set": "Question map (73, written by me)",
+      "first_run": "69/73",
+      "first_pct": 94.5,
+      "note": "developer-written: optimistic"
+    },
+    {
+      "set": "Held-out v1 (30, independent agent)",
+      "first_run": "28/30 by behaviour (24/30 strict)",
+      "first_pct": 93.3,
+      "note": "4 strict misses were wording of the check"
+    },
+    {
+      "set": "Held-out v2 (40, independent agent)",
+      "first_run": "30/40",
+      "first_pct": 75.0,
+      "note": "best estimate for new wording"
+    },
+    {
+      "set": "Business map (31 Director/business questions, written by me)",
+      "first_run": "31/31",
+      "first_pct": 100.0,
+      "note": "rules written with these in view: optimistic"
+    },
+    {
+      "set": "Held-out Director (40, independent agent)",
+      "first_run": "26/40",
+      "first_pct": 65.0,
+      "note": "best estimate for new Director/business wording"
+    }
+  ],
+  "behaviour": {
+    "questions": 222,
+    "refusal_recall_pct": 100.0,
+    "refusal_precision_pct": 100.0,
+    "answered_when_should_refuse": 0,
+    "clarification_requests": 8,
+    "clarify_correct_pct": 100.0,
+    "status_mix": {
+      "answered": 137,
+      "not_in_data": 30,
+      "partial": 44,
+      "clarify": 8,
+      "out_of_scope": 3
+    },
+    "should_refuse_but_did_not": []
+  },
+  "grounding": {
+    "citations_checked": 403,
+    "page_matches_catalog_pct": 100.0,
+    "value_found_on_pdf_page_pct": 100.0,
+    "failures": []
+  },
+  "latency_ms": {
+    "questions": 223,
+    "p50": 0.2,
+    "p95": 0.4,
+    "max": 6.7
+  }
+}

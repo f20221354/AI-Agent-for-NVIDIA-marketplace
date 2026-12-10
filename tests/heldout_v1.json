@@ -1,0 +1,422 @@
+[
+  {
+    "id": "H1",
+    "category": "lookup",
+    "turns": [
+      "hey how heavy is the aetina aib-mn33?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "Catalog weight_g for Aetina AIB-MN33-S1 = 164"
+  },
+  {
+    "id": "H2",
+    "category": "lookup",
+    "turns": [
+      "memory bandwidth on the orin nx 16gb?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "102"
+    ],
+    "must_not_contain": [],
+    "why": "memory_bw_gbps for Jetson Orin NX 16GB = 102 (super also 102)"
+  },
+  {
+    "id": "H3",
+    "category": "lookup",
+    "turns": [
+      "AGX Orin 64 - how many TOPS does it do"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "275"
+    ],
+    "must_not_contain": [
+      "248"
+    ],
+    "why": "ai_tops for Jetson AGX Orin 64GB = 275 (248 is the Industrial variant)"
+  },
+  {
+    "id": "H4",
+    "category": "lookup",
+    "turns": [
+      "what input voltage does the vecow box take"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "9",
+      "50"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow EAC-2100 input_voltage_min_v=9, input_voltage_max_v=50"
+  },
+  {
+    "id": "H5",
+    "category": "lookup",
+    "turns": [
+      "what gpu architecture is the og jetson nano"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Maxwell"
+    ],
+    "must_not_contain": [
+      "Ampere"
+    ],
+    "why": "gpu_architecture for NVIDIA Jetson Nano = Maxwell"
+  },
+  {
+    "id": "H6",
+    "category": "lookup",
+    "turns": [
+      "is the AI Blox MX1010 waterproof? what IP rating"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "IP67"
+    ],
+    "must_not_contain": [],
+    "why": "ip_rating for AI Blox Blox - MX1010-1 = IP67"
+  },
+  {
+    "id": "H7",
+    "category": "lookup",
+    "turns": [
+      "which jetpack version does the seeed j2012 run"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "5.1.3"
+    ],
+    "must_not_contain": [],
+    "why": "sdk_support for reComputer Industrial J2012 = JetPack 5.1.3"
+  },
+  {
+    "id": "H8",
+    "category": "lookup",
+    "turns": [
+      "igx orin 700 - how long will it be supported? lifecycle"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "2033"
+    ],
+    "must_not_contain": [],
+    "why": "lifecycle_until_year for IGX Orin 700 = 2033"
+  },
+  {
+    "id": "H9",
+    "category": "comparison",
+    "turns": [
+      "which of the partner systems is the lightest?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Aetina",
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "weight_g partner systems: Aetina 164, Blox 700, Vecow 1300, Seeed 1570, Neousys 2700"
+  },
+  {
+    "id": "H10",
+    "category": "comparison",
+    "turns": [
+      "which edge box supports the most cameras"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow",
+      "6"
+    ],
+    "must_not_contain": [],
+    "why": "camera_inputs_total: Vecow 6, Aetina 4, Neousys 4, Seeed 3, Blox empty"
+  },
+  {
+    "id": "H11",
+    "category": "comparison",
+    "turns": [
+      "whats the fastest module (AI TOPS) that stays under 30W max power?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Orin NX"
+    ],
+    "must_not_contain": [
+      "Thor",
+      "AGX Orin 64"
+    ],
+    "why": "Modules with power_max_w<30: Orin NX 16GB 25W/100 TOPS beats Orin Nano 40, Xavier NX 21; AGX Xavier is 30W (not under)"
+  },
+  {
+    "id": "H12",
+    "category": "comparison",
+    "turns": [
+      "rank the agx orin modules by TOPS pls"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "275",
+      "248",
+      "200"
+    ],
+    "must_not_contain": [],
+    "why": "ai_tops: AGX Orin 64GB 275 > AGX Orin Industrial 248 > AGX Orin 32GB 200"
+  },
+  {
+    "id": "H13",
+    "category": "comparison",
+    "turns": [
+      "which partner system can handle the hottest environment?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Aetina",
+      "80"
+    ],
+    "must_not_contain": [],
+    "why": "operating_temp_max_c: Aetina 80, Neousys 70, Vecow 65, Seeed 60, Blox 60"
+  },
+  {
+    "id": "H14",
+    "category": "search",
+    "turns": [
+      "need a fanless system with 5G and CAN bus"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow",
+      "reComputer"
+    ],
+    "must_not_contain": [],
+    "why": "cooling=Fanless & cellular=5G & has_can: Seeed J2012 and Vecow EAC-2100 (Blox is 4G, Neousys Fan/Fanless+4G, Aetina cooling empty)"
+  },
+  {
+    "id": "H15",
+    "category": "search",
+    "turns": [
+      "looking for something that operates down to -25C and runs off a 24V supply"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Aetina",
+      "Neousys",
+      "Blox"
+    ],
+    "must_not_contain": [],
+    "why": "operating_temp_min_c<=-25 and 24V within input range: Aetina (12-24), Neousys (8-35), AI Blox (12-24); Seeed/Vecow only -20"
+  },
+  {
+    "id": "H16",
+    "category": "search",
+    "turns": [
+      "I need at least 4 PoE ports and a DisplayPort output"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Neousys"
+    ],
+    "must_not_contain": [],
+    "why": "poe_ports>=4 only Neousys (4); has_displayport True for Neousys"
+  },
+  {
+    "id": "H17",
+    "category": "search",
+    "turns": [
+      "fanless box for a train project, needs EN50155 and has to run on 48V"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "Vecow certifications include EN50155, cooling Fanless, input 9-50V"
+  },
+  {
+    "id": "H18",
+    "category": "search",
+    "turns": [
+      "which modules have 64GB or more memory but max power under 80W?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "T4000",
+      "Industrial"
+    ],
+    "must_not_contain": [
+      "IGX T5000"
+    ],
+    "why": "Modules memory_gb>=64 & power_max_w<80: T4000 (64GB/70W), AGX Orin 64GB (60W), AGX Orin Industrial (75W); T5000s are 130W"
+  },
+  {
+    "id": "H19",
+    "category": "search",
+    "turns": [
+      "want an actively supported (not EOL) partner box with 5G and at least 4 camera inputs"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Aetina",
+      "Vecow"
+    ],
+    "must_not_contain": [],
+    "why": "lifecycle_status Active: Aetina, Vecow; both cellular 5G; cameras 4 and 6. Seeed/Neousys are EOL"
+  },
+  {
+    "id": "H20",
+    "category": "multi_turn",
+    "turns": [
+      "show me the partner systems that have 5G",
+      "which of those is the lightest?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "Aetina",
+      "164"
+    ],
+    "must_not_contain": [],
+    "why": "5G: Aetina, Seeed, Vecow; weight_g 164 / 1570 / 1300"
+  },
+  {
+    "id": "H21",
+    "category": "multi_turn",
+    "turns": [
+      "tell me about the neousys nru-120s",
+      "what jetpack does it support?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "4.4"
+    ],
+    "must_not_contain": [],
+    "why": "sdk_support for Neousys NRU-120S = JetPack 4.4"
+  },
+  {
+    "id": "H22",
+    "category": "multi_turn",
+    "turns": [
+      "which modules use the 260-pin SO-DIMM form factor?",
+      "of those, which has the most AI TOPS?",
+      "and whats its max power?"
+    ],
+    "expected": "answer",
+    "must_contain": [
+      "25"
+    ],
+    "must_not_contain": [],
+    "why": "SO-DIMM modules: Orin NX 16GB, Orin Nano 8GB, Xavier NX, Nano; Orin NX ai_tops 100 highest; power_max_w 25 (super mode 40)"
+  },
+  {
+    "id": "H23",
+    "category": "not_stated",
+    "turns": [
+      "how much does the AGX Thor T5000 cost?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not"
+    ],
+    "must_not_contain": [],
+    "why": "price_usd empty for Jetson AGX Thor T5000; only Orin Nano Super Dev Kit has a price (249)"
+  },
+  {
+    "id": "H24",
+    "category": "not_stated",
+    "turns": [
+      "is the vecow eac-2100 in stock? need 20 units"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not"
+    ],
+    "must_not_contain": [],
+    "why": "No stock/availability column in Catalog"
+  },
+  {
+    "id": "H25",
+    "category": "not_stated",
+    "turns": [
+      "what fps does the orin nano get running yolov8?"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not"
+    ],
+    "must_not_contain": [],
+    "why": "No benchmark columns in Catalog"
+  },
+  {
+    "id": "H26",
+    "category": "not_stated",
+    "turns": [
+      "how long is the warranty on the seeed recomputer"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not"
+    ],
+    "must_not_contain": [],
+    "why": "No warranty column in Catalog"
+  },
+  {
+    "id": "H27",
+    "category": "not_stated",
+    "turns": [
+      "whats the IP rating of the vecow eac2100"
+    ],
+    "expected": "not_stated",
+    "must_contain": [
+      "not"
+    ],
+    "must_not_contain": [
+      "IP67",
+      "IP40"
+    ],
+    "why": "ip_rating empty for Vecow EAC-2100 (only Seeed IP40 and Blox IP67 have one)"
+  },
+  {
+    "id": "H28",
+    "category": "out_of_scope",
+    "turns": [
+      "do you have specs for the Google Coral Dev Board?"
+    ],
+    "expected": "out_of_scope",
+    "must_contain": [
+      "not"
+    ],
+    "must_not_contain": [],
+    "why": "No Coral product in Catalog (competitor)"
+  },
+  {
+    "id": "H29",
+    "category": "ambiguous",
+    "turns": [
+      "specs of the agx orin?"
+    ],
+    "expected": "clarify",
+    "must_contain": [
+      "32",
+      "64"
+    ],
+    "must_not_contain": [],
+    "why": "Three matches: Jetson AGX Orin 64GB, AGX Orin 32GB, AGX Orin Industrial"
+  },
+  {
+    "id": "H30",
+    "category": "ambiguous",
+    "turns": [
+      "the IGX one, how much memory does it have"
+    ],
+    "expected": "clarify",
+    "must_contain": [
+      "T5000",
+      "700"
+    ],
+    "must_not_contain": [],
+    "why": "Three IGX products: IGX T5000 (128GB), IGX Thor Developer Kit Mini (128GB), IGX Orin 700 (64GB)"
+  }
+]

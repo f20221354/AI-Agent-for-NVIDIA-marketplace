@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+~$*.xlsx
+
+# local only
+research/NVIDIA_Marketplace_Question_Map.pdf
+research/tools/demo_pack.html
+.streamlit/secrets.toml
