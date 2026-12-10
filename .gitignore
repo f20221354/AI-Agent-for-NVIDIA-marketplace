@@ -8,3 +8,5 @@ __pycache__/
 research/NVIDIA_Marketplace_Question_Map.pdf
 research/tools/demo_pack.html
 .streamlit/secrets.toml
+.vercel
+.env*

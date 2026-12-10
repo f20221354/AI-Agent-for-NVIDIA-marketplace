@@ -10,7 +10,8 @@
 
 | | |
 |---|---|
-| **Catalog file** | `output/nvidia_marketplace_catalog.xlsx` in the GitHub repo (link: *add after push*) |
+| **Catalog file** | `output/nvidia_marketplace_catalog.xlsx` in the GitHub repo (repo link: *add after push*) |
+| **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
 | **Contents** | One row per product and 98 spec columns, with units in the column names. Every value records its datasheet, page and section. |

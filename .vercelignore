@@ -12,3 +12,5 @@ DEMO_PACK.pdf
 DEMO_PACK.md
 .streamlit
 packages.txt
+.env*
+.vercel
