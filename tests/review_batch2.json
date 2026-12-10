@@ -1,0 +1,227 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Does the MX1010 enclosure actually carry an IP67 rating?",
+  "must_contain": [
+   "Yes",
+   "IP67"
+  ],
+  "must_not_contain": [
+   "No."
+  ]
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "Our purchase order requires documented IP65. Can I mark Vecow EAC-2100 compliant?",
+  "must_contain": [
+   "doesn't"
+  ],
+  "must_not_contain": [
+   "Yes"
+  ]
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "Can Neousys NRU-120S accept a supply that varies from 9 V to 34 V?",
+  "must_contain": [
+   "Yes",
+   "whole 9–34 V"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "Can Aetina AIB-MN33-S1 handle a supply varying between 13 V and 28 V?",
+  "must_contain": [
+   "No.",
+   "24 V"
+  ],
+  "must_not_contain": [
+   "Yes"
+  ]
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "Which partner boxes cover a continuous 8–24 V DC input range?",
+  "must_contain": [
+   "Neousys NRU-120S",
+   "end-of-life"
+  ],
+  "must_not_contain": [
+   "Vecow EAC-2100: ✅",
+   "Aetina AIB-MN33-S1: ✅"
+  ]
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "List partner boxes weighing less than 1300 g.",
+  "must_contain": [
+   "Aetina AIB-MN33-S1",
+   "AI Blox Blox - MX1010-1"
+  ],
+  "must_not_contain": [
+   "Vecow EAC-2100: ✅"
+  ]
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "List partner boxes weighing at most 1.3 kg.",
+  "must_contain": [
+   "Aetina AIB-MN33-S1: ✅",
+   "Vecow EAC-2100: ✅",
+   "AI Blox Blox - MX1010-1: ✅"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Which partner systems weigh more than 1.57 kg?",
+  "must_contain": [
+   "Only the **Neousys NRU-120S**",
+   "end-of-life"
+  ],
+  "must_not_contain": [
+   "Seeed Studio reComputer Industrial J2012: ✅"
+  ]
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "I can use 24 V, but exclude end-of-life units. Which partner boxes are confirmed active?",
+  "must_contain": [
+   "Aetina AIB-MN33-S1: ✅",
+   "Vecow EAC-2100: ✅"
+  ],
+  "must_not_contain": [
+   "Neousys NRU-120S: ✅"
+  ]
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Which partner boxes have exactly one PoE port?",
+  "must_contain": [
+   "Only the **Seeed Studio reComputer Industrial J2012**",
+   "end-of-life"
+  ],
+  "must_not_contain": [
+   "Aetina AIB-MN33-S1: ✅"
+  ]
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "I can supply either 8 V or 48 V. Which partner boxes work with at least one of these inputs?",
+  "must_contain": [
+   "Neousys NRU-120S",
+   "Vecow EAC-2100"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "What is the third-lightest partner box with a documented weight?",
+  "must_contain": [
+   "Vecow EAC-2100** is number 3 by weight: 1300 g"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 13,
+  "history": [],
+  "question": "How much heavier in grams is the Neousys NRU-120S than the Aetina AIB-MN33-S1?",
+  "must_contain": [
+   "2,536 g heavier"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 14,
+  "history": [],
+  "question": "Can the Seeed J2012 run at 55 °C in a sealed enclosure with no airflow?",
+  "must_contain": [
+   "No.",
+   "Requires airflow"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ]
+ },
+ {
+  "case": 15,
+  "history": [],
+  "question": "Two cameras each need 18 W of PoE. Is the Aetina AIB-MN33-S1 budget sufficient?",
+  "must_contain": [
+   "No.",
+   "36 W",
+   "30 W"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ]
+ },
+ {
+  "case": 16,
+  "history": [],
+  "question": "What is the listed weight of the AI Blox MX1010?",
+  "must_contain": [
+   "700 g"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 17,
+  "history": [],
+  "question": "What is the MTBF in hours for the Vecow EAC-2100?",
+  "must_contain": [
+   "Not stated"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 18,
+  "history": [
+   "What is the operating temperature range for the Aetina AIB-MN33-S1?"
+  ],
+  "question": "Would it also accept a 10 V supply?",
+  "must_contain": [
+   "No.",
+   "12 V"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ]
+ },
+ {
+  "case": 19,
+  "history": [],
+  "question": "Which partner systems have at least 16 GB RAM and weigh under 2 kg?",
+  "must_contain": [
+   "Seeed Studio reComputer Industrial J2012",
+   "end-of-life"
+  ],
+  "must_not_contain": [
+   "could not verify"
+  ]
+ },
+ {
+  "case": 20,
+  "history": [],
+  "question": "How much more memory bandwidth does AGX Xavier 32GB have than Xavier NX 16GB?",
+  "must_contain": [
+   "76.8 GB/s"
+  ],
+  "must_not_contain": [
+   "76.8 g "
+  ]
+ }
+]

@@ -225,15 +225,30 @@ def lead(q, a):
     if t == "lookup" and a.products:
         if a.status == "not_in_data":
             return f"The {' and '.join(A.short(n) for n in a.products)} datasheet{'s don' if len(a.products) > 1 else ' doesn'}'t state that."
-        verdicts = re.findall(r"^(.+?) — (.+)\? (yes|no|not stated)$", text, re.M)
-        if verdicts:                                 # "can it run at 85 °C ambient?": the verdict comes first
-            say = {"yes": "Yes: the **{n}** datasheet confirms \"{r}\".",
-                   "no": "No. The **{n}** datasheet lists {got}, which does not meet \"{r}\".",
-                   "not stated": "The **{n}** datasheet doesn't confirm \"{r}\", so I can't say yes. The related values it does state are below."}
-            def got(n):
-                fs = [(c, v) for l in text.splitlines() if l.startswith(f"- {n}:") for c, v, _ in facts_of(l)]
-                return ", ".join(f"{label(c)} {fmt(c, v)}" for c, v in fs) or "a different value"
-            return " ".join(say[v].format(n=n, r=r, got=got(n)) for n, r, v in verdicts)
+        verdicts = re.findall(r"^(.+?) — (.+)\? (yes, conditional|yes|no|not stated)(?: \(stated: (.+)\))?$", text, re.M)
+        if verdicts:                                 # the verdict comes first, and one failed part makes it a "no"
+            out = []
+            for n in dict.fromkeys(v[0] for v in verdicts):
+                mine = [(r, v, st) for p_, r, v, st in verdicts if p_ == n]
+                no = [f"\"{r}\"" + (f" (it lists {st})" if st else "") for r, v, st in mine if v == "no"]
+                unk = [f"\"{r}\"" for r, v, st in mine if v == "not stated"]
+                cond = [(r, st) for r, v, st in mine if v == "yes, conditional"]
+                ok = [f"\"{r}\"" for r, v, st in mine if v.startswith("yes")]
+                if no:
+                    s_ = f"No. The **{n}** datasheet does not support " + " or ".join(no) + "."
+                    if ok:
+                        s_ += f" It does meet {' and '.join(ok)}, but every part of the request has to hold."
+                elif unk:
+                    s_ = (f"I can't confirm it: the **{n}** datasheet doesn't state {' or '.join(unk)}."
+                          + (f" It does meet {' and '.join(ok)}." if ok else "") + " The related values are below.")
+                elif cond:
+                    c_ = cond[0][1].split("condition: ")[-1]
+                    s_ = (f"Only with a condition. The **{n}** datasheet range covers {' and '.join(ok)}, but it states "
+                          f"\"{c_}\", so confirm that before quoting it.")
+                else:
+                    s_ = f"Yes: the **{n}** datasheet confirms {' and '.join(ok)}."
+                out.append(s_)
+            return " ".join(out)
         if len(a.products) == 1:
             fs = [(c, v) for l in text.splitlines() for c, v, _ in facts_of(l) if c != "source_file"]
             if fs and not first.startswith(("Correction", "Pin")):

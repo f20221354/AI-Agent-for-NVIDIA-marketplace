@@ -193,6 +193,10 @@ def normalise(q):
     return q
 
 
+NO_AIRFLOW = (r"\bsealed\b|\bairtight\b|\bunventilated\b|no (?:forced )?(?:airflow|air flow|ventilation|vents?)|"
+              r"without (?:any )?(?:airflow|air flow|ventilation)|\bno fans? in the (?:enclosure|cabinet)")
+
+
 def requirements(q):
     """Requirements stated in this question: key -> (label, columns, test)."""
     r = {}
@@ -211,10 +215,15 @@ def requirements(q):
     if m := re.search(r"(\d+)\s*(?:\+|or more)?\s*(?:x\s*)?poe\+?(?:[- ](?:powered\s*)?(?:ip\s*)?(?:cameras|ports?|devices))?\b|"
                       r"(\d+)\s*(?:ip\s*)?cameras\s*(?:over|via|with|using|on|through|from)\s*poe|(\d+)\s*ports? of poe", q):
         n = int(m.group(1) or m.group(2) or m.group(3))
-        r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
+        if re.search(r"exactly\s*$", q[:m.start()]):
+            r["poe"] = (f"exactly {n} PoE port{'s' * (n != 1)}", "poe_ports", lambda v, n=n: v == n)
+        else:
+            r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
     elif m := re.search(r"(\d+)\s*(?:\+|or more)?\s*(?:cameras|camera inputs?)\b|(?:at least|least)\s*(\d+)\s*(?:cameras|camera inputs?)\b", q):
         n = int(m.group(1) or m.group(2))
-        if "input" in m.group(0):           # "4 camera inputs and PoE": two separate conditions
+        if re.search(r"exactly\s*$", q[:m.start()]):
+            r["cameras"] = (f"exactly {n} camera inputs", "camera_inputs_total", lambda v, n=n: v == n)
+        elif "input" in m.group(0):           # "4 camera inputs and PoE": two separate conditions
             r["cameras"] = (f"≥ {n} camera inputs", "camera_inputs_total", lambda v, n=n: v >= n)
             if re.search(r"\bpoe\b", q):
                 r["poe"] = ("≥ 1 PoE port", "poe_ports", lambda v: v >= 1)
@@ -222,6 +231,28 @@ def requirements(q):
             r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
         else:
             r["cameras"] = (f"≥ {n} cameras", "camera_inputs_total", lambda v, n=n: v >= n)
+    if m := (re.search(r"(\d+)\s*(?:x\s*)?(?:poe\s*)?(?:ip\s*)?(?:cameras|devices|ports?)\b.{0,40}?\beach\b.{0,30}?(\d+(?:\.\d+)?)\s*w\b", q)
+             or re.search(r"(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*w\b.{0,30}poe|poe.{0,40}?(\d+)\s*x\s*(\d+(?:\.\d+)?)\s*w\b", q)):
+        g = [x for x in m.groups() if x]
+        n, w = int(g[0]), num(g[1])
+        total = n * w
+        r["poe_budget"] = (f"PoE budget ≥ {total:g} W ({n} × {w:g} W)", "poe_budget_w", lambda v, t=total: v >= t)
+        r["poe"] = (f"≥ {n} PoE ports", "poe_ports", lambda v, n=n: v >= n)
+    if m := re.search(r"(strictly (?:over|above|more than|heavier than)|more than|over|above|heavier than|greater than|at least|>|≥)\s*(\d+(?:\.\d+)?)\s*(kg|g)\b", q):
+        g = num(m.group(2)) * (1000 if m.group(3) == "kg" else 1)
+        if m.group(1) in ("at least", "≥"):
+            r["weight_min"] = (f"≥ {g:g} g", "weight_g", lambda v, g=g: v >= g)
+        else:
+            r["weight_min"] = (f"> {g:g} g", "weight_g", lambda v, g=g: v > g)
+    if m := re.search(r"(at least|minimum of|min\.?|no less than|≥|more than|over|>)\s*(\d+)\s*gb\b(?!\s*/s)|(\d+)\s*gb\s*(?:\+|or more)", q):
+        gb = num(m.group(2) or m.group(3))
+        if m.group(1) in ("more than", "over", ">"):
+            r["memory"] = (f"> {gb:g} GB memory", "memory_gb", lambda v, gb=gb: v > gb)
+        else:
+            r["memory"] = (f"≥ {gb:g} GB memory", "memory_gb", lambda v, gb=gb: v >= gb)
+    if re.search(NO_AIRFLOW, q):
+        r["no_airflow"] = ("works without airflow (sealed / no ventilation)", "operating_temp_condition",
+                           lambda v: not re.search(r"airflow|fan|ventilat|forced air|heatsink", str(v), re.I))
     if m := re.search(r"(?<![\w-])[−-]\s?(\d+)\s*(?:°\s*c?|c\b|celsius|deg)", q):
         t = -num(m.group(1))
         r["cold"] = (f"runs at {t:g} °C", "operating_temp_min_c", lambda v, t=t: v <= t)
@@ -764,8 +795,8 @@ def perf_ratio(raw, q, names):
 
 
 DIFF = r"\bdifference\b|\bdiffer by\b|how much (heavier|lighter|more|less|higher|lower|bigger|smaller)|\bgap\b|\bdelta\b"
-UNIT = [("_g", "g"), ("_w", "W"), ("_v", "V"), ("_c", "°C"), ("_usd", "USD"), ("_gbps", "GB/s"), ("_gb", "GB"),
-        ("_mm", "mm"), ("tops", "TOPS"), ("tflops", "TFLOPS")]
+UNIT = [("_gbps", "GB/s"), ("_g", "g"), ("_w", "W"), ("_v", "V"), ("_c", "°C"), ("_usd", "USD"), ("_gbps", "GB/s"), ("_gb", "GB"),
+        ("_mm", "mm"), ("tops", "TOPS"), ("tflops", "TFLOPS"), ("_super", "")]
 
 
 def difference(names, cols):
@@ -779,7 +810,7 @@ def difference(names, cols):
     for col in usable:
         a, b = sorted(names, key=lambda n: BY_NAME[n][col])
         va, vb, d = BY_NAME[a][col], BY_NAME[b][col], BY_NAME[b][col] - BY_NAME[a][col]
-        unit = next((u for suf, u in UNIT if col.endswith(suf) or suf in col), "")
+        unit = next((u for suf, u in UNIT if col.endswith(suf)), "")
         more = "heavier" if col == "weight_g" else "higher"
         what = "" if len(usable) == 1 else f"{label(col)}: "
         parts.append(f"{what}the {short(b)} is {d:,g} {unit} {more} than the {short(a)} ({vb:,g} vs {va:,g} {unit})"
@@ -920,13 +951,24 @@ def ask(q, session: Session):
     if names and (cols or new_reqs):                # question about specific product(s)
         cols = cols + [c for _, cs, _ in new_reqs.values() for c in ([cs] if isinstance(cs, str) else cs) if c not in cols]
         status, lines = lookup(names, cols, q)
-        for label, cs, test in new_reqs.values():
+        from agent.voice import label as plain, fmt  # presentation names only; voice imports this module
+        verdict_lines = []
+        for key, (label, cs, test) in new_reqs.items():
             for n in names:
-                vals = [BY_NAME[n].get(c) for c in ([cs] if isinstance(cs, str) else cs)]
+                cl = [cs] if isinstance(cs, str) else cs
+                vals = [BY_NAME[n].get(c) for c in cl]
                 verdict = "not stated" if all(v is None for v in vals) else "yes" if test(*vals) else "no"
-                lines.insert(0, f"{short(n)} — {label}? {verdict}")
-                if verdict == "not stated" and status == "answered":
-                    status = "partial"          # related values are stated, the requirement itself is not
+                stated = ", ".join(f"{plain(c)} {fmt(c, v)}" for c, v in zip(cl, vals) if v is not None)
+                cond = BY_NAME[n].get("operating_temp_condition")
+                if key in ("hot", "cold") and verdict == "yes" and cond:
+                    verdict = "yes, conditional"
+                    stated += f", condition: {cond}"
+                verdict_lines.append(f"{short(n)} — {label}? {verdict}" + (f" (stated: {stated})" if stated else ""))
+                if verdict in ("not stated", "yes, conditional") and status == "answered":
+                    status = "partial"          # the requirement itself is not (fully) confirmed
+        if any(re.search(r"\? no\b", l) for l in verdict_lines):
+            status = "answered"                 # a clear "no" from the datasheet is a full answer
+        lines = verdict_lines + lines
         return Answer(status, "\n".join(lines), ["lookup"], None, names)
     if new_reqs:                                    # standalone search: a new topic
         session.constraints, session.use_case, session.rank = dict(new_reqs), None, None

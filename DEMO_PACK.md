@@ -140,6 +140,8 @@ Replies to these were also checked on the live app on 10 December 2026.
 | "Which active boxes have no PoE?" | None confirmed: Aetina and Vecow have PoE; the AI Blox doesn't state PoE, so it stays unknown |
 | "Which system is second lightest?" / "Weight difference between Vecow and Seeed?" | **AI Blox, 700 g** / **Seeed is 270 g heavier** (1,570 vs 1,300 g) |
 | "Which box can run from −25 °C to +75 °C?" | **Aetina**, with the datasheet condition "depends on power mode" in the recommendation |
+| "Can the Seeed J2012 run at 55 °C in a sealed enclosure with no airflow?" | **"No."** 55 °C is inside its range, but the datasheet's condition is "requires airflow", and every part of the request has to hold |
+| "Two cameras each need 18 W of PoE. Is the Aetina's budget sufficient?" | **"No."** 2 × 18 W = 36 W against a 30 W PoE budget, even though it has the 2 ports |
 | "Since the Orin Nano 8GB has 2 NVDLA engines…" | Corrects the user: the datasheet says **0** |
 | "Price of the Vecow?" / "MTBF?" / "warranty?" | **Not stated**: it refuses rather than guessing |
 

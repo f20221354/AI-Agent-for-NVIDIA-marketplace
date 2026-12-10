@@ -94,6 +94,20 @@ class Api(unittest.TestCase):
                 for m in must_not:
                     self.assertNotIn(m, t)
 
+    def test_review_batch2_fresh_questions(self):
+        """20 fresh questions from the second review, expected answers set from the catalog by the reviewer."""
+        import json
+        cases = json.loads((Path(__file__).parent / "review_batch2.json").read_text())
+        for c in cases:
+            with self.subTest(case=c["case"], question=c["question"]):
+                r = self.c.post("/api/ask", json={"history": c["history"], "question": c["question"]}).json()
+                t = html.unescape(re.sub(r"<[^>]+>", "", r["html"]))
+                t_md = t.replace("**", "")
+                for m in c["must_contain"]:
+                    self.assertTrue(m in t or m.replace("**", "") in t_md, f"missing {m!r} in {t[:300]!r}")
+                for m in c["must_not_contain"]:
+                    self.assertNotIn(m.replace("**", ""), t_md)
+
     def test_memory_is_replayed_from_history(self):
         r = self.c.post("/api/ask", json={"history": ["Which boxes work at -20 °C?", "Which of those are fanless?"],
                                           "question": "And which of those is still active?"}).json()
