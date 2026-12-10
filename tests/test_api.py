@@ -85,7 +85,7 @@ class Api(unittest.TestCase):
     def test_review_batch2_fresh_questions(self):
         """20 fresh questions from the second review, expected answers set from the catalog by the reviewer."""
         import json
-        cases = [c for f in ("review_batch2.json", "review_batch3.json", "review_batch4.json", "review_batch5.json", "review_batch6.json")
+        cases = [c for f in ("review_batch2.json", "review_batch3.json", "review_batch4.json", "review_batch5.json", "review_batch6.json", "review_batch7.json")
                  for c in json.loads((Path(__file__).parent / f).read_text())]
         for c in cases:
             with self.subTest(case=c["case"], question=c["question"]):

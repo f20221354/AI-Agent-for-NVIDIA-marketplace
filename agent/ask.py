@@ -127,7 +127,7 @@ ATTRS = [  # (pattern, columns)
     (r"module (is )?inside|which module", ["compute_module", "module_family", "linked_module_id"]),
     (r"bare|ready to use|ready-to-use|device type", ["category", "device_type"]),
     (r"voltage|\d+\s?v\b", ["input_voltage_min_v", "input_voltage_max_v"]),
-    (r"connector|form factor|pin|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget|mm|clearance|enclosure|cabinet|upright|height|space)\b)(?<!\bmm of clearance\b)|carrier board", ["form_factor", "pin_compatible_with"]),
+    (r"connector|form factor|\bpins?\b|pin-|pinout|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget|mm|clearance|enclosure|cabinet|upright|height|space)\b)(?<!\bmm of clearance\b)|carrier board", ["form_factor", "pin_compatible_with"]),
     (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete", ["lifecycle_status", "lifecycle_until_year"]),
     (r"\bip\d*\b|ip rating|waterproof", ["ip_rating"]),
     (r"fanless|cooling|\bfan\b", ["cooling"]),
@@ -154,6 +154,7 @@ ATTRS = [  # (pattern, columns)
 
 NOT_IN_DATA = [  # topics the 20 datasheets do not cover at all
     (r"\bstock\b|lead time|deliver(y|ies)\b|ship(ping)? (time|date)|when can (we|i) get", "stock and lead times"),
+    (r"ship(ping)? (cost|price|fee|charge)s?|freight|delivery (cost|charge|fee)s?|customs|import dut", "shipping costs"),
     (r"warranty|\brma\b", "warranty / RMA terms"),
     (r"eccn|export control", "export classification (ECCN)"),
     (r"\bllm\b|fps|benchmark|streams at|inference speed|tokens", "benchmarks (model speed, fps)"),
@@ -379,12 +380,29 @@ def requirements(q):
         cams, free = int(m.group(1)), int(m.group(2))
         r["ethernet"] = (f"≥ {cams + free} Ethernet ports ({cams} for the PoE cameras + {free} free)", "ethernet_ports",
                          lambda v, n=cams + free: v >= n)
+    # "one Ethernet jack goes to the router; can the other two power a PoE camera each?" /
+    # "two PoE cameras plus a separate Ethernet uplink": the reserved port is not available for cameras
+    cnt = r"(\d+|a|an|one|two|three|four|five|six)"
+    as_n = lambda w: int(w) if w.isdigit() else {"a": 1, "an": 1, **NUMBER_WORDS}.get(w, 1)
+    reserved = None
+    if m := re.search(rf"{cnt}\s+(?:\w+\s+)?(?:ethernet|lan|gbe|rj-?45)?\s*(?:jack|port|socket)s?\s+(?:goes|go|is|are|will be|"
+                      rf"used|reserved|connects?|connected)\b.{{0,40}}?\bother\s+{cnt}\b", q):
+        reserved, cams, why = as_n(m.group(1)), as_n(m.group(2)), "already in use"
+    elif m := re.search(rf"{cnt}\s+(?:poe\s+)?(?:ip\s+)?cameras?\b.{{0,30}}?\b(?:plus|and|with)\s+{cnt}?\s*(?:separate\s+|dedicated\s+)?"
+                        rf"(?:ethernet\s+|lan\s+|network\s+)?(?:uplinks?|router|switch|network connection)", q):
+        cams, reserved, why = as_n(m.group(1)), as_n(m.group(2) or "1"), "uplink"
+    if reserved:
+        r["ethernet"] = (f"≥ {cams + reserved} Ethernet ports ({reserved} {why} + {cams} for PoE cameras)", "ethernet_ports",
+                         lambda v, n=cams + reserved: v >= n)
+        r["poe"] = (f"≥ {cams} PoE ports", "poe_ports", lambda v, n=cams: v >= n)
     eth = r.get("ethernet")
-    if not eth and re.search(r"\b(ethernet|lan|gbe|rj-?45)\b", q) and re.search(
+    if reserved:
+        pass
+    elif not eth and re.search(r"\b(ethernet|lan|gbe|rj-?45)\b", q) and re.search(
             r"\b(every|each|all|both)\b.{0,40}\bpoe\b|\bpoe\b.{0,40}\b(every|each|all|both)\b", q):
         r["poe"] = ("PoE on every Ethernet port", ("poe_ports", "ethernet_ports"),
                     lambda p, e: p is not None and e is not None and p >= e)
-    if eth and re.search(r"\b(every|each|all)\b.{0,40}\bpoe\b|\bpoe\b.{0,25}\b(every|each|all)\b", q):
+    elif eth and re.search(r"\b(every|each|all)\b.{0,40}\bpoe\b|\bpoe\b.{0,25}\b(every|each|all)\b", q):
         n = int(re.search(r"\d+", eth[0]).group())
         r["poe"] = (f"≥ {n} PoE ports (every Ethernet port)", "poe_ports", lambda v, n=n: v >= n)
 
@@ -914,6 +932,22 @@ def headroom(name, q):
     """'how much payload remains after installing the Seeed in a 2 kg allowance' -> 2000 - 1570 = 430 g."""
     if not re.search(r"\b(remain|remains|remaining|left|leftover|spare|headroom|margin)\b", q):
         return None
+    if (m := re.search(r"\b(ethernet|lan|rj-?45)\b.{0,30}\b(remain|left|free|spare)\b.{0,40}?\b(\d+|a|an|one|two|three|four)\s+"
+                       r"(?:\w+\s+)?(?:poe\s+)?(?:ip\s+)?(?:cameras?|devices?)", q)):
+        w = m.group(3)
+        n = int(w) if w.isdigit() else {"a": 1, "an": 1, **NUMBER_WORDS}.get(w, 1)
+        eth, poe = BY_NAME[name].get("ethernet_ports"), BY_NAME[name].get("poe_ports")
+        if not isinstance(eth, int):
+            return None
+        left = eth - n
+        head = (f"{left} of the {eth} Ethernet ports remain{'s' * (left == 1)} after connecting {n} PoE camera{'s' * (n != 1)}."
+                if left >= 0 else f"None: it has only {eth} Ethernet ports for {n} cameras ({-left} short).")
+        if isinstance(poe, int) and poe < n:
+            head += f" Note that only {poe} of its ports {'supplies' if poe == 1 else 'supply'} PoE, so {n - poe} camera{'s' * (n - poe != 1)} would need an injector."
+        lines = [head, f"- {short(name)}: ethernet_ports = {cite_cell(name, 'ethernet_ports')}"]
+        if poe is not None:
+            lines.append(f"- {short(name)}: poe_ports = {cite_cell(name, 'poe_ports')}")
+        return Answer("answered", "\n".join(lines), ["headroom"], products=[name])
     if re.search(r"\bpoe\b", q) and (demand := poe_demand(q)):
         n, total, parts = demand
         budget, ports = BY_NAME[name].get("poe_budget_w"), BY_NAME[name].get("poe_ports")
@@ -1008,7 +1042,8 @@ def ask(q, session: Session):
             extra = []
             if names and related:
                 _, extra = lookup(names, related, q)
-                extra = ["Related values that are stated:"] + extra
+                extra = [l for l in extra if l.startswith("- ") and not l.endswith("not stated in its datasheet")]
+                extra = ["Related values that are stated:"] + extra if extra else []
             return Answer("not_in_data", f"Not stated in the datasheets: {topic}. I won't guess; an engineer or Sales can "
                           "confirm.\n" + "\n".join(extra), ["not_in_data"], products=names)
 

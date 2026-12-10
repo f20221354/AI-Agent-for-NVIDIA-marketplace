@@ -1,0 +1,211 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Can I connect two PoE cameras and still have two Ethernet ports free on the Vecow EAC-2100?",
+  "must_contain": [
+   "Yes:",
+   "≥ 4 Ethernet ports (2 for the PoE cameras + 2 free)"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "Can I connect two PoE cameras and still have three Ethernet ports free on the Vecow EAC-2100?",
+  "must_contain": [
+   "No.",
+   "≥ 5 Ethernet ports",
+   "1 short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "On the Aetina, one Ethernet jack goes to the router. Can the other two power a PoE camera each?",
+  "must_contain": [
+   "Yes:",
+   "≥ 3 Ethernet ports (1 already in use + 2 for PoE cameras)",
+   "≥ 2 PoE ports"
+  ],
+  "must_not_contain": [
+   "No.",
+   "every Ethernet port"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "How many Ethernet ports remain on Seeed J2012 after connecting one PoE camera directly?",
+  "must_contain": [
+   "1 of the 2 Ethernet ports remains"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "I need two PoE cameras plus a separate Ethernet uplink, all wired directly. Does Seeed J2012 have enough ports?",
+  "must_contain": [
+   "No.",
+   "PoE ports 1",
+   "≥ 3 Ethernet ports (1 uplink + 2 for PoE cameras)"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Is 9 V inside the Aetina AIB-MN33-S1 input range?",
+  "must_contain": [
+   "No.",
+   "accepts 9 V",
+   "12 V"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Which active partner system takes a 44 V input and at least three GMSL cameras?",
+  "must_contain": [
+   "Vecow EAC-2100",
+   "accepts 44 V",
+   "≥ 3 GMSL camera inputs"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Will the Neousys NRU-120S fit upright with 65 mm of vertical clearance?",
+  "must_contain": [
+   "No.",
+   "66 mm",
+   "1 mm over the limit"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "Which partner box weighs exactly 0.164 kg?",
+  "must_contain": [
+   "Aetina AIB-MN33-S1",
+   "= 164 g"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Is the Aetina's total 30 W PoE budget enough for two cameras drawing 16 W each?",
+  "must_contain": [
+   "No.",
+   "PoE budget ≥ 32 W",
+   "2 W short"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "How much heavier is the Vecow EAC-2100 than the AI Blox MX1010 in grams?",
+  "must_contain": [
+   "600 g heavier"
+  ],
+  "must_not_contain": [],
+  "source": "reviewer"
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "What is the confirmed shipping cost to Pune for an Aetina AIB-MN33-S1?",
+  "must_contain": [
+   "Not stated in the datasheets: shipping costs"
+  ],
+  "must_not_contain": [
+   "Pin compatibility"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 13,
+  "history": [],
+  "question": "On the Seeed J2012, one Ethernet jack goes to the router. Can the other two power a PoE camera each?",
+  "must_contain": [
+   "No.",
+   "≥ 3 Ethernet ports (1 already in use + 2 for PoE cameras)",
+   "Ethernet ports 2",
+   "PoE ports 1"
+  ],
+  "must_not_contain": [
+   "Yes:",
+   "every Ethernet port"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 14,
+  "history": [],
+  "question": "How many Ethernet ports are left on the Vecow EAC-2100 after connecting three PoE cameras?",
+  "must_contain": [
+   "1 of the 4 Ethernet ports remains",
+   "only 2 of its ports supply PoE"
+  ],
+  "must_not_contain": [
+   "Yes:"
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 15,
+  "history": [],
+  "question": "I need two PoE cameras plus a separate Ethernet uplink. Does the Aetina have enough ports?",
+  "must_contain": [
+   "Yes:",
+   "≥ 3 Ethernet ports (1 uplink + 2 for PoE cameras)"
+  ],
+  "must_not_contain": [
+   "No."
+  ],
+  "source": "variant"
+ },
+ {
+  "case": 16,
+  "history": [],
+  "question": "What is the freight charge to ship a Vecow EAC-2100 to Berlin?",
+  "must_contain": [
+   "Not stated in the datasheets: shipping costs"
+  ],
+  "must_not_contain": [
+   "Pin compatibility"
+  ],
+  "source": "variant"
+ }
+]
