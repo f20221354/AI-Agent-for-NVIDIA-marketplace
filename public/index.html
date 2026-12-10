@@ -58,7 +58,7 @@
   .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin: 10px 0 18px; }
   .examples button { text-align: left; font-size: 13.5px; }
   .msg { display: flex; gap: 12px; margin: 14px 0; }
-  .msg .who { flex: 0 0 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; background: var(--panel); }
+  .msg .who { flex: 0 0 34px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--panel); }
   .msg.user .body { background: var(--user); padding: 10px 14px; border-radius: var(--radius); }
   .msg .body { flex: 1; min-width: 0; }
   .msg .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 4px; }
@@ -77,22 +77,49 @@
   form.chat input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .typing { color: var(--muted); font-style: italic; }
   .sev { display: inline-flex; gap: 12px; margin: 0 0 8px; font-size: 13.5px; }
+  .lead { font-size: 16px; margin: 0 0 18px; max-width: 760px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 22px; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .step b { display: block; margin-bottom: 2px; }
+  .step .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent);
+             color: #fff; font-size: 12.5px; font-weight: 700; margin-right: 6px; }
+  @media (prefers-color-scheme: dark) { .step .n { color: #10140b; } }
+  .group h3 { font-size: 13.5px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .pill { display: inline-block; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--panel);
+          border: 1px solid var(--line); margin-bottom: 6px; }
+  .pill.answered { background: var(--accent-soft); border-color: var(--accent); }
+  .pill.partial, .pill.clarify { background: var(--warn-soft); border-color: var(--warn); }
+  .howto { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .dl a { text-decoration: none; color: inherit; }
+  .dl .card:hover { border-color: var(--accent); }
+  .dl .card b { display: block; margin-bottom: 4px; }
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 40px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>NVIDIA Marketplace product catalog</h1>
-  <p class="sub">Datasheet PDFs → one cited Excel catalog → answers with the page for every number.
-    Rule-based pipeline and agent: no AI model and no outside service is called. <span id="build"></span></p>
+  <h1>NVIDIA Marketplace catalog assistant</h1>
+  <p class="lead">Ask about the 20 Jetson modules, developer kits and partner systems in plain English.
+    Every answer comes from their datasheets and shows the page it came from. If a datasheet doesn't say, the assistant says so instead of guessing.</p>
+
+  <div class="steps">
+    <div class="step"><b><span class="n">1</span>Datasheets</b><span class="muted">20 product datasheet PDFs from the marketplace.</span></div>
+    <div class="step"><b><span class="n">2</span>Excel catalog</b><span class="muted">A script reads the spec tables into one row per product. Every value keeps its file and page.</span></div>
+    <div class="step"><b><span class="n">3</span>Answers</b><span class="muted">The decision comes first (yes / no / by how much), then the datasheet values that prove it.</span></div>
+  </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="false" data-tab="ingest">1 · Ingest PDFs → Excel</button>
-    <button class="tab" role="tab" aria-selected="true" data-tab="ask">2 · Ask the catalog</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="metrics">3 · Metrics</button>
+    <button class="tab" role="tab" aria-selected="true" data-tab="ask">Ask a question</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ingest">Build the catalog from PDFs (Ingest)</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="metrics">How well it works (Metrics)</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="downloads">Downloads</button>
   </div>
 
   <!-- ---------------------------------------------------------------- ingest -->
   <section class="panel" id="tab-ingest" hidden>
+    <p class="muted" style="max-width:760px">This is step 2 above, run live. You don't need it to ask questions: the 20 sample datasheets are already loaded.
+      Run it to see how the catalog is built, or upload your own datasheets and the Ask tab will answer from them instead.</p>
     <div class="row">
       <label class="drop" id="drop">
         <strong>Datasheet PDFs</strong><br>
@@ -118,23 +145,38 @@
         <button class="btn" id="new-chat">New conversation</button>
       </div>
     </div>
-    <div class="muted downloads">Downloads:
-      <a href="/api/question-answers" download>104 Question Map questions + synthetic test questions, with actual answers (Excel)</a> ·
-      <a href="/api/question-map" download>Question Map (PDF)</a> ·
-      <a href="/api/sample-catalog" download>Excel catalog</a></div>
-    <div id="examples-wrap"><div class="muted">Try one:</div><div class="examples" id="examples"></div></div>
+    <p class="howto">How to read an answer: the first sentence is the decision. Below it, each requirement is checked
+      (✓ / ✗ and the margin), and every value names its datasheet and page.</p>
+    <div id="examples-wrap"></div>
     <div id="chat"></div>
   </section>
 
   <!-- ---------------------------------------------------------------- metrics -->
   <section class="panel" id="tab-metrics" hidden>
+    <p class="muted" style="max-width:760px">How we check it: every number in the catalog is compared with the PDF page it cites,
+      and the assistant is run on question sets written by others, including questions it had never seen.</p>
     <div id="metrics"><p class="muted">Loading…</p></div>
   </section>
+
+  <section class="panel" id="tab-downloads" hidden>
+    <div class="dl">
+      <a href="/api/sample-catalog" download><div class="card"><b>Excel catalog</b>
+        <span class="muted">All 20 products, one row each, with the datasheet file and page for every value.</span></div></a>
+      <a href="/api/question-answers" download><div class="card"><b>Questions and actual answers (Excel)</b>
+        <span class="muted">The 104 Question Map questions and every test set, each with the assistant's real answer and pass/fail.</span></div></a>
+      <a href="/api/question-map" download><div class="card"><b>Question Map (PDF)</b>
+        <span class="muted">The questions customers, Sales and engineers ask, grouped by person.</span></div></a>
+    </div>
+    <p class="muted">Your own conversation: use <strong>Download this conversation (Excel)</strong> on the Ask tab.</p>
+  </section>
+
+  <footer>Rules-based: no AI model, and nothing is sent to an outside service. Uploaded files are used for one request and not stored.
+    <span id="build"></span></footer>
 </main>
 
 <form class="chat" id="chat-form" autocomplete="off">
   <div class="inner">
-    <input id="q" maxlength="1000" placeholder="Ask about a product, compare, or describe what you need…" aria-label="Question">
+    <input id="q" maxlength="1000" placeholder="e.g. Does the Vecow EAC-2100 fit in 60 mm of vertical clearance?" aria-label="Question">
     <button class="btn primary" type="submit">Ask</button>
   </div>
 </form>
@@ -164,16 +206,16 @@ async function api(path, opts = {}) {
 
 // ---------- ask
 function renderAnswering() {
-  $("#answering").innerHTML = `Answering from: <strong>${esc(state.catalogLabel)}</strong> · every value comes with its datasheet and page` +
-    (state.memory ? ` · memory: ${esc(state.memory)}` : "");
+  $("#answering").innerHTML = `Answering from: <strong>${esc(state.catalogLabel)}</strong>` +
+    (state.memory ? ` · remembers: ${esc(state.memory)}` : "");
 }
 
-function addMsg(role, html, meta, raw) {
+function addMsg(role, html, status, raw) {
   const el = document.createElement("div");
   el.className = "msg " + role;
-  el.innerHTML = `<div class="who">${role === "user" ? "🧑" : "🤖"}</div><div class="body">` +
-    (meta ? `<div class="meta">${esc(meta)}</div>` : "") + html +
-    (raw ? `<details><summary>Raw catalog output (column = value [file page], as the tests check it)</summary><pre>${esc(raw)}</pre></details>` : "") +
+  el.innerHTML = `<div class="who">${role === "user" ? "You" : "A"}</div><div class="body">` +
+    (status ? `<span class="pill ${esc(status.code)}">${esc(status.label)}</span>` : "") + html +
+    (raw ? `<details><summary>Show the raw catalog cells behind this answer</summary><pre>${esc(raw)}</pre></details>` : "") +
     `</div>`;
   $("#chat").appendChild(el);
   el.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -191,7 +233,7 @@ async function ask(question) {
     const r = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, history: state.history.slice(-30), catalog_b64: state.catalogB64 }) });
     pending.remove();
-    addMsg("bot", r.html, `${r.label} · tools: ${r.tools.join(", ") || "-"}`, r.raw);
+    addMsg("bot", r.html, { code: r.status, label: r.label }, r.raw);
     state.history.push(question);
     state.transcript.push({ question, status: r.label, answer: r.text || "", raw: r.raw || "" });
     $("#export-chat").disabled = false;
@@ -350,17 +392,40 @@ async function loadMetrics() {
 }
 
 // ---------- start
+const EXAMPLE_GROUPS = [
+  ["Look up a spec", [
+    "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?",
+    "How much does the Vecow EAC-2100 weigh, and on which page is it stated?"]],
+  ["Check a requirement (yes / no, and by how much)", [
+    "Does the Vecow EAC-2100 fit upright with 60 mm of vertical clearance?",
+    "Can the Aetina use two 12 W PoE cameras and a third 2 W PoE camera without an external switch?",
+    "Can I connect two PoE cameras and still have two Ethernet ports free on the Vecow EAC-2100?"]],
+  ["Find or compare products", [
+    "I need a fanless box that runs at -20 °C, has 5G, takes at least 2 cameras and runs on 24 V.",
+    "Compare the Orin Nano 8GB with the Orin NX 16GB",
+    "I'm building a warehouse robot with 4 cameras — what should I use?"]],
+  ["See how it handles what it can't know", [
+    "The T4000 says over 4x AGX Orin. Is that right?",
+    "What is the delivery date if I order a Neousys NRU-120S today?"]],
+  ["About the assistant", [
+    "What is the difference between GMSL and MIPI cameras?",
+    "How did you measure accuracy, and how does it do on questions it has never seen?",
+    "What does a pilot look like, and what do you need from us?"]],
+];
+
 (async () => {
   renderAnswering();
   try {
     const r = await api("/examples");
     $("#build").textContent = `Build ${r.build}.`;
     $("#use-samples").textContent = `Use the ${r.samples} sample datasheets`;
-    $("#examples").innerHTML = r.examples.map((x) => `<button class="btn">${esc(x)}</button>`).join("");
-    document.querySelectorAll("#examples button").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
   } catch (e) {
-    $("#examples").innerHTML = `<p class="err">The API is not reachable: ${esc(e.message)}</p>`;
+    $("#examples-wrap").innerHTML = `<p class="err">The server is not reachable: ${esc(e.message)}</p>`;
+    return;
   }
+  $("#examples-wrap").innerHTML = `<div class="muted">Not sure what to ask? Click one:</div>` + EXAMPLE_GROUPS.map(([title, qs]) =>
+    `<div class="group"><h3>${esc(title)}</h3><div class="examples">${qs.map((x) => `<button class="btn">${esc(x)}</button>`).join("")}</div></div>`).join("");
+  document.querySelectorAll("#examples-wrap button").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
 })();
 </script>
 </body>
