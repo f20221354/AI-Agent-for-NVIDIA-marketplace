@@ -15,7 +15,7 @@
 | **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
 | **All outputs** | The [`excel_output/`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/tree/main/excel_output) folder: the catalog, its run log, `question_answers.xlsx` and the Question Map PDF |
 | **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 303 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **404 of 407 pass on these recorded evaluation sets**; the 3 misses are known and listed. Say it that way: it is not a general accuracy figure (the four latest fresh batches from an external reviewer were 9/6/1, 8/2/2, 8/3/4, 10/2/1, 9/3/1, 10/0/2 and 9/0/1 pass/partial/fail before fixes) |
-| **Downloads in the live app** | Excel catalog and run log (Ingest tab); the Q&A workbook, the Question Map PDF and **Download this conversation (Excel)** for whatever was asked during the call (Ask tab) |
+| **Downloads in the live app** | Excel catalog and run log (tab 1, Build the catalog from PDFs); the Q&A workbook and the Question Map PDF (tab 4, Downloads); **Download this conversation (Excel)** for whatever was asked during the call (tab 2, Ask a question) |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
 | **Contents** | One row per product and 98 spec columns, with units in the column names. Every value records its datasheet, page and section. |
@@ -46,7 +46,7 @@ Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came fro
 
 Run them in this order. Each shows a different type of question, and the last shows what the assistant does when it doesn't know.
 
-**The answers below are copied unedited from the live web app** (https://fde-catalog-demo.vercel.app, tab "Ask the catalog", which calls `/api/ask`), captured on 10 December 2026. Anything that is not in the assistant's reply is under **Say**: that is context the presenter adds, not something the assistant claims.
+**The answers below are copied unedited from the live web app** (https://fde-catalog-demo.vercel.app, tab "2 · Ask a question", which calls `/api/ask`), captured on 10 December 2026. Anything that is not in the assistant's reply is under **Say**: that is context the presenter adds, not something the assistant claims.
 
 ### Q1. Lookup with source *(convinces the Director: "can I trust the numbers?")*
 **Ask:** "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?"
