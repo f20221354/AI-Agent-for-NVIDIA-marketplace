@@ -10,7 +10,7 @@ from pathlib import Path
 
 import openpyxl
 
-CATALOG = Path(__file__).resolve().parents[1] / "output" / "nvidia_marketplace_catalog.xlsx"
+CATALOG = Path(__file__).resolve().parents[1] / "excel_output" / "nvidia_marketplace_catalog.xlsx"
 
 
 @dataclass

@@ -25,7 +25,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "output" / "nvidia_marketplace_catalog.xlsx"
+CATALOG = ROOT / "excel_output" / "nvidia_marketplace_catalog.xlsx"
 DATASHEETS = ROOT / "datasheets"
 OUT_JSON, OUT_MD = ROOT / "research" / "metrics.json", ROOT / "research" / "metrics.md"
 
@@ -174,11 +174,12 @@ def compute(log=print):
 
     # ---- pipeline
     log("pipeline …")
-    tmp = ROOT / "output" / ".metrics_run.xlsx"
+    tmp = ROOT / "excel_output" / ".metrics_run.xlsx"
     t0 = time.perf_counter()
     res = run_pipeline(DATASHEETS, tmp, log=lambda *_: None)
     run_s = time.perf_counter() - t0
     tmp.unlink(missing_ok=True)
+    Path(res["log_file"]).unlink(missing_ok=True)          # the throwaway run's log, not a deliverable
     table = long[long["section"] == "table"]
     verified = mismatched = 0
     if pages.ok:

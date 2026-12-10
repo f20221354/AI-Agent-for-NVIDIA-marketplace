@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from fastapi import APIRouter, FastAPI, File, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse, Response  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 import agent.ask as agent  # noqa: E402
@@ -28,8 +28,11 @@ from agent.voice import render  # noqa: E402
 from ingest.__main__ import run as run_pipeline  # noqa: E402
 
 SAMPLES = ROOT / "datasheets"
-SAMPLE_CATALOG = ROOT / "output" / "nvidia_marketplace_catalog.xlsx"
+SAMPLE_CATALOG = ROOT / "excel_output" / "nvidia_marketplace_catalog.xlsx"
 METRICS = ROOT / "research" / "metrics.json"
+QA_WORKBOOK = ROOT / "excel_output" / "question_answers.xlsx"            # python -m evaluation.export_answers
+QUESTION_MAP = ROOT / "excel_output" / "NVIDIA_Marketplace_Question_Map.pdf"
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 TMP = Path(tempfile.gettempdir())
 MAX_UPLOAD = 4 * 1024 * 1024          # Vercel caps a request body at 4.5 MB
 KEY_COLUMNS = ["display_name", "category", "ai_tops", "ai_tops_super", "memory_gb", "power_min_w", "power_max_w",
@@ -93,6 +96,60 @@ def metrics():
     if not METRICS.exists():
         raise HTTPException(404, "No metrics computed yet")
     return JSONResponse(json.loads(METRICS.read_text()))
+
+
+@api.get("/question-answers")
+def question_answers():
+    """The 104 Question Map questions and every synthetic test set, with the assistant's actual answers."""
+    return FileResponse(QA_WORKBOOK, filename="question_answers.xlsx", media_type=XLSX)
+
+
+@api.get("/question-map")
+def question_map():
+    return FileResponse(QUESTION_MAP, filename="NVIDIA_Marketplace_Question_Map.pdf", media_type="application/pdf")
+
+
+class Turn(BaseModel):
+    question: str = Field(max_length=1000)
+    status: str = Field(default="", max_length=100)
+    answer: str = Field(default="", max_length=20000)
+    raw: str = Field(default="", max_length=20000)
+
+
+class Transcript(BaseModel):
+    turns: list[Turn] = Field(max_length=200)
+    catalog: str = Field(default="", max_length=200)
+
+
+@api.post("/export-chat")
+def export_chat(body: Transcript):
+    """This visitor's own conversation as an Excel file. Built from what the page sends; nothing is stored."""
+    from io import BytesIO
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Conversation"
+    ws.append(["#", "Question", "Status", "Answer (as shown in the app)", "Raw cited output (column = value [file p.N])"])
+    for c in ws[1]:
+        c.font = Font(bold=True)
+    for i, t in enumerate(body.turns, 1):
+        ws.append([i, t.question, t.status, t.answer, t.raw])
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+    for col, w in zip("ABCDE", (5, 50, 30, 90, 70)):
+        ws.column_dimensions[col].width = w
+    info = wb.create_sheet("About")
+    for line in (["NVIDIA Marketplace catalog assistant: exported conversation"],
+                 [f"Catalog: {body.catalog or '20 sample datasheets (pre-built)'}"],
+                 [f"App build: {BUILD}. Rule-based assistant, no language model; every value cites its datasheet page."]):
+        info.append(line)
+    info.column_dimensions["A"].width = 110
+    buf = BytesIO()
+    wb.save(buf)
+    return Response(buf.getvalue(), media_type=XLSX,
+                    headers={"Content-Disposition": 'attachment; filename="catalog_conversation.xlsx"'})
 
 
 @api.get("/sample-catalog")
@@ -167,7 +224,8 @@ def ask(body: Ask):
     a = conv[-1][1]
     shown = render(body.question, a)
     return {"status": a.status, "label": STATUS_LABEL.get(a.status, a.status), "tools": a.tools,
-            "html": md_to_html(shown), "raw": a.text if shown != a.text else None, "memory": session.summary()}
+            "html": md_to_html(shown), "raw": a.text if shown != a.text else None, "memory": session.summary(),
+            "text": re.sub(r"\*\*|(?<!\w)_(?=\S)|(?<=\S)_(?!\w)", "", shown).strip()}
 
 
 @app.get("/", include_in_schema=False)

@@ -11,7 +11,7 @@ import agent.ask as agent
 from agent.memory import Session
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT = ROOT / "output" / "nvidia_marketplace_catalog.xlsx"
+DEFAULT = ROOT / "excel_output" / "nvidia_marketplace_catalog.xlsx"
 
 
 class TwoVisitors(unittest.TestCase):

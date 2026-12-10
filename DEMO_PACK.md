@@ -11,12 +11,15 @@
 
 | | |
 |---|---|
-| **Catalog file** | [`output/nvidia_marketplace_catalog.xlsx`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/output/nvidia_marketplace_catalog.xlsx) in the [GitHub repo](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace) |
+| **Catalog file** | [`excel_output/nvidia_marketplace_catalog.xlsx`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/excel_output/nvidia_marketplace_catalog.xlsx) in the [GitHub repo](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace) |
 | **Live app** | [fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app): build the catalog from the PDFs, download the Excel file, ask questions, see the metrics |
+| **All outputs** | The [`excel_output/`](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/tree/main/excel_output) folder: the catalog, its run log, `question_answers.xlsx` and the Question Map PDF |
+| **Questions and actual answers** | `excel_output/question_answers.xlsx`: the 104 Question Map questions (73 product + 31 Director) and 202 synthetic questions, each with the assistant's actual answer, status and PASS/FAIL. **303 of 306 pass**; the 3 misses are known and listed |
+| **Downloads in the live app** | Excel catalog and run log (Ingest tab); the Q&A workbook, the Question Map PDF and **Download this conversation (Excel)** for whatever was asked during the call (Ask tab) |
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
 | **Contents** | One row per product and 98 spec columns, with units in the column names. Every value records its datasheet, page and section. |
-| **Checked** | All 501 spec-table values match an independent PDF reader on the page they cite. 45 data-quality findings are listed in the `Data_Quality` sheet. |
+| **Checked** | All 501 spec-table values match an independent PDF reader on the page they cite. 46 data-quality findings are listed in the `Data_Quality` sheet. |
 
 Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came from) · **Specs_Long** (every value with its original wording) · **Data_Quality** · **Data_Dictionary** · **Sources**.
 

@@ -52,6 +52,8 @@
   .info { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
   .err { color: var(--bad); }
   .log { font: 12.5px/1.5 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; margin: 10px 0; }
+  .downloads { margin: -4px 0 14px; font-size: 13.5px; }
+  .downloads a { color: var(--accent, #76b900); }
   .askbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
   .examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin: 10px 0 18px; }
   .examples button { text-align: left; font-size: 13.5px; }
@@ -111,8 +113,15 @@
   <section class="panel" id="tab-ask">
     <div class="askbar">
       <div class="muted" id="answering"></div>
-      <button class="btn" id="new-chat">New conversation</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn" id="export-chat" disabled title="Download every question and answer in this conversation">⬇ Download this conversation (Excel)</button>
+        <button class="btn" id="new-chat">New conversation</button>
+      </div>
     </div>
+    <div class="muted downloads">Downloads:
+      <a href="/api/question-answers" download>104 Question Map questions + synthetic test questions, with actual answers (Excel)</a> ·
+      <a href="/api/question-map" download>Question Map (PDF)</a> ·
+      <a href="/api/sample-catalog" download>Excel catalog</a></div>
     <div id="examples-wrap"><div class="muted">Try one:</div><div class="examples" id="examples"></div></div>
     <div id="chat"></div>
   </section>
@@ -133,7 +142,7 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const state = { catalogB64: null, catalogLabel: "20 sample datasheets (pre-built)", history: [], memory: "", busy: false };
+const state = { catalogB64: null, catalogLabel: "20 sample datasheets (pre-built)", history: [], memory: "", busy: false, transcript: [] };
 
 // ---------- tabs
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
@@ -184,6 +193,8 @@ async function ask(question) {
     pending.remove();
     addMsg("bot", r.html, `${r.label} · tools: ${r.tools.join(", ") || "-"}`, r.raw);
     state.history.push(question);
+    state.transcript.push({ question, status: r.label, answer: r.text || "", raw: r.raw || "" });
+    $("#export-chat").disabled = false;
     state.memory = r.memory;
     renderAnswering();
   } catch (e) {
@@ -195,7 +206,8 @@ async function ask(question) {
 }
 
 function resetChat() {
-  state.history = []; state.memory = "";
+  state.history = []; state.memory = ""; state.transcript = [];
+  $("#export-chat").disabled = true;
   $("#chat").innerHTML = "";
   $("#examples-wrap").hidden = false;
   renderAnswering();
@@ -203,6 +215,18 @@ function resetChat() {
 
 $("#chat-form").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#q").value; $("#q").value = ""; ask(q); });
 $("#new-chat").addEventListener("click", resetChat);
+$("#export-chat").addEventListener("click", async () => {
+  if (!state.transcript.length) return;
+  try {
+    const r = await fetch("/api/export-chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ turns: state.transcript, catalog: state.catalogLabel }) });
+    if (!r.ok) throw new Error(r.status);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await r.blob());
+    a.download = "catalog_conversation.xlsx";
+    a.click();
+  } catch (e) { addMsg("bot", `<p class="err">Export failed: ${esc(e.message)}</p>`); }
+});
 
 // ---------- ingest
 const filesInput = $("#files");

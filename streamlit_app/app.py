@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = hashlib.sha1(b"".join(p.read_bytes() for p in sorted([*ROOT.glob("agent/*.py"), *ROOT.glob("ingest/*.py"),
                                                               Path(__file__)]))).hexdigest()[:7]
 SAMPLES = ROOT / "datasheets"
-DEFAULT_CATALOG = ROOT / "output" / "nvidia_marketplace_catalog.xlsx"
+DEFAULT_CATALOG = ROOT / "excel_output" / "nvidia_marketplace_catalog.xlsx"
 KEY_COLUMNS = ["display_name", "category", "ai_tops", "ai_tops_super", "memory_gb", "power_min_w", "power_max_w",
                "operating_temp_min_c", "operating_temp_max_c", "camera_inputs_total", "cellular", "weight_g",
                "lifecycle_status", "source_file"]

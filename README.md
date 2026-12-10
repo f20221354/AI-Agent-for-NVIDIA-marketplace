@@ -1,6 +1,6 @@
 # NVIDIA Marketplace catalog: datasheet ingestion
 
-This pipeline reads the 20 Jetson and partner-system datasheets in `datasheets/` and writes one Excel catalog, `output/nvidia_marketplace_catalog.xlsx`. It is plain Python with no LLM, embeddings or other AI model, and every value in the catalog cites the datasheet and page it came from.
+This pipeline reads the 20 Jetson and partner-system datasheets in `datasheets/` and writes one Excel catalog, `excel_output/nvidia_marketplace_catalog.xlsx`. It is plain Python with no LLM, embeddings or other AI model, and every value in the catalog cites the datasheet and page it came from.
 
 ## How to run
 
@@ -9,10 +9,10 @@ Requires Python 3.10+ (tested on 3.14).
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m ingest --input datasheets --output output/nvidia_marketplace_catalog.xlsx
+.venv/bin/python -m ingest --input datasheets --output excel_output/nvidia_marketplace_catalog.xlsx
 ```
 
-One run takes under a second and prints four steps (extract, build, check, write). Each run also writes a plain-text **run log** next to the Excel file, `output/nvidia_marketplace_catalog_run_log.txt`: start time and duration, the four steps, one line per PDF (spec rows read, product, columns filled, warnings) and every data-quality finding. In the web app, the Ingest tab has a **Download run log** button beside the Excel download. To run the tests:
+One run takes under a second and prints four steps (extract, build, check, write). Each run also writes a plain-text **run log** next to the Excel file, `excel_output/nvidia_marketplace_catalog_run_log.txt`: start time and duration, the four steps, one line per PDF (spec rows read, product, columns filled, warnings) and every data-quality finding. In the web app, the Ingest tab has a **Download run log** button beside the Excel download. To run the tests:
 
 ```bash
 .venv/bin/python -m unittest discover tests -v
@@ -72,6 +72,25 @@ To host it on Streamlit Community Cloud, choose main file `streamlit_app/app.py`
 | Speed | Answer latency p50 / p95 | 0.1 / 0.2 ms | Rule-based router; an LLM step adds seconds |
 
 The retrieval questions were phrased by the developer. Their perfect scores show the data layer returns the right products once a question is understood. Understanding new wording is measured only by the first-run held-out score.
+
+## Questions and actual answers (`excel_output/question_answers.xlsx`)
+
+```bash
+.venv/bin/python -m evaluation.export_answers   # runs every question set, writes excel_output/question_answers.xlsx
+```
+
+One workbook with every question we test with and the assistant's **actual** answer, produced by the same code the web app runs (nothing edited by hand). Each row has the question, the status, PASS/FAIL by that set's own test rule, the answer as the app shows it, and the raw cited output (`column = value [file p.N]`).
+
+| Sheet | Questions | Pass |
+|---|---|---|
+| Question_Map_104 (73 product + 31 Director/business, from `NVIDIA_Marketplace_Question_Map.pdf`) | 104 | 104 |
+| Heldout_v1 / Heldout_v2 (independent agents) | 30 / 40 | 30 / 37 |
+| Heldout_Director (independent agent) | 40 | 40 |
+| Rephrasings (10 questions × 6 wordings) | 60 | 60 |
+| Review_batch_1 / Review_batch_2 (external reviews) | 12 / 20 | 12 / 20 |
+| **Total** | **306** | **303** |
+
+The synthetic sets are now seen (rules were fixed after their first run); their first-run scores are on the Summary sheet. On the live app, the Ask tab links this workbook and the Question Map PDF, and **Download this conversation (Excel)** exports the visitor's own questions and answers.
 
 ## Asking the catalog (Part II): a rules-based catalog assistant
 
@@ -211,7 +230,9 @@ vercel.json          Vercel routing and function config
 streamlit_app/       the same app in Streamlit (alternative host)
 evaluation/          all metrics (python -m evaluation.metrics)
 tests/               spot checks, pdftotext cross-check, question-map evaluation
-output/              nvidia_marketplace_catalog.xlsx
+excel_output/        all deliverables: nvidia_marketplace_catalog.xlsx (+ _run_log.txt),
+                     question_answers.xlsx (306 questions with actual answers),
+                     NVIDIA_Marketplace_Question_Map.pdf
 research/            persona question map and demo preparation
 requirements.txt
 ```

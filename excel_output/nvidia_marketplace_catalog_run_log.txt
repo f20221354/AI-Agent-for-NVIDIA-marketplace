@@ -1,8 +1,8 @@
 NVIDIA Marketplace catalog: ingestion run log
-Started (UTC): 2026-12-10 10:12:31
-Duration: 0.54 s
+Started (UTC): 2026-12-10 10:31:48
+Duration: 0.53 s
 Input folder: datasheets
-Output: output/nvidia_marketplace_catalog.xlsx
+Output: excel_output/nvidia_marketplace_catalog.xlsx
 Method: pdfplumber + fixed rules (no language model)
 
 == Steps
@@ -10,7 +10,7 @@ Method: pdfplumber + fixed rules (no language model)
     466 spec-table rows extracted
 2/4 Building catalog rows
 3/4 Running data-quality checks
-4/4 Writing output/nvidia_marketplace_catalog.xlsx
+4/4 Writing excel_output/nvidia_marketplace_catalog.xlsx
 Done: 20 products, 98 columns, data-quality findings {'warning': 9, 'info': 37}
 
 == Per file (spec rows read -> product, filled columns)

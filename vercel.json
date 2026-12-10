@@ -3,7 +3,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "includeFiles": "{agent/**,ingest/**,datasheets/**,output/**,public/**,research/metrics.json}"
+      "includeFiles": "{agent/**,ingest/**,datasheets/**,excel_output/**,public/**,research/metrics.json}"
     }
   }
 }

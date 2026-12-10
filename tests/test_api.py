@@ -1,5 +1,6 @@
 """The Vercel web API: same answers as the agent, stateless chat memory, per-visitor catalogs, upload checks."""
 import base64
+import json
 import html
 import re
 import unittest
@@ -71,21 +72,8 @@ class Api(unittest.TestCase):
         """Second external review: the headline must match the evidence and finish the operation asked for."""
         ask = lambda q: self.c.post("/api/ask", json={"question": q}).json()
         text = lambda r: html.unescape(re.sub(r"<[^>]+>", "", r["html"]))
-        cases = [  # question, must appear in the reply, must not appear in the reply
-            ("Is the Seeed J2012 rated IP67?", ["No. The", "IP40"], ["Yes"]),
-            ("Which systems accept the entire 10–36 V range?", ["Vecow EAC-2100", "whole 10–36 V"], ["Neousys"]),
-            ("Which systems run on either 10 V or 36 V?", ["Neousys NRU-120S", "Vecow EAC-2100"], []),
-            ("Which active boxes have no PoE?", ["No product in the catalog is confirmed", "AI Blox"],
-             ["I'd go with **Aetina", "I'd go with Aetina"]),
-            ("Which systems weigh strictly less than 700 g?", ["Aetina AIB-MN33-S1", "< 700 g"], ["AI Blox Blox - MX1010-1: ✅"]),
-            ("Which system is second lightest?", ["AI Blox Blox - MX1010-1 is number 2 by weight: 700 g"], []),
-            ("What's the weight difference between Vecow and Seeed?", ["270 g heavier"], []),
-            ("Which box can run from −25 °C to +75 °C?", ["Aetina AIB-MN33-S1", "Depends on power mode"], []),
-            ("What is the TX2's memory bandwidth?", ["59.7"], []),
-            ("Is the Neousys NRU-120S still active?", ["EOL"], []),
-            ("What is the warranty period of the Aetina box?", ["Not stated"], []),
-            ("What is the YOLOv8 latency on the Orin NX 16GB?", ["Not stated"], []),
-        ]
+        cases = [(c["question"], c["must_contain"], c["must_not_contain"])
+                 for c in json.loads((Path(__file__).parent / "review_batch1.json").read_text())]
         for q, must, must_not in cases:
             with self.subTest(question=q):
                 t = text(ask(q))
@@ -107,6 +95,24 @@ class Api(unittest.TestCase):
                     self.assertTrue(m in t or m.replace("**", "") in t_md, f"missing {m!r} in {t[:300]!r}")
                 for m in c["must_not_contain"]:
                     self.assertNotIn(m.replace("**", ""), t_md)
+
+    def test_downloads(self):
+        r = self.c.get("/api/question-answers")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.content.startswith(b"PK"))                        # an .xlsx is a zip
+        r = self.c.get("/api/question-map")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.content.startswith(b"%PDF"))
+        a = self.c.post("/api/ask", json={"question": "how heavy is the aetina?"}).json()
+        self.assertIn("164", a["text"])
+        r = self.c.post("/api/export-chat", json={"turns": [{"question": "how heavy is the aetina?", "status": a["label"],
+                                                             "answer": a["text"], "raw": a["raw"] or ""}]})
+        self.assertEqual(r.status_code, 200)
+        import io
+        from openpyxl import load_workbook
+        ws = load_workbook(io.BytesIO(r.content))["Conversation"]
+        self.assertEqual(ws["B2"].value, "how heavy is the aetina?")
+        self.assertIn("164", ws["D2"].value)
 
     def test_memory_is_replayed_from_history(self):
         r = self.c.post("/api/ask", json={"history": ["Which boxes work at -20 °C?", "Which of those are fanless?"],

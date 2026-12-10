@@ -1,6 +1,6 @@
 """Run the ingestion pipeline: datasheet PDFs in, one Excel catalog out.
 
-    python -m ingest --input datasheets --output output/nvidia_marketplace_catalog.xlsx
+    python -m ingest --input datasheets --output excel_output/nvidia_marketplace_catalog.xlsx
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from .quality import Issue, run_checks
 
 
 def log_path(output: Path) -> Path:
-    """output/nvidia_marketplace_catalog.xlsx -> output/nvidia_marketplace_catalog_run_log.txt"""
+    """excel_output/nvidia_marketplace_catalog.xlsx -> excel_output/nvidia_marketplace_catalog_run_log.txt"""
     output = Path(output)
     return output.with_name(output.stem + "_run_log.txt")
 
@@ -80,7 +80,7 @@ def write_run_log(path, started, seconds, input_dir, output, lines, raws, produc
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Datasheet PDFs -> Excel catalog (no LLM).")
     ap.add_argument("--input", type=Path, default=Path("datasheets"), help="folder of datasheet PDFs")
-    ap.add_argument("--output", type=Path, default=Path("output/nvidia_marketplace_catalog.xlsx"))
+    ap.add_argument("--output", type=Path, default=Path("excel_output/nvidia_marketplace_catalog.xlsx"))
     args = ap.parse_args(argv)
 
     try:

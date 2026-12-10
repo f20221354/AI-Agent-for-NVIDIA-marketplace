@@ -1,0 +1,125 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "Is the Seeed J2012 rated IP67?",
+  "must_contain": [
+   "No. The",
+   "IP40"
+  ],
+  "must_not_contain": [
+   "Yes"
+  ]
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "Which systems accept the entire 10–36 V range?",
+  "must_contain": [
+   "Vecow EAC-2100",
+   "whole 10–36 V"
+  ],
+  "must_not_contain": [
+   "Neousys"
+  ]
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "Which systems run on either 10 V or 36 V?",
+  "must_contain": [
+   "Neousys NRU-120S",
+   "Vecow EAC-2100"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "Which active boxes have no PoE?",
+  "must_contain": [
+   "No product in the catalog is confirmed",
+   "AI Blox"
+  ],
+  "must_not_contain": [
+   "I'd go with **Aetina",
+   "I'd go with Aetina"
+  ]
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "Which systems weigh strictly less than 700 g?",
+  "must_contain": [
+   "Aetina AIB-MN33-S1",
+   "< 700 g"
+  ],
+  "must_not_contain": [
+   "AI Blox Blox - MX1010-1: ✅"
+  ]
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "Which system is second lightest?",
+  "must_contain": [
+   "AI Blox Blox - MX1010-1 is number 2 by weight: 700 g"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "What's the weight difference between Vecow and Seeed?",
+  "must_contain": [
+   "270 g heavier"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 8,
+  "history": [],
+  "question": "Which box can run from −25 °C to +75 °C?",
+  "must_contain": [
+   "Aetina AIB-MN33-S1",
+   "Depends on power mode"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 9,
+  "history": [],
+  "question": "What is the TX2's memory bandwidth?",
+  "must_contain": [
+   "59.7"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 10,
+  "history": [],
+  "question": "Is the Neousys NRU-120S still active?",
+  "must_contain": [
+   "EOL"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 11,
+  "history": [],
+  "question": "What is the warranty period of the Aetina box?",
+  "must_contain": [
+   "Not stated"
+  ],
+  "must_not_contain": []
+ },
+ {
+  "case": 12,
+  "history": [],
+  "question": "What is the YOLOv8 latency on the Orin NX 16GB?",
+  "must_contain": [
+   "Not stated"
+  ],
+  "must_not_contain": []
+ }
+]
