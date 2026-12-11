@@ -95,11 +95,29 @@
   .dl .card:hover { border-color: var(--accent); }
   .dl .card b { display: block; margin-bottom: 4px; }
   footer { color: var(--muted); font-size: 12.5px; margin-top: 40px; }
+  .titlebar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .persona { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+  .persona span.k { color: var(--muted); font-size: 13.5px; margin-right: 4px; }
+  .persona button { font: inherit; font-size: 13.5px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+                    padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+  .persona button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .persona button[aria-pressed="true"] { color: #10140b; } }
+  .persona-note { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .msg .body blockquote { margin: 6px 0 10px; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px; }
+  .msg .body blockquote p { margin: 3px 0; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; z-index: 50; padding: 20px; }
+  .modal[hidden] { display: none; }
+  .modal .box { background: var(--bg); border-radius: 12px; padding: 14px; max-width: 1100px; width: 100%; }
+  .modal video { width: 100%; border-radius: 8px; display: block; background: #000; }
+  .modal .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>NVIDIA Marketplace catalog assistant</h1>
+  <div class="titlebar">
+    <h1>NVIDIA Marketplace catalog assistant</h1>
+    <button class="btn" id="tutorial-open">▶ How to use this site (1 min)</button>
+  </div>
   <p class="lead">Ask about the 20 Jetson modules, developer kits and partner systems in plain English.
     Every answer comes from their datasheets and shows the page it came from. If a datasheet doesn't say, the assistant says so instead of guessing.</p>
 
@@ -146,6 +164,14 @@
         <button class="btn" id="new-chat">New conversation</button>
       </div>
     </div>
+    <div class="persona" role="group" aria-label="Who is asking">
+      <span class="k">I am:</span>
+      <button data-p="engineer" aria-pressed="true">Applications engineer</button>
+      <button data-p="sales" aria-pressed="false">Sales</button>
+      <button data-p="director" aria-pressed="false">Director</button>
+      <button data-p="beginner" aria-pressed="false">New to Jetson</button>
+    </div>
+    <p class="persona-note" id="persona-note"></p>
     <p class="howto">How to read an answer: the first sentence is the decision. Below it, each requirement is checked
       (✓ / ✗ and the margin), and every value names its datasheet and page.</p>
     <div id="examples-wrap"></div>
@@ -171,6 +197,13 @@
     <p class="muted">Your own conversation: use <strong>Download this conversation (Excel)</strong> on the Ask tab.</p>
   </section>
 
+  <div class="modal" id="tutorial" hidden>
+    <div class="box">
+      <div class="top"><strong>How to use this site</strong><button class="btn" id="tutorial-close">Close</button></div>
+      <video id="tutorial-video" src="/tutorial.mp4" controls playsinline preload="none"></video>
+    </div>
+  </div>
+
   <footer>Rules-based: no AI model, and nothing is sent to an outside service. Uploaded files are used for one request and not stored.
     <span id="build"></span></footer>
 </main>
@@ -185,7 +218,7 @@
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const state = { catalogB64: null, catalogLabel: "20 sample datasheets (pre-built)", history: [], memory: "", busy: false, transcript: [] };
+const state = { catalogB64: null, catalogLabel: "20 sample datasheets (pre-built)", history: [], memory: "", busy: false, transcript: [], persona: "engineer" };
 
 // ---------- tabs
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
@@ -232,9 +265,10 @@ async function ask(question) {
   const pending = addMsg("bot", `<p class="typing">Checking the catalog…</p>`);
   try {
     const r = await api("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, history: state.history.slice(-30), catalog_b64: state.catalogB64 }) });
+      body: JSON.stringify({ question, history: state.history.slice(-30), catalog_b64: state.catalogB64, persona: state.persona }) });
     pending.remove();
-    addMsg("bot", r.html, { code: r.status, label: r.label }, r.raw);
+    const view = state.persona === "engineer" ? "" : ` · ${PERSONA[state.persona].name} view`;
+    addMsg("bot", r.html, { code: r.status, label: r.label + view }, r.raw);
     state.history.push(question);
     state.transcript.push({ question, status: r.label, answer: r.text || "", raw: r.raw || "" });
     $("#export-chat").disabled = false;
@@ -394,6 +428,26 @@ async function loadMetrics() {
 }
 
 // ---------- start
+const PERSONA = {
+  engineer: { name: "Applications engineer",
+    note: "Full answer: every requirement checked, the margin, and the datasheet page for each value." },
+  sales: { name: "Sales",
+    note: "A quote-ready line with its datasheet sources comes first. The evidence is below it, the same as the engineer sees.",
+    examples: ["Which active partner box accepts 42 V and can directly connect four GMSL cameras?",
+               "Can I order a Neousys NRU-120S for a new design and count on it being in production?",
+               "What is the delivery date if I order a Neousys NRU-120S today?"] },
+  director: { name: "Director",
+    note: "The full answer, then what to watch: end-of-life parts, values the datasheets don't state, and conditions on ratings.",
+    examples: ["The T4000 says over 4x AGX Orin. Is that right?",
+               "Which questions will still come to my team?",
+               "How did you measure accuracy, and how does it do on questions it has never seen?"] },
+  beginner: { name: "New to Jetson",
+    note: "The full answer, then plain-language definitions of the terms it uses (TOPS, PoE, GMSL, TTP and so on).",
+    examples: ["What is TOPS, and why does operating temperature matter?",
+               "What is the difference between GMSL and MIPI cameras?",
+               "I'm building a warehouse robot with 4 cameras — what should I use?"] },
+};
+
 const EXAMPLE_GROUPS = [
   ["Look up a spec", [
     "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?",
@@ -425,10 +479,32 @@ const EXAMPLE_GROUPS = [
     $("#examples-wrap").innerHTML = `<p class="err">The server is not reachable: ${esc(e.message)}</p>`;
     return;
   }
-  $("#examples-wrap").innerHTML = `<div class="muted">Not sure what to ask? Click one:</div>` + EXAMPLE_GROUPS.map(([title, qs]) =>
+  renderExamples();
+})();
+
+function renderExamples() {
+  const mine = PERSONA[state.persona];
+  const groups = mine.examples ? [[`Suggested for ${mine.name}`, mine.examples], ...EXAMPLE_GROUPS] : EXAMPLE_GROUPS;
+  $("#examples-wrap").innerHTML = `<div class="muted">Not sure what to ask? Click one:</div>` + groups.map(([title, qs]) =>
     `<div class="group"><h3>${esc(title)}</h3><div class="examples">${qs.map((x) => `<button class="btn">${esc(x)}</button>`).join("")}</div></div>`).join("");
   document.querySelectorAll("#examples-wrap button").forEach((b) => b.addEventListener("click", () => ask(b.textContent)));
-})();
+}
+
+function setPersona(p) {
+  state.persona = p;
+  document.querySelectorAll(".persona button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.p === p));
+  $("#persona-note").textContent = PERSONA[p].note;
+  if (!state.transcript.length) renderExamples();
+}
+document.querySelectorAll(".persona button").forEach((b) => b.addEventListener("click", () => setPersona(b.dataset.p)));
+$("#persona-note").textContent = PERSONA.engineer.note;
+
+// ---------- tutorial video
+$("#tutorial-open").addEventListener("click", () => { $("#tutorial").hidden = false; $("#tutorial-video").play().catch(() => {}); });
+const closeTutorial = () => { $("#tutorial-video").pause(); $("#tutorial").hidden = true; };
+$("#tutorial-close").addEventListener("click", closeTutorial);
+$("#tutorial").addEventListener("click", (e) => { if (e.target.id === "tutorial") closeTutorial(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#tutorial").hidden) closeTutorial(); });
 </script>
 </body>
 </html>

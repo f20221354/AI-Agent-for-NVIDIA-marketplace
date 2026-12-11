@@ -22,7 +22,20 @@ One test compares every extracted table value against the page text from `pdftot
 
 ## Web app: PDFs → Excel → ask (hosted on Vercel)
 
-The web app has four tabs in order: **1 · Build the catalog from PDFs** (opens first), **2 · Ask a question**, **3 · How well it works** and **4 · Downloads**. A short "how it works" strip at the top explains the three steps (datasheets → Excel catalog → answers) for a first-time visitor. It is a thin layer over the same code as the command line (`ingest.run` and `agent.ask`):
+The web app has four tabs in order: **1 · Build the catalog from PDFs** (opens first), **2 · Ask a question**, **3 · How well it works** and **4 · Downloads**. A short "how it works" strip at the top explains the three steps (datasheets → Excel catalog → answers) for a first-time visitor, and **▶ How to use this site** plays a 1-minute captioned walkthrough (`public/tutorial.mp4`, recorded from the live site).
+
+**Persona views (Ask tab, "I am:").** The same answer, arranged for the person asking (`agent/persona.py`):
+
+| View | What it adds |
+|---|---|
+| Applications engineer (default) | Nothing: the full answer with every requirement, margin and page |
+| Sales | A quote-ready line with its datasheet sources on top; "don't quote a figure" when the data doesn't cover it |
+| Director | "What to watch": end-of-life parts, values the datasheets don't state, conditions on ratings, TTP vs room temperature |
+| New to Jetson | Plain-language definitions of up to three spec terms in the answer, from the glossary, labelled as general definitions |
+
+A view only adds text around the answer and never changes a value. `tests/test_api.py` checks that the engineer answer appears whole in every view, and that the Sales and Director views add no number of their own. Each persona also gets its own suggested questions.
+
+It is a thin layer over the same code as the command line (`ingest.run` and `agent.ask`):
 
 - `public/index.html`: the page (plain HTML and JavaScript, no build step).
 - `api/index.py`: a FastAPI app with `/api/ingest`, `/api/ingest/samples`, `/api/ask`, `/api/metrics` and `/api/examples`. On Vercel it runs as one Python function.

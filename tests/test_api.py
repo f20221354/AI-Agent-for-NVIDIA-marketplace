@@ -97,6 +97,31 @@ class Api(unittest.TestCase):
                 for m in c["must_not_contain"]:
                     self.assertNotIn(m.replace("**", ""), t_md)
 
+    def test_persona_views_keep_the_same_facts(self):
+        """Sales / Director / New-to-Jetson views only add text around the answer: every number stays the same."""
+        cases = ["What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?",
+                 "I need a fanless box that runs at -20 °C, has 5G, takes at least 2 cameras and runs on 24 V.",
+                 "Can the Aetina use two 12 W PoE cameras and a third 2 W PoE camera without an external switch?",
+                 "How many cameras can the Jetson Orin NX 16GB module support?"]
+        marks = {"sales": ("Quote-ready:", "For the customer:"), "director": ("What to watch (Director view):",),
+                 "beginner": ("",)}
+        for q in cases:
+            base = self.c.post("/api/ask", json={"question": q}).json()["text"]
+            nums = sorted(set(re.findall(r"\d+(?:\.\d+)?", base)))
+            for p, need in marks.items():
+                with self.subTest(persona=p, question=q):
+                    t = self.c.post("/api/ask", json={"question": q, "persona": p}).json()["text"]
+                    self.assertIn(base, t)                              # the engineer answer is kept whole
+                    if p in ("sales", "director"):                      # no new numbers (beginner adds labelled definitions)
+                        self.assertEqual(sorted(set(re.findall(r"\d+(?:\.\d+)?", t)) - set(nums)), [])
+                    self.assertTrue(any(m in t for m in need))
+        t = self.c.post("/api/ask", json={"question": cases[0], "persona": "beginner"}).json()["text"]
+        self.assertIn("TTP (thermal transfer plate)", t)
+        t = self.c.post("/api/ask", json={"question": cases[0], "persona": "director"}).json()["text"]
+        self.assertIn("not a room-temperature rating", t)
+        same = self.c.post("/api/ask", json={"question": cases[0], "persona": "nonsense"}).json()["text"]
+        self.assertEqual(same, self.c.post("/api/ask", json={"question": cases[0]}).json()["text"])
+
     def test_downloads(self):
         r = self.c.get("/api/question-answers")
         self.assertEqual(r.status_code, 200)

@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 import agent.ask as agent  # noqa: E402
 from agent.examples import EXAMPLES  # noqa: E402
+from agent import persona  # noqa: E402
 from agent.voice import render  # noqa: E402
 from ingest.__main__ import run as run_pipeline  # noqa: E402
 
@@ -49,21 +50,25 @@ api = APIRouter()
 
 
 def md_to_html(text):
-    """The small markdown subset the agent writes: paragraphs, - bullets, 1. lists, **bold**, _italic_."""
+    """The small markdown subset the agent writes: paragraphs, - bullets, 1. lists, > quote blocks, **bold**, _italic_."""
     def inline(s):
         s = html.escape(s)
         s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
         return re.sub(r"(?<![\w])_(.+?)_(?![\w])", r"<em>\1</em>", s)
     out, mode = [], None
     for line in text.splitlines():
-        kind = "ul" if line.lstrip().startswith("- ") else "ol" if re.match(r"\s*\d+\. ", line) else None
+        kind = ("blockquote" if line.startswith(">") else "ul" if line.lstrip().startswith("- ")
+                else "ol" if re.match(r"\s*\d+\. ", line) else None)
         if kind != mode:
             if mode:
                 out.append(f"</{mode}>")
             if kind:
                 out.append(f"<{kind}>")
             mode = kind
-        if kind:
+        if kind == "blockquote":
+            if line.lstrip("> ").strip():
+                out.append(f"<p>{inline(line.lstrip('> '))}</p>")
+        elif kind:
             item = re.sub(r"^\s*(- |\d+\. )", "", line)
             out.append(f"<li>{inline(item)}</li>")
         elif line.strip():
@@ -206,6 +211,7 @@ class Ask(BaseModel):
     question: str = Field(max_length=1000)
     history: list[str] = Field(default_factory=list, max_length=30)
     catalog_b64: str | None = None
+    persona: str = Field(default="engineer", max_length=20)     # engineer | sales | director | beginner
 
 
 @api.post("/ask")
@@ -222,7 +228,7 @@ def ask(body: Ask):
             agent.use_catalog(path)
         conv, session = agent.chat(history + [body.question])
     a = conv[-1][1]
-    shown = render(body.question, a)
+    shown = persona.adapt(body.persona, body.question, a, render(body.question, a))
     return {"status": a.status, "label": STATUS_LABEL.get(a.status, a.status), "tools": a.tools,
             "html": md_to_html(shown), "raw": a.text if shown != a.text else None, "memory": session.summary(),
             "text": re.sub(r"\*\*|(?<!\w)_(?=\S)|(?<=\S)_(?!\w)", "", shown).strip()}
