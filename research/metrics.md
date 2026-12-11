@@ -1,13 +1,13 @@
 # Metrics
 
-Generated 2026-12-10 18:08 by `python -m evaluation.metrics`.
+Generated 2026-12-11 17:57 by `python -m evaluation.metrics`.
 
 ## Headline
 
 | Metric | Value |
 |---|---|
 | Extraction accuracy (table values on the cited PDF page) | 100.0% (501/501) |
-| Citation accuracy in answers (value on cited page) | 100.0% of 511 citations |
+| Citation accuracy in answers (value on cited page) | 100.0% of 527 citations |
 | Retrieval F1 (product sets, 14 queries, developer-phrased) | 1.0 (P 1.0, R 1.0) |
 | Ranking Hit@1 / MRR (7 queries, developer-phrased) | 100.0% / 1.0 |
 | Product-name resolution (developer-written variants) | 96.4% of 28 |
@@ -94,8 +94,8 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
   "products": 20,
   "columns": 98,
   "spec_rows_extracted": 466,
-  "values_with_page": 598,
-  "run_seconds": 0.54,
+  "values_with_page": 603,
+  "run_seconds": 0.58,
   "extraction_check": {
     "checked": 501,
     "match": 501,
@@ -103,26 +103,26 @@ Only first runs estimate new wording. 'Now' is after fixes made with those quest
     "accuracy_pct": 100.0,
     "method": "every table value's words found on the cited page by pdftotext"
   },
-  "field_fill_rate_pct": 30.7,
+  "field_fill_rate_pct": 31.0,
   "value_sources": {
-    "title/other": 40,
+    "title/other": 42,
     "derived": 77,
     "table": 501,
-    "description": 40
+    "description": 43
   },
   "data_quality": {
-    "warning": 9,
-    "info": 37
+    "warning": 10,
+    "info": 42
   },
   "least_filled_columns": {
     "drive_bays_2_5in": 1,
     "application_domains": 1,
-    "poe_budget_w": 1,
-    "sfp_qsfp_ports": 1,
-    "gmsl_camera_inputs": 1,
+    "ecc_memory": 1,
     "lifecycle_until_year": 1,
     "part_number": 1,
-    "price_usd": 1
+    "price_usd": 1,
+    "gmsl_camera_inputs": 1,
+    "pin_compatible_with": 1
   }
 }
 ```

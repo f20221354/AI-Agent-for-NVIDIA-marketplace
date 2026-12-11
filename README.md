@@ -83,7 +83,7 @@ To host it on Streamlit Community Cloud, choose main file `streamlit_app/app.py`
 | Retrieval | Product-set P / R / F1 | 1.0 / 1.0 / 1.0 (14 queries) | Gold sets from separate pandas filters; developer-phrased questions |
 | Retrieval | Ranking Hit@1 / MRR | 100% / 1.0 (7 queries) | Ties count as correct; developer-phrased questions |
 | Retrieval | Product-name resolution | 96.4% (28 variants) | The miss: "devkit" written as one word |
-| Pipeline | Run time · values with page · fill rate | 0.55 s · 597 · 30.7% | Fill rate is low because modules and boxes publish different specs |
+| Pipeline | Run time · values with page · fill rate | 0.58 s · 603 · 31.0% | Fill rate is low because modules and boxes publish different specs |
 | Speed | Answer latency p50 / p95 | 0.1 / 0.2 ms | Rule-based router; an LLM step adds seconds |
 
 The retrieval questions were phrased by the developer. Their perfect scores show the data layer returns the right products once a question is understood. Understanding new wording is measured only by the first-run held-out score.
@@ -187,7 +187,7 @@ The output is a single `.xlsx`, because Sales and the applications engineers alr
 | **Catalog** | One row per product (20) and one column per spec (98). The unit is in the column name (`power_max_w`, `memory_bw_gbps`). | A wide table answers filter questions ("≥ 40 TOPS, ≤ 25 W, −20 °C") with one query. |
 | **Catalog_Sources** | Same shape as Catalog. Each cell says where the value came from: `p.1 table`, `p.1 description` or `derived`. | Every number can be traced to a page with a single cell lookup. |
 | **Specs_Long** | One row per extracted value (597 rows): product, file, page, section, original attribute, raw text, column and parsed value. | Full audit trail. Keeps the original wording, such as "Depends on power mode". |
-| **Data_Quality** | 46 automatic findings (9 warnings, 37 info). | Shows where the data is thin or inconsistent before a customer finds it. |
+| **Data_Quality** | 52 automatic findings (10 warnings, 42 info). | Shows where the data is thin or inconsistent before a customer finds it. |
 | **Data_Dictionary** | Every column with its group, unit, meaning, how many products have it, and the source attribute or rule. | Tells a reader or an agent what each column means. |
 | **Sources** | The 20 files with their page counts and row counts. | Shows what was ingested. |
 
@@ -195,7 +195,7 @@ Design choices that prevent wrong answers:
 
 - **Base and Super mode are separate columns** (`ai_tops` 100 and `ai_tops_super` 157 for Orin NX 16GB; the same applies to power and memory bandwidth). Mixing them is the most likely way to quote the wrong number.
 - **Temperature has three columns**: module thermal transfer plate (`module_ttp_max_c`), junction (`module_junction_max_c`) and system ambient (`operating_temp_*_c`). A module's 85 °C TTP limit is not an 85 °C ambient rating.
-- **The TOPS basis is kept** (`ai_tops_basis`: INT8 sparse or dense) where the datasheet states it, and FP4 TFLOPS has its own column, so the agent does not compare FP4 with INT8.
+- **The TOPS basis is kept** (`ai_tops_basis`: the precision, such as INT8, plus sparse or dense when printed) where the datasheet states it, including a description line such as "up to 157 INT8 TOPS (Super mode)", and FP4 TFLOPS has its own column, so the agent does not compare FP4 with INT8.
 - **Partner systems link to their module** (`linked_module_id`, `module_link_method`: exact, family + memory, or family only). The agent can then say which module a box uses and compare its figures with the module datasheet.
 - **Text is kept as text.** Values such as "M.2 Key E, Key M" or "CE, FCC Class A" stay readable rather than being split into many boolean columns. Yes/no and count columns are added only where people filter on them (`has_can`, `poe_ports`, `m2_slots`).
 
@@ -235,7 +235,7 @@ These come from `Data_Quality` and are worth knowing before the demo.
 
 1. **The T4000 "over 4× AGX Orin AI compute" claim** is 2.2× when compared like for like: 600 vs. 275 INT8 TOPS for AGX Orin 64GB. The 4× figure most likely compares FP4 (1,200 TFLOPS) with INT8. The agent should quote both numbers with their basis.
 2. **Same module, different figure.** Neousys NRU-120S says 22 TOPS (INT8 dense) for the AGX Xavier 32GB inside it; NVIDIA's module datasheet says 32 TOPS. The difference is sparse vs. dense, not an error, but a customer will notice it.
-3. **TOPS basis is stated for only 2 of 15 products** that publish TOPS. Ranking products on raw TOPS across bases can mislead, so the agent should say so when it ranks.
+3. **TOPS basis is incomplete.** Of the 15 products that publish TOPS, 8 state the precision (INT8) and only 3 say sparse or dense. Ranking products on raw TOPS across bases can mislead, so the agent should say so when it ranks.
 4. **Lifecycle information exists for only 6 of 20 products**: 5 have a status, and IGX Orin 700 says "until 2033". Three products are end-of-life (Jetson TX2, Seeed reComputer J2012 and Neousys NRU-120S). Neousys is the only box with 4 PoE camera ports, so a recommendation for 4 PoE cameras lands on an EOL product.
 5. **AI Blox MX1010-1 states neither TOPS nor memory**, so it cannot appear in performance or memory filters.
 6. **Super-mode figures in the descriptions.** The Orin Nano and Orin NX descriptions quote Super-mode power ranges that are higher than the table's base figures. Both are kept, in separate columns.

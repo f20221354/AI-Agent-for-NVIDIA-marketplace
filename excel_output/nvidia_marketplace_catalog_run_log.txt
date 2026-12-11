@@ -1,6 +1,6 @@
 NVIDIA Marketplace catalog: ingestion run log
-Started (UTC): 2026-12-10 10:31:48
-Duration: 0.53 s
+Started (UTC): 2026-12-11 12:26:34
+Duration: 0.54 s
 Input folder: datasheets
 Output: excel_output/nvidia_marketplace_catalog.xlsx
 Method: pdfplumber + fixed rules (no language model)
@@ -11,7 +11,7 @@ Method: pdfplumber + fixed rules (no language model)
 2/4 Building catalog rows
 3/4 Running data-quality checks
 4/4 Writing excel_output/nvidia_marketplace_catalog.xlsx
-Done: 20 products, 98 columns, data-quality findings {'warning': 9, 'info': 37}
+Done: 20 products, 98 columns, data-quality findings {'warning': 10, 'info': 42}
 
 == Per file (spec rows read -> product, filled columns)
 AI_Blox_Blox_MX1010_1_datasheet.pdf: 34 rows -> ai_blox_blox_mx1010_1, 45 columns filled
@@ -21,29 +21,30 @@ NVIDIA_IGX_T5000_datasheet.pdf: 12 rows -> nvidia_igx_t5000, 22 columns filled
 NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf: 15 rows -> nvidia_igx_thor_developer_kit_mini, 27 columns filled
 NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf: 19 rows -> nvidia_jetson_agx_orin_32gb, 28 columns filled
 NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf: 16 rows -> nvidia_jetson_agx_orin_64gb, 25 columns filled
-NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf: 16 rows -> nvidia_jetson_agx_orin_industrial, 24 columns filled
+NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf: 16 rows -> nvidia_jetson_agx_orin_industrial, 25 columns filled
 NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf: 15 rows -> nvidia_jetson_agx_thor_t5000, 22 columns filled
-NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf: 16 rows -> nvidia_jetson_agx_xavier_32gb, 24 columns filled
+NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf: 16 rows -> nvidia_jetson_agx_xavier_32gb, 25 columns filled
 NVIDIA_Jetson_Nano_datasheet.pdf: 14 rows -> nvidia_jetson_nano, 22 columns filled
-NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf: 20 rows -> nvidia_jetson_orin_nx_16gb, 29 columns filled
-NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf: 19 rows -> nvidia_jetson_orin_nano_8gb, 28 columns filled
+NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf: 20 rows -> nvidia_jetson_orin_nx_16gb, 30 columns filled
+NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf: 19 rows -> nvidia_jetson_orin_nano_8gb, 29 columns filled
 NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf: 21 rows -> nvidia_jetson_orin_nano_super_developer_kit, 32 columns filled
 NVIDIA_Jetson_T4000_datasheet.pdf: 15 rows -> nvidia_jetson_t4000, 22 columns filled
 NVIDIA_Jetson_TX2_datasheet.pdf: 16 rows -> nvidia_jetson_tx2, 25 columns filled
-NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf: 16 rows -> nvidia_jetson_xavier_nx_16gb, 24 columns filled
+NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf: 16 rows -> nvidia_jetson_xavier_nx_16gb, 25 columns filled
 Neousys_NRU_120S_datasheet.pdf: 52 rows -> neousys_nru_120s, 64 columns filled
 Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf: 51 rows -> seeed_studio_recomputer_industrial_j2012, 63 columns filled
 Vecow_EAC_2100_datasheet.pdf: 43 rows -> vecow_eac_2100, 54 columns filled
 
-== Data-quality findings (46)
+== Data-quality findings (52)
 [warning] comparative claim | nvidia_jetson_t4000 | ai_tops | Description claims 'over 4x AGX Orin AI compute'. Like-for-like TOPS: 600 vs. 275 (Jetson AGX Orin 64GB) = 2.2x. The claim likely compares FP4 TFLOPS (1200) with INT8 TOPS. Published peaks only.
 [warning] completeness | ai_blox_blox_mx1010_1 | ai_tops | Not stated in the datasheet.
 [warning] completeness | ai_blox_blox_mx1010_1 | memory_gb | Not stated in the datasheet.
 [warning] cross-document | aetina_aib_mn33_s1 | linked_module_id | Module inside not linked: no datasheet for 'Jetson Orin NX 8GB'.
-[warning] cross-document | neousys_nru_120s | ai_tops | 22 TOPS (basis: INT8 TOPS (dense)) vs. [32] TOPS in the Jetson AGX Xavier 32GB datasheet (basis: not stated). Same module, different published figure: quote both with their source.
+[warning] cross-document | neousys_nru_120s | ai_tops | 22 TOPS (basis: INT8 TOPS (dense)) vs. [32] TOPS in the Jetson AGX Xavier 32GB datasheet (basis: INT8 TOPS). Same module, different published figure: quote both with their source.
 [warning] cross-document | nvidia_igx_orin_700 | linked_module_id | Module inside not linked: family 'IGX Orin' with 64 GB: no matching module datasheet.
 [warning] cross-document | vecow_eac_2100 | linked_module_id | Module inside not linked: family 'Jetson Xavier NX' with 8 GB: no matching module datasheet.
-[warning] portfolio | (all) | ai_tops_basis | TOPS basis (precision / sparse vs. dense) stated for 3 of 15 products. Missing for: nvidia_jetson_agx_thor_t5000, nvidia_jetson_t4000, nvidia_jetson_agx_orin_industrial, nvidia_jetson_orin_nx_16gb, nvidia_jetson_orin_nano_8gb, nvidia_jetson_agx_xavier_32gb, nvidia_jetson_xavier_nx_16gb, nvidia_jetson_orin_nano_super_developer_kit, nvidia_igx_orin_700, aetina_aib_mn33_s1, seeed_studio_recomputer_industrial_j2012, vecow_eac_2100. Do not rank products on raw TOPS across different bases.
+[warning] portfolio | (all) | ai_tops_basis | TOPS precision (INT8, FP8…) stated for 8 of 15 products. Missing for: nvidia_jetson_agx_thor_t5000, nvidia_jetson_t4000, nvidia_jetson_orin_nano_super_developer_kit, nvidia_igx_orin_700, aetina_aib_mn33_s1, seeed_studio_recomputer_industrial_j2012, vecow_eac_2100. Do not rank products on raw TOPS across different bases.
+[warning] portfolio | (all) | ai_tops_basis | Sparse vs. dense stated for 3 of 15 products. Missing for: nvidia_jetson_agx_thor_t5000, nvidia_jetson_t4000, nvidia_jetson_agx_orin_industrial, nvidia_jetson_orin_nx_16gb, nvidia_jetson_orin_nano_8gb, nvidia_jetson_agx_xavier_32gb, nvidia_jetson_xavier_nx_16gb, nvidia_jetson_orin_nano_super_developer_kit, nvidia_igx_orin_700, aetina_aib_mn33_s1, seeed_studio_recomputer_industrial_j2012, vecow_eac_2100. A sparse figure is about 2× a dense one; do not rank across them.
 [warning] portfolio | (all) | lifecycle_status | No lifecycle status for 14 of 20 products: nvidia_igx_t5000, nvidia_jetson_agx_thor_t5000, nvidia_jetson_t4000, nvidia_jetson_agx_orin_64gb, nvidia_jetson_agx_orin_industrial, nvidia_jetson_agx_orin_32gb, nvidia_jetson_orin_nx_16gb, nvidia_jetson_orin_nano_8gb, nvidia_jetson_agx_xavier_32gb, nvidia_jetson_xavier_nx_16gb, nvidia_jetson_nano, nvidia_igx_thor_developer_kit_mini, nvidia_jetson_orin_nano_super_developer_kit, ai_blox_blox_mx1010_1.
 [info] completeness | aetina_aib_mn33_s1 | cooling | Not stated in the datasheet.
 [info] completeness | aetina_aib_mn33_s1 | ip_rating | Not stated in the datasheet.
@@ -73,12 +74,17 @@ Vecow_EAC_2100_datasheet.pdf: 43 rows -> vecow_eac_2100, 54 columns filled
 [info] from description | nvidia_jetson_agx_orin_64gb | ai_tops_basis | Value 'INT8 TOPS (sparse)' taken from the description, not the spec table: '275 INT8 TOPS (sparse)' (p.1).
 [info] from description | nvidia_jetson_agx_orin_64gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
 [info] from description | nvidia_jetson_agx_orin_industrial | pin_compatible_with | Value 'AGX Orin' taken from the description, not the spec table: 'pin-compatible with AGX Orin' (p.1).
+[info] from description | nvidia_jetson_agx_orin_industrial | ai_tops_basis | Value 'INT8 TOPS' taken from the description, not the spec table: '248 INT8 TOPS' (p.1).
+[info] from description | nvidia_jetson_agx_xavier_32gb | ai_tops_basis | Value 'INT8 TOPS' taken from the description, not the spec table: '32 INT8 TOPS' (p.1).
 [info] from description | nvidia_jetson_agx_xavier_32gb | cpu_model | Value 'Carmel' taken from the description, not the spec table: 'Carmel' (p.1).
 [info] from description | nvidia_jetson_nano | fp16_tflops | Value 0.472 taken from the description, not the spec table: '472 GFLOPS FP16' (p.1).
+[info] from description | nvidia_jetson_orin_nano_8gb | ai_tops_basis | Value 'INT8 TOPS' taken from the description, not the spec table: '67 INT8 TOPS' (p.1).
 [info] from description | nvidia_jetson_orin_nano_8gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
 [info] from description | nvidia_jetson_orin_nano_super_developer_kit | price_usd | Value 249.0 taken from the description, not the spec table: '$249' (p.1).
+[info] from description | nvidia_jetson_orin_nx_16gb | ai_tops_basis | Value 'INT8 TOPS' taken from the description, not the spec table: '157 INT8 TOPS' (p.1).
 [info] from description | nvidia_jetson_orin_nx_16gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
 [info] from description | nvidia_jetson_tx2 | fp16_tflops | Value 1.33 taken from the description, not the spec table: '1.33 TFLOPS FP16' (p.1).
 [info] from description | nvidia_jetson_tx2 | cpu_model | Value 'Denver' taken from the description, not the spec table: 'Denver' (p.1).
+[info] from description | nvidia_jetson_xavier_nx_16gb | ai_tops_basis | Value 'INT8 TOPS' taken from the description, not the spec table: '21 INT8 TOPS' (p.1).
 [info] from description | nvidia_jetson_xavier_nx_16gb | cpu_model | Value 'Carmel' taken from the description, not the spec table: 'Carmel' (p.1).
 [info] portfolio | (all) | lifecycle_status | EOL products (do not recommend for new designs): nvidia_jetson_tx2, neousys_nru_120s, seeed_studio_recomputer_industrial_j2012.

@@ -44,6 +44,18 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(self.v("nvidia_jetson_agx_thor_t5000", "fp4_tflops"), 2070)
         self.assertEqual(self.v("nvidia_jetson_agx_orin_32gb", "ai_tops_basis"), "INT8 TOPS (sparse, Base)")
 
+    def test_tops_precision_from_description_without_sparsity(self):
+        # "up to 157 INT8 TOPS (Super mode)": the precision is printed, sparse/dense is not.
+        nx = self.by_id["nvidia_jetson_orin_nx_16gb"]
+        self.assertEqual(nx.get("ai_tops_basis"), "INT8 TOPS")
+        self.assertIn("Super-mode figure", nx.sources["ai_tops_basis"])
+        self.assertEqual(self.v("nvidia_jetson_orin_nano_8gb", "ai_tops_basis"), "INT8 TOPS")
+        self.assertEqual(self.v("nvidia_jetson_agx_orin_industrial", "ai_tops_basis"), "INT8 TOPS")
+        self.assertEqual(self.v("nvidia_jetson_agx_orin_64gb", "ai_tops_basis"), "INT8 TOPS (sparse)")
+        self.assertIsNone(self.v("vecow_eac_2100", "ai_tops_basis"))   # "(21 TOPS)" names no precision
+        dq = [i.finding for i in self.issues if i.column == "ai_tops_basis" and i.check == "portfolio"]
+        self.assertTrue(any("Sparse vs. dense stated for 3 of 15" in f for f in dq))
+
     def test_numbers_with_commas_decimals_and_negatives(self):
         self.assertEqual(self.v("nvidia_igx_orin_700", "ai_tops"), 1705)
         self.assertEqual(self.v("nvidia_jetson_agx_orin_64gb", "memory_bw_gbps"), 204.8)

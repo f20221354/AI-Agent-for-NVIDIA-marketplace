@@ -136,10 +136,15 @@ def check_claims(p: Product, products: list[Product], out: list[Issue]):
 def check_portfolio(products: list[Product], out: list[Issue]):
     with_tops = [p for p in products if p.get("ai_tops") is not None]
     no_basis = [p.product_id for p in with_tops if not p.get("ai_tops_basis")]
+    no_sparsity = [p.product_id for p in with_tops if not re.search(r"sparse|dense", p.get("ai_tops_basis") or "", re.I)]
     if no_basis:
         out.append(Issue("warning", "portfolio", "(all)", "ai_tops_basis",
-                         f"TOPS basis (precision / sparse vs. dense) stated for {len(with_tops) - len(no_basis)} of {len(with_tops)} products. "
+                         f"TOPS precision (INT8, FP8…) stated for {len(with_tops) - len(no_basis)} of {len(with_tops)} products. "
                          f"Missing for: {', '.join(no_basis)}. Do not rank products on raw TOPS across different bases."))
+    if no_sparsity:
+        out.append(Issue("warning", "portfolio", "(all)", "ai_tops_basis",
+                         f"Sparse vs. dense stated for {len(with_tops) - len(no_sparsity)} of {len(with_tops)} products. "
+                         f"Missing for: {', '.join(no_sparsity)}. A sparse figure is about 2× a dense one; do not rank across them."))
     missing_lc = [p.product_id for p in products if not p.get("lifecycle_status") and not p.get("lifecycle_until_year")]
     if missing_lc:
         out.append(Issue("warning", "portfolio", "(all)", "lifecycle_status", f"No lifecycle status for {len(missing_lc)} of {len(products)} products: {', '.join(missing_lc)}."))

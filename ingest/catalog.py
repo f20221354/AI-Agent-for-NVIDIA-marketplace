@@ -89,12 +89,18 @@ def apply_description(p: Product):
         value = convert(m)
         if p.set(column, value, f"p.{page} description", overwrite=False):
             p.long.append(LongRow(p.product_id, "description", "", "", m.group(0).strip(), column, value, page))
-    # "up to 275 INT8 TOPS (sparse)": the basis of the TOPS figure, kept only when the number matches the table's
-    m = re.search(r"(\d[\d,]*)\s*(INT8|FP8|FP16|FP4)\s*TOPS\s*\((sparse|dense)\b[^)]*\)", desc)
-    if m and p.get("ai_tops") == int(m.group(1).replace(",", "")):
-        basis = f"{m.group(2)} TOPS ({m.group(3)})"
-        if p.set("ai_tops_basis", basis, f"p.{page} description", overwrite=False):
+    # "up to 275 INT8 TOPS (sparse)" / "up to 157 INT8 TOPS (Super mode)": the basis of the TOPS figure, kept only
+    # when the number matches the table's base or Super-mode TOPS. Sparse/dense is recorded only when printed.
+    for m in re.finditer(r"(\d[\d,]*)\s*(INT8|FP8|FP16|FP4)\s*TOPS(?:\s*\((sparse|dense)\b[^)]*\))?", desc):
+        n = int(m.group(1).replace(",", ""))
+        where = ("" if p.get("ai_tops") == n else
+                 f", printed with the {n} TOPS Super-mode figure" if p.get("ai_tops_super") == n else None)
+        if where is None:
+            continue
+        basis = f"{m.group(2)} TOPS" + (f" ({m.group(3)})" if m.group(3) else "")
+        if p.set("ai_tops_basis", basis, f"p.{page} description{where}", overwrite=False):
             p.long.append(LongRow(p.product_id, "description", "", "", m.group(0).strip(), "ai_tops_basis", basis, page))
+        break
     models = list(dict.fromkeys(CPU_MODEL_RE.findall(desc)))
     if models and p.set("cpu_model", ", ".join(models), f"p.{page} description", overwrite=False):
         p.long.append(LongRow(p.product_id, "description", "", "", ", ".join(models), "cpu_model", ", ".join(models), page))

@@ -22,7 +22,7 @@
 | **Built from** | The 20 datasheets supplied: 12 modules, 2 developer kits, 1 board kit and 5 partner systems |
 | **How** | One command (`python -m ingest`) runs in under a second. Plain Python, with no AI model between the PDFs and the Excel file. |
 | **Contents** | One row per product and 98 spec columns, with units in the column names. Every value records its datasheet, page and section. |
-| **Checked** | All 501 spec-table values match an independent PDF reader on the page they cite. 46 data-quality findings are listed in the `Data_Quality` sheet. |
+| **Checked** | All 501 spec-table values match an independent PDF reader on the page they cite. 52 data-quality findings are listed in the `Data_Quality` sheet. |
 
 Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came from) · **Specs_Long** (every value with its original wording) · **Data_Quality** · **Data_Dictionary** · **Sources**.
 

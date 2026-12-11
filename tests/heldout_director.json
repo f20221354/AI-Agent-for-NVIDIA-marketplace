@@ -137,10 +137,10 @@
     ],
     "expected": "answer",
     "must_contain": [
-      "37"
+      "42"
     ],
     "must_not_contain": [],
-    "why": "Data_Quality sheet with 9 warnings and 36 info findings"
+    "why": "Data_Quality sheet with 10 warnings and 42 info findings"
   },
   {
     "id": "D-12",
