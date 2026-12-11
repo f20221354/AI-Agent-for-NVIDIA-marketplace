@@ -18,6 +18,9 @@ def inline(t):
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", t)
+    # links: [text](https://...) and bare https:// addresses become clickable in the PDF
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
+    t = re.sub(r'(?<!href=")(?<![">])(https?://[^\s<)]+[^\s<).,;:])', r'<a href="\1">\1</a>', t)
     return t
 
 

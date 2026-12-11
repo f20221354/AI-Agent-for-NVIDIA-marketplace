@@ -1,6 +1,7 @@
 # Demo Pack: NVIDIA Marketplace catalog assistant (rules-based)
 
 **Prospect:** NVIDIA Marketplace (Jetson modules, developer kits and partner systems)
+**Live app:** https://fde-catalog-demo.vercel.app
 **On the call:** Director of Applications Engineering and 2 people from Sales
 **What we show:** a **rules-based catalog assistant** (Part II). It reads the Excel catalog built from their datasheets, parses each question with fixed rules (no language model), and answers only from cited catalog values. In production, an LLM would take over the parsing and wording; the numbers would still come only from the cited catalog.
 **Goal of the call:** show that an assistant built on their own datasheets answers product questions correctly, cites the page for every number, and says so when the answer is not in the data. Then agree on a pilot.

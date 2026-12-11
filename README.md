@@ -1,5 +1,7 @@
 # NVIDIA Marketplace catalog: datasheet ingestion
 
+**Live app:** [https://fde-catalog-demo.vercel.app](https://fde-catalog-demo.vercel.app) · **Demo Pack:** [DEMO_PACK.pdf](DEMO_PACK.pdf)
+
 This pipeline reads the 20 Jetson and partner-system datasheets in `datasheets/` and writes one Excel catalog, `excel_output/nvidia_marketplace_catalog.xlsx`. It is plain Python with no LLM, embeddings or other AI model, and every value in the catalog cites the datasheet and page it came from.
 
 ## How to run
