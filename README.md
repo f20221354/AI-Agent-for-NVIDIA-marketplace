@@ -22,7 +22,7 @@ One test compares every extracted table value against the page text from `pdftot
 
 ## Web app: PDFs → Excel → ask (hosted on Vercel)
 
-The web app has four tabs in order: **1 · Build the catalog from PDFs** (opens first), **2 · Ask a question**, **3 · How well it works** and **4 · Downloads**. A short "how it works" strip at the top explains the three steps (datasheets → Excel catalog → answers) for a first-time visitor, and **▶ How to use this site** plays a 1-minute captioned walkthrough (`public/tutorial.mp4`, recorded from the live site).
+The web app has four tabs in order: **1 · Build the catalog from PDFs** (opens first), **2 · Ask a question**, **3 · How well it works** and **4 · Downloads**. A short "how it works" strip at the top explains the three steps (datasheets → Excel catalog → answers) for a first-time visitor, and **▶ How to use this site** plays a 1-minute captioned walkthrough with a US English voice-over (`public/tutorial.mp4`, recorded from the live site; the narration is macOS text-to-speech). A **Dark screen / Light screen** button switches the colours; the choice is remembered in the browser, and with no choice the system setting is used.
 
 **Persona views (Ask tab, "I am:").** The same answer, arranged for the person asking (`agent/persona.py`):
 

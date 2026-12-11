@@ -4,16 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NVIDIA Marketplace product catalog</title>
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
   :root {
     --bg: #ffffff; --panel: #f6f7f9; --line: #e2e5ea; --text: #1d2127; --muted: #5d6673;
     --accent: #4f8a00; --accent-soft: #eef6e2; --warn: #a15c00; --warn-soft: #fff4e0; --bad: #b42318;
-    --user: #eef1f5; --radius: 10px;
+    --user: #eef1f5; --on-accent: #ffffff; --radius: 10px; color-scheme: light;
+  }
+  /* Dark colours: used when the visitor picks Dark, or picks nothing and their system is dark. */
+  :root[data-theme="dark"] {
+    --bg: #14161a; --panel: #1c1f24; --line: #2c3038; --text: #e8eaed; --muted: #9aa3ae;
+    --accent: #8fd14f; --accent-soft: #1f2a14; --warn: #f0b45a; --warn-soft: #2b2214; --bad: #ff8a80; --user: #22262d;
+    --on-accent: #14161a; color-scheme: dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #14161a; --panel: #1c1f24; --line: #2c3038; --text: #e8eaed; --muted: #9aa3ae;
-            --accent: #8fd14f; --accent-soft: #1f2a14; --warn: #f0b45a; --warn-soft: #2b2214; --bad: #ff8a80; --user: #22262d; }
+    :root:not([data-theme="light"]) {
+      --bg: #14161a; --panel: #1c1f24; --line: #2c3038; --text: #e8eaed; --muted: #9aa3ae;
+      --accent: #8fd14f; --accent-soft: #1f2a14; --warn: #f0b45a; --warn-soft: #2b2214; --bad: #ff8a80; --user: #22262d;
+      --on-accent: #14161a; color-scheme: dark;
+    }
   }
+  .titlebar .tools { display: flex; gap: 8px; align-items: center; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -29,7 +40,7 @@
   button.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text);
                padding: 8px 14px; border-radius: 8px; cursor: pointer; }
   button.btn:hover:not(:disabled) { border-color: var(--accent); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   @media (prefers-color-scheme: dark) { button.primary { color: #10140b; } }
   button:disabled { opacity: .5; cursor: default; }
   .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
@@ -82,7 +93,7 @@
   .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
   .step b { display: block; margin-bottom: 2px; }
   .step .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent);
-             color: #fff; font-size: 12.5px; font-weight: 700; margin-right: 6px; }
+             color: var(--on-accent); font-size: 12.5px; font-weight: 700; margin-right: 6px; }
   @media (prefers-color-scheme: dark) { .step .n { color: #10140b; } }
   .group h3 { font-size: 13.5px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
   .pill { display: inline-block; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--panel);
@@ -100,7 +111,7 @@
   .persona span.k { color: var(--muted); font-size: 13.5px; margin-right: 4px; }
   .persona button { font: inherit; font-size: 13.5px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
                     padding: 5px 12px; border-radius: 999px; cursor: pointer; }
-  .persona button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .persona button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   @media (prefers-color-scheme: dark) { .persona button[aria-pressed="true"] { color: #10140b; } }
   .persona-note { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
   .msg .body blockquote { margin: 6px 0 10px; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px; }
@@ -116,7 +127,10 @@
 <main>
   <div class="titlebar">
     <h1>NVIDIA Marketplace catalog assistant</h1>
-    <button class="btn" id="tutorial-open">▶ How to use this site (1 min)</button>
+    <div class="tools">
+      <button class="btn" id="theme-toggle" type="button" title="Switch between light and dark screen"></button>
+      <button class="btn" id="tutorial-open">▶ How to use this site (1 min)</button>
+    </div>
   </div>
   <p class="lead">Ask about the 20 Jetson modules, developer kits and partner systems in plain English.
     Every answer comes from their datasheets and shows the page it came from. If a datasheet doesn't say, the assistant says so instead of guessing.</p>
@@ -500,6 +514,19 @@ document.querySelectorAll(".persona button").forEach((b) => b.addEventListener("
 $("#persona-note").textContent = PERSONA.engineer.note;
 
 // ---------- tutorial video
+// Light / dark screen. The choice is remembered in this browser; with no choice, the system setting is used.
+const themeBtn = $("#theme-toggle");
+const isDark = () => (document.documentElement.dataset.theme ||
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+const showTheme = () => { themeBtn.textContent = isDark() ? "☀ Light screen" : "☾ Dark screen"; };
+themeBtn.addEventListener("click", () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  showTheme();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showTheme);
+showTheme();
 $("#tutorial-open").addEventListener("click", () => { $("#tutorial").hidden = false; $("#tutorial-video").play().catch(() => {}); });
 const closeTutorial = () => { $("#tutorial-video").pause(); $("#tutorial").hidden = true; };
 $("#tutorial-close").addEventListener("click", closeTutorial);
