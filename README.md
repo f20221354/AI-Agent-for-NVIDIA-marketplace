@@ -147,6 +147,15 @@ Part II is a **rules-based catalog assistant**, not a language model. Fixed rule
 
 Expect about 75–80% on new wordings from the rule-based router, which is why the LLM does this step in production. Every wrong answer found was fixed. The 3 remaining v2 misses give no wrong facts: an unneeded clarifying question, a missing row and an unhelpful out-of-scope reply. Run `python -m tests.eval_question_map` and `python -m tests.eval_heldout`. The results are in `research/question_map_eval.md` and `research/heldout_eval.md`.
 
+### Prompted Claude run of the 5 demo queries (separate from the app)
+
+The brief asks for an AI agent prompted with the catalog. [`research/claude_catalog_demo.md`](research/claude_catalog_demo.md) records Claude Opus 5.5 (`claude-opus-5-5`) answering the five demo queries. It was given only the prompt in `agent/catalog_agent_prompt.txt` and the generated workbook as text, one fresh session per question, with no tools and no repo files. A reviewer check against the workbook sits below the unedited replies. It is a demonstration only: the pipeline and the hosted app make no model calls, and the answers in DEMO_PACK.md come from the hosted rules-based assistant.
+
+```bash
+PYTHONPATH=. .venv/bin/python research/tools/run_claude_catalog_demo.py   # needs a signed-in claude CLI
+PYTHONPATH=. .venv/bin/python research/tools/run_claude_catalog_demo.py --export-only   # workbook text only, no model call
+```
+
 ## End-to-end workflow
 
 ```mermaid
@@ -250,6 +259,6 @@ tests/               spot checks, pdftotext cross-check, question-map evaluation
 excel_output/        all deliverables: nvidia_marketplace_catalog.xlsx (+ _run_log.txt),
                      question_answers.xlsx (422 questions with actual answers),
                      NVIDIA_Marketplace_Question_Map.pdf
-research/            persona question map and demo preparation
+research/            persona question map, demo preparation, prompted Claude run (claude_catalog_demo.md)
 requirements.txt
 ```

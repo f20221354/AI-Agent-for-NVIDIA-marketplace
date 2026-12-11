@@ -51,6 +51,8 @@ Run them in this order. Each shows a different type of question, and the last sh
 
 **The answers below are copied unedited from the live web app** (https://fde-catalog-demo.vercel.app, tab "2 · Ask a question", which calls `/api/ask`), captured on 10 December 2026. Anything that is not in the assistant's reply is under **Say**: that is context the presenter adds, not something the assistant claims.
 
+**Prompted Claude run.** The same five questions were also run through Claude Opus 5.5, prompted with the generated workbook: [https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/research/claude_catalog_demo.md](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/research/claude_catalog_demo.md). That page has Claude's unedited replies and a reviewer check against the workbook. Every answer in this section is from the hosted rules-based assistant, not from Claude.
+
 ### Q1. Lookup with source *(convinces the Director: "can I trust the numbers?")*
 **Ask:** "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?"
 

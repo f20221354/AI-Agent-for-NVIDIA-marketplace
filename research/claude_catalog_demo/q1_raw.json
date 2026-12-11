@@ -1,0 +1,79 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "stop_reason": "end_turn",
+  "num_turns": 1,
+  "session_id": "3f5eed83-42d6-494f-a654-125afcc75991",
+  "duration_ms": 12215,
+  "total_cost_usd": 0.7228331,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 87578,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 671,
+    "output_tokens_details": {
+      "thinking_tokens": 133
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 87578,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 671,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 87578,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 87578
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 87666,
+      "outputTokens": 29,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0087811,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 671,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 87578,
+      "webSearchRequests": 0,
+      "costUSD": 0.714052,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 133,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 87578,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "**The only maximum temperature stated for the Jetson AGX Orin Industrial is 85 °C, and it is the module's thermal transfer plate (TTP) limit.** It is not an ambient operating temperature. Source: `NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf`, page 1, spec table, row \"Module Max TTP Temperature: 85 °C\".\n\n**What this value means**\n- TTP is the module's thermal plate, where your heatsink or cold plate attaches. Your thermal solution must keep that plate at or below 85 °C under your workload and power mode.\n- It does not tell you what air temperature the module can run in. That depends on the carrier board, enclosure and cooling design.\n- For comparison, the standard Jetson AGX Orin 64GB lists 80 °C TTP (`NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf`, p.1 table). The Industrial module allows 5 °C more at the plate.\n\n**What I could not verify from the catalog**\n- **Ambient operating temperature range:** not stated. The p.1 description says only \"extended temp\", with no figures.\n- **Maximum junction temperature:** not stated for this module.\n- **Operating conditions:** the datasheet gives none for the 85 °C figure, such as a power mode. The module's power envelope is 15–75 W (p.1 table).\n\nIf the customer needs an ambient rating, it has to come from the complete system or carrier-board datasheet, not this module datasheet. No partner system in this catalog is listed with the AGX Orin Industrial module."
+}

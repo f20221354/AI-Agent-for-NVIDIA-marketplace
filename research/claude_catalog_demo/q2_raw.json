@@ -1,0 +1,79 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "stop_reason": "end_turn",
+  "num_turns": 1,
+  "session_id": "e2e8a451-93a2-469f-a641-2e923a115c08",
+  "duration_ms": 19169,
+  "total_cost_usd": 0.7471557,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 87578,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1887,
+    "output_tokens_details": {
+      "thinking_tokens": 422
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 87578,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1887,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 87578,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 87578
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 87667,
+      "outputTokens": 34,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0087837,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 1887,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 87578,
+      "webSearchRequests": 0,
+      "costUSD": 0.738372,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 422,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 87578,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "result": "# Jetson Orin Nano 8GB vs. Jetson Orin NX 16GB (modules)\n\n**Recommendation:** Choose the **Orin NX 16GB** if you need more AI headroom, 16 GB of memory, or NVDLA offload. It has about 2.3× the published Super-mode TOPS and twice the memory. Choose the **Orin Nano 8GB** if power budget and entry cost come first. Its Super-mode ceiling is 25 W versus 40 W for the NX.\n\nBoth modules use the same 260-pin SO-DIMM (69.6 × 45 mm) form factor. The Orin Nano Super Developer Kit datasheet (p.1, description) says its reference carrier is \"compatible with all Orin NX/Orin Nano modules.\" That means one carrier design can support either module, but confirm this for any third-party carrier.\n\nThese are **module** specs, not complete-system specs. Sources:\n- `NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf`, p.1 table\n- `NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf`, p.1 table\n\n## Side-by-side\n\n| Spec | Orin Nano 8GB | Orin NX 16GB |\n|---|---|---|\n| Max AI performance, **base** | 40 TOPS | 100 TOPS |\n| Max AI performance, **Super** | 67 TOPS | 157 TOPS |\n| Max FP32, base | *not stated* | 1.88 TFLOPS |\n| Max FP32, Super | 2.1 TFLOPS | 2.4 TFLOPS |\n| GPU | Ampere, 1,024 CUDA / 32 Tensor cores | Ampere, 1,024 CUDA / 32 Tensor cores |\n| NVDLA engines | **0** | **2** |\n| CPU | 6-core Cortex-A78AE* | 8-core Cortex-A78AE* |\n| Memory | 8 GB LPDDR5 | 16 GB LPDDR5 |\n| Memory bandwidth, base | 68 GB/s | 102 GB/s |\n| Memory bandwidth, Super | 102 GB/s | 102 GB/s |\n| Power envelope, **base** | 7–15 W | 10–25 W |\n| Power envelope, **Super** | 7–25 W | 10–40 W |\n| Module max junction temp | 105 °C | 105 °C |\n| Form factor | 260-pin SO-DIMM (69.6 × 45 mm) | 260-pin SO-DIMM (69.6 × 45 mm) |\n\n*The CPU core type comes from the p.1 description. The core count comes from the p.1 table.\n\n## Key differences\n\n- **AI compute:** The NX has 2.5× the Nano's TOPS in base mode and about 2.3× in Super mode. Both are published peaks, and neither datasheet states the TOPS basis (precision, sparse vs. dense). Treat the ratio as indicative, not a measured benchmark.\n- **The GPU is the same; the rest of the chip differs.** CUDA and Tensor core counts are identical. The NX's advantage comes from 2 NVDLA engines, 2 more CPU cores, double the memory, and a higher power ceiling.\n- **Super mode narrows the memory gap.** The Nano rises from 68 to 102 GB/s in Super mode, which matches the NX. The NX stays at 102 GB/s in both modes.\n- **FP32 is close in Super mode:** 2.1 TFLOPS for the Nano versus 2.4 TFLOPS for the NX.\n\n## Things to watch when quoting\n\n- **State the power mode with the number.** Both datasheet descriptions quote the Super-mode power range (Nano 7–25 W, NX 10–40 W), not the base range (Data_Quality notes).\n- **Thermal limits:** 105 °C is a chip junction limit, not an ambient operating rating. Neither module datasheet gives an ambient operating range. That depends on the carrier and enclosure.\n\n## Could not verify from the catalog\n\n- Nano 8GB base-mode FP32\n- TOPS basis for either module\n- Lifecycle status for either module\n- Module list prices. The $249 figure belongs to the Orin Nano Super *Developer Kit*, not the bare module."
+}

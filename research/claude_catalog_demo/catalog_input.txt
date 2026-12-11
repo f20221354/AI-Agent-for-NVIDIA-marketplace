@@ -1,0 +1,1449 @@
+WORKBOOK: nvidia_marketplace_catalog.xlsx
+
+### Sheet README
+NVIDIA Marketplace product catalog
+Generated 2026-12-10 16:01 from 20 datasheets in 'datasheets/' by the Rapidflare ingestion pipeline (no LLM or AI model used).
+20 products · 98 columns · 466 spec-table values · Data_Quality: 0 errors, 9 warnings, 37 notes.
+Sheets
+Catalog — one row per product; one column per spec, unit in the column name (e.g. power_max_w). Filter and compare here.
+Catalog_Sources — same rows and columns as Catalog: the page and section each value came from. The file is in the source_file column.
+Specs_Long — every value exactly as printed, with datasheet file and page, plus values taken from descriptions and derived values.
+Data_Quality — automatic findings: datasheet conflicts, missing key specs, unlinked modules, marketing claims to check.
+Data_Dictionary — what each column means, its unit, and how many products of each category have it.
+Sources — input files, pages and how many values each produced.
+How to read values
+Empty cell = not stated in the datasheet. It never means 'No'.
+Base and Super-mode values are separate columns (ai_tops vs ai_tops_super, power_max_w vs power_super_max_w). Always quote the mode.
+Temperatures: module_ttp_max_c / module_junction_max_c are chip limits; operating_temp_*_c is the air around a device. They are not comparable.
+TOPS figures are published peaks; their basis (precision, sparse vs dense) is in ai_tops_basis where stated. Do not rank across different bases.
+Sources: 'p.N table' = spec table on page N · 'p.N description' = intro paragraph on page N · 'derived: …' = rule applied by the pipeline.
+
+### Sheet Data_Dictionary (column | meaning | unit)
+product_name | Product name (datasheet title) | 
+display_name | Manufacturer + product name | 
+manufacturer | Manufacturer | 
+category | Category: Module / Developer Kit / Board Kit / Partner System | 
+device_type | Device type as printed (or derived) | 
+product_line | Product line | 
+lifecycle_status | Lifecycle status (Active / EOL) | 
+lifecycle_until_year | Supported until (year) | year
+part_number | Part number | 
+price_usd | List price | USD
+platform | Compute platform | 
+module_family | Jetson / IGX module family | 
+compute_module | Module inside (as printed) | 
+linked_module_id | Catalog row of the module inside | 
+module_link_method | How the module link was made | 
+pin_compatible_with | Pin-compatible with (from description) | 
+ai_tops | Max AI performance, base mode | TOPS
+ai_tops_super | Max AI performance, Super mode | TOPS
+ai_tops_basis | How TOPS is measured (precision / sparsity) | 
+fp4_tflops | Max FP4 AI performance | TFLOPS
+fp16_tflops | FP16 performance (from description) | TFLOPS
+fp32_tflops | Max FP32, base mode | TFLOPS
+fp32_tflops_super | Max FP32, Super mode | TFLOPS
+gpu_architecture | GPU architecture | 
+cuda_cores | GPU CUDA cores | 
+tensor_cores | Tensor cores | 
+nvdla_engines | NVDLA engines | 
+cpu_cores | CPU cores | 
+cpu_model | CPU core type (from description) | 
+memory_gb | Memory | GB
+memory_type | Memory type | 
+ecc_memory | ECC memory (from description) | 
+memory_bw_gbps | Memory bandwidth, base mode | GB/s
+memory_bw_super_gbps | Memory bandwidth, Super mode | GB/s
+storage_gb | Onboard storage | GB
+drive_bays_2_5in | 2.5" drive bays | 
+power_min_w | Power envelope min, base mode | W
+power_max_w | Power envelope max, base mode | W
+power_super_min_w | Power envelope min, Super mode | W
+power_super_max_w | Power envelope max, Super mode | W
+max_power_consumption_w | System max power consumption | W
+input_voltage_min_v | DC input voltage min | V
+input_voltage_max_v | DC input voltage max | V
+poe_standard | PoE standard | 
+poe_budget_w | PoE total power budget | W
+module_ttp_max_c | Module max TTP (thermal plate) temperature | °C
+module_junction_max_c | Module max junction temperature | °C
+operating_temp_min_c | Device operating temperature min (ambient) | °C
+operating_temp_max_c | Device operating temperature max (ambient) | °C
+operating_temp_condition | Operating temperature condition | 
+cooling | Cooling | 
+form_factor | Module connector / form factor | 
+length_mm | Length | mm
+width_mm | Width | mm
+height_mm | Height | mm
+weight_g | Weight | g
+ip_rating | IP rating | 
+shock_rating | Shock rating | 
+vibration_rating | Vibration rating | 
+mounting | Mounting options | 
+humidity_rating | Humidity rating | 
+camera_inputs_total | Dedicated camera inputs (MIPI + GMSL + PoE ports) | 
+mipi_camera_inputs | MIPI CSI camera inputs | 
+gmsl_camera_inputs | GMSL camera inputs | 
+ethernet_ports | Ethernet ports | 
+ethernet_max_gbps | Max Ethernet speed | Gbps
+sfp_qsfp_ports | SFP/QSFP ports | 
+has_poe | PoE | 
+poe_ports | PoE ports | 
+usb_ports | USB ports | 
+has_hdmi | HDMI | 
+has_displayport | DisplayPort | 
+has_can | CAN bus | 
+can_ports | CAN ports | 
+has_serial | Serial COM (RS-232/422/485) | 
+serial_ports | Serial ports | 
+has_digital_io | Digital I/O | 
+dio_channels | Digital I/O channels (total) | 
+di_channels | Digital input channels | 
+do_channels | Digital output channels | 
+has_m2 | M.2 slot | 
+m2_slots | M.2 slots | 
+m2_keys | M.2 keys / sizes | 
+has_mpcie | mini-PCIe | 
+mpcie_slots | mini-PCIe slots | 
+pcie_gen | PCIe max generation | 
+has_sim | SIM slot | 
+has_sd_card | SD/TF card slot | 
+cellular | Cellular | 
+has_wifi_bt | Wi-Fi / Bluetooth | 
+sdk_support | SDK support | 
+certifications | Certifications | 
+functional_safety | Functional safety (from description) | 
+application_domains | Application domains | 
+marketplace_listings | Marketplace listings | 
+partner_programs | Partner programs | 
+description | Datasheet description (verbatim) | 
+source_file | Datasheet file | 
+
+### Sheet Catalog with Catalog_Sources (one block per product; column = value [unit] (source page/section); empty cells omitted = not stated)
+
+## NVIDIA IGX T5000  (file: NVIDIA_IGX_T5000_datasheet.pdf)
+- product_name = IGX T5000 (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- part_number = 900-23834-0080-000 (p.1 description)
+- platform = NVIDIA IGX (p.1 table)
+- module_family = IGX Thor (p.1 table)
+- fp4_tflops = 2070 TFLOPS (p.1 table)
+- gpu_architecture = Blackwell (p.1 table)
+- cuda_cores = 2560 (p.1 table)
+- cpu_cores = 14 (p.1 table)
+- cpu_model = Neoverse-V3AE (p.1 description)
+- memory_gb = 128 GB (p.1 table)
+- memory_type = LPDDR5X (p.1 table)
+- memory_bw_gbps = 273 GB/s (p.1 table)
+- power_min_w = 40 W (p.1 table)
+- power_max_w = 130 W (p.1 table)
+- form_factor = 699-pin B2B (100x87mm) (p.1 table)
+- functional_safety = Optional (p.1 description)
+- description = IGX Thor system-on-module (P/N 900-23834-0080-000) for custom carrier boards with optional functional safety; a separate SKU from Jetson T5000 (P/N 900-13834-0080-001) but form-factor and pin-compatible with it. 2070 FP4 TFLOPS (sparse), 2560-core Blackwell GPU, 14-core Neoverse-V3AE, 128GB LPDDR5X, 4x 25GbE, 699-pin B2B, 40-130 W; no dGPU support (use IGX T7000). (p.1 description)
+
+## NVIDIA Jetson AGX Thor T5000  (file: NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf)
+- product_name = Jetson AGX Thor T5000 (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Thor (p.1 table)
+- ai_tops = 1035 TOPS (p.1 table)
+- fp4_tflops = 2070 TFLOPS (p.1 table)
+- fp32_tflops = 8.064 TFLOPS (p.1 table)
+- gpu_architecture = Blackwell (p.1 table)
+- cuda_cores = 2560 (p.1 table)
+- cpu_cores = 14 (p.1 table)
+- memory_gb = 128 GB (p.1 table)
+- memory_type = LPDDR5X (p.1 table)
+- memory_bw_gbps = 273 GB/s (p.1 table)
+- power_min_w = 40 W (p.1 table)
+- power_max_w = 130 W (p.1 table)
+- module_ttp_max_c = 80 °C (p.1 table)
+- module_junction_max_c = 115 °C (p.1 table)
+- description = Flagship Blackwell-generation SoM for physical AI/humanoid robotics; up to 2070 FP4 TFLOPS, 128GB LPDDR5X (273 GB/s), PCIe Gen5, 25GbE, dual NVDEC/NVENC, MIG-capable. (p.1 description)
+
+## NVIDIA Jetson T4000  (file: NVIDIA_Jetson_T4000_datasheet.pdf)
+- product_name = Jetson T4000 (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Thor (p.1 table)
+- ai_tops = 600 TOPS (p.1 table)
+- fp4_tflops = 1200 TFLOPS (p.1 table)
+- fp32_tflops = 4.7 TFLOPS (p.1 table)
+- gpu_architecture = Blackwell (p.1 table)
+- cuda_cores = 1536 (p.1 table)
+- cpu_cores = 12 (p.1 table)
+- memory_gb = 64 GB (p.1 table)
+- memory_type = LPDDR5X (p.1 table)
+- memory_bw_gbps = 273 GB/s (p.1 table)
+- power_min_w = 40 W (p.1 table)
+- power_max_w = 70 W (p.1 table)
+- module_ttp_max_c = 75 °C (p.1 table)
+- module_junction_max_c = 115 °C (p.1 table)
+- description = Mid-tier Blackwell Thor SoM; up to 1200 FP4 TFLOPS, 64GB memory, 40–70W — over 4x AGX Orin AI compute with high energy efficiency. (p.1 description)
+
+## NVIDIA Jetson AGX Orin 64GB  (file: NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf)
+- product_name = Jetson AGX Orin 64GB (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson AGX Orin (p.1 table)
+- ai_tops = 275 TOPS (p.1 table)
+- ai_tops_basis = INT8 TOPS (sparse) (p.1 description)
+- fp32_tflops = 5.3 TFLOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 2048 (p.1 table)
+- tensor_cores = 64 (p.1 table)
+- nvdla_engines = 2 (p.1 table)
+- cpu_cores = 12 (p.1 table)
+- cpu_model = Cortex-A78AE (p.1 description)
+- memory_gb = 64 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- memory_bw_gbps = 204.8 GB/s (p.1 table)
+- power_min_w = 15 W (p.1 table)
+- power_max_w = 60 W (p.1 table)
+- module_ttp_max_c = 80 °C (p.1 table)
+- form_factor = 699-pin B2B (100x87mm) (p.1 table)
+- description = Flagship Ampere SoM; up to 275 INT8 TOPS (sparse), 2048 CUDA + 64 Tensor cores, 12-core Cortex-A78AE, 64GB LPDDR5 (204.8 GB/s), dual NVDLA, 15–60W. (p.1 description)
+
+## NVIDIA Jetson AGX Orin Industrial  (file: NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf)
+- product_name = Jetson AGX Orin Industrial (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson AGX Orin (p.1 table)
+- pin_compatible_with = AGX Orin (p.1 description)
+- ai_tops = 248 TOPS (p.1 table)
+- fp32_tflops = 4.8 TFLOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 2048 (p.1 table)
+- tensor_cores = 64 (p.1 table)
+- nvdla_engines = 2 (p.1 table)
+- cpu_cores = 12 (p.1 table)
+- memory_gb = 64 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- memory_bw_gbps = 204.8 GB/s (p.1 table)
+- power_min_w = 15 W (p.1 table)
+- power_max_w = 75 W (p.1 table)
+- module_ttp_max_c = 85 °C (p.1 table)
+- form_factor = 699-pin B2B (100x87mm) (p.1 table)
+- description = Industrial-grade Ampere SoM; up to 248 INT8 TOPS, 2048 CUDA + 64 Tensor cores, 64GB LPDDR5, extended temp, 15–75W; pin-compatible with AGX Orin. (p.1 description)
+
+## NVIDIA Jetson AGX Orin 32GB  (file: NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf)
+- product_name = Jetson AGX Orin 32GB (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson AGX Orin (p.1 table)
+- ai_tops = 200 TOPS (p.1 table)
+- ai_tops_super = 241 TOPS (p.1 table)
+- ai_tops_basis = INT8 TOPS (sparse, Base) (p.1 table)
+- fp32_tflops = 3.8 TFLOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 1792 (p.1 table)
+- tensor_cores = 56 (p.1 table)
+- nvdla_engines = 2 (p.1 table)
+- cpu_cores = 8 (p.1 table)
+- cpu_model = Cortex-A78AE (p.1 description)
+- memory_gb = 32 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- memory_bw_gbps = 204.8 GB/s (p.1 table)
+- power_min_w = 15 W (p.1 table)
+- power_max_w = 40 W (p.1 table)
+- power_super_min_w = 15 W (p.1 table)
+- power_super_max_w = 60 W (p.1 table)
+- module_ttp_max_c = 80 °C (p.1 table)
+- form_factor = 699-pin B2B (100x87mm) (p.1 table)
+- description = Ampere SoM; up to 200 INT8 TOPS (sparse), 1792 CUDA + 56 Tensor cores, 8-core Cortex-A78AE, 32GB LPDDR5, 15–40W. (p.1 description)
+
+## NVIDIA Jetson Orin NX 16GB  (file: NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf)
+- product_name = Jetson Orin NX 16GB (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Orin NX (p.1 table)
+- ai_tops = 100 TOPS (p.1 table)
+- ai_tops_super = 157 TOPS (p.1 table)
+- fp32_tflops = 1.88 TFLOPS (p.1 table)
+- fp32_tflops_super = 2.4 TFLOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 1024 (p.1 table)
+- tensor_cores = 32 (p.1 table)
+- nvdla_engines = 2 (p.1 table)
+- cpu_cores = 8 (p.1 table)
+- cpu_model = Cortex-A78AE (p.1 description)
+- memory_gb = 16 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- memory_bw_gbps = 102 GB/s (p.1 table)
+- memory_bw_super_gbps = 102 GB/s (p.1 table)
+- power_min_w = 10 W (p.1 table)
+- power_max_w = 25 W (p.1 table)
+- power_super_min_w = 10 W (p.1 table)
+- power_super_max_w = 40 W (p.1 table)
+- module_junction_max_c = 105 °C (p.1 table)
+- form_factor = 260-pin SO-DIMM (69.6x45mm) (p.1 table)
+- description = Compact Ampere SoM; up to 157 INT8 TOPS (Super mode), 1024 CUDA + 32 Tensor cores, 8-core Cortex-A78AE, 16GB LPDDR5, 10–40W. (p.1 description)
+
+## NVIDIA Jetson Orin Nano 8GB  (file: NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf)
+- product_name = Jetson Orin Nano 8GB (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Orin Nano (p.1 table)
+- ai_tops = 40 TOPS (p.1 table)
+- ai_tops_super = 67 TOPS (p.1 table)
+- fp32_tflops_super = 2.1 TFLOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 1024 (p.1 table)
+- tensor_cores = 32 (p.1 table)
+- nvdla_engines = 0 (p.1 table)
+- cpu_cores = 6 (p.1 table)
+- cpu_model = Cortex-A78AE (p.1 description)
+- memory_gb = 8 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- memory_bw_gbps = 68 GB/s (p.1 table)
+- memory_bw_super_gbps = 102 GB/s (p.1 table)
+- power_min_w = 7 W (p.1 table)
+- power_max_w = 15 W (p.1 table)
+- power_super_min_w = 7 W (p.1 table)
+- power_super_max_w = 25 W (p.1 table)
+- module_junction_max_c = 105 °C (p.1 table)
+- form_factor = 260-pin SO-DIMM (69.6x45mm) (p.1 table)
+- description = Entry Ampere SoM; up to 67 INT8 TOPS (Super mode), 1024 CUDA + 32 Tensor cores, 6-core Cortex-A78AE, 8GB LPDDR5 (102 GB/s), 7–25W. (p.1 description)
+
+## NVIDIA Jetson AGX Xavier 32GB  (file: NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf)
+- product_name = Jetson AGX Xavier 32GB (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson AGX Xavier (p.1 table)
+- ai_tops = 32 TOPS (p.1 table)
+- fp32_tflops = 1.41 TFLOPS (p.1 table)
+- gpu_architecture = Volta (p.1 table)
+- cuda_cores = 512 (p.1 table)
+- tensor_cores = 64 (p.1 table)
+- nvdla_engines = 2 (p.1 table)
+- cpu_cores = 8 (p.1 table)
+- cpu_model = Carmel (p.1 description)
+- memory_gb = 32 GB (p.1 table)
+- memory_type = LPDDR4x (p.1 table)
+- memory_bw_gbps = 136.5 GB/s (p.1 table)
+- power_min_w = 10 W (p.1 table)
+- power_max_w = 30 W (p.1 table)
+- module_ttp_max_c = 80 °C (p.1 table)
+- form_factor = 699-pin B2B (100x87mm) (p.1 table)
+- description = Volta SoM; up to 32 INT8 TOPS, 512 CUDA + 64 Tensor cores, 8-core Carmel, 32GB LPDDR4x, 10–30W. (p.1 description)
+
+## NVIDIA Jetson Xavier NX 16GB  (file: NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf)
+- product_name = Jetson Xavier NX 16GB (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Xavier NX (p.1 table)
+- ai_tops = 21 TOPS (p.1 table)
+- fp32_tflops = 0.845 TFLOPS (p.1 table)
+- gpu_architecture = Volta (p.1 table)
+- cuda_cores = 384 (p.1 table)
+- tensor_cores = 48 (p.1 table)
+- nvdla_engines = 2 (p.1 table)
+- cpu_cores = 6 (p.1 table)
+- cpu_model = Carmel (p.1 description)
+- memory_gb = 16 GB (p.1 table)
+- memory_type = LPDDR4x (p.1 table)
+- memory_bw_gbps = 59.7 GB/s (p.1 table)
+- power_min_w = 10 W (p.1 table)
+- power_max_w = 20 W (p.1 table)
+- module_junction_max_c = 90 °C (p.1 table)
+- form_factor = 260-pin SO-DIMM (69.6x45mm) (p.1 table)
+- description = Compact Volta SoM; up to 21 INT8 TOPS, 384 CUDA + 48 Tensor cores, 6-core Carmel, 16GB LPDDR4x, 10–20W. (p.1 description)
+
+## NVIDIA Jetson Nano  (file: NVIDIA_Jetson_Nano_datasheet.pdf)
+- product_name = Jetson Nano (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Nano (p.1 table)
+- fp16_tflops = 0.472 TFLOPS (p.1 description)
+- fp32_tflops = 0.236 TFLOPS (p.1 table)
+- gpu_architecture = Maxwell (p.1 table)
+- cuda_cores = 128 (p.1 table)
+- tensor_cores = 0 (p.1 table)
+- nvdla_engines = 0 (p.1 table)
+- cpu_cores = 4 (p.1 table)
+- memory_gb = 4 GB (p.1 table)
+- memory_type = LPDDR4 (p.1 table)
+- memory_bw_gbps = 25.6 GB/s (p.1 table)
+- power_min_w = 5 W (p.1 table)
+- power_max_w = 10 W (p.1 table)
+- form_factor = 260-pin SO-DIMM (69.6x45mm) (p.1 table)
+- description = Entry Maxwell SoM; 472 GFLOPS FP16, 128 CUDA cores, 4-core Cortex-A57, 4GB LPDDR4 (25.6 GB/s), 5–10W; for entry edge AI/IoT. (p.1 description)
+
+## NVIDIA Jetson TX2  (file: NVIDIA_Jetson_TX2_datasheet.pdf)
+- product_name = Jetson TX2 (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Module (derived: Device Type 'System-on-Module')
+- device_type = System-on-Module (p.1 table)
+- lifecycle_status = EOL (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson TX2 (p.1 table)
+- fp16_tflops = 1.33 TFLOPS (p.1 description)
+- fp32_tflops = 0.666 TFLOPS (p.1 table)
+- gpu_architecture = Pascal (p.1 table)
+- cuda_cores = 256 (p.1 table)
+- tensor_cores = 0 (p.1 table)
+- nvdla_engines = 0 (p.1 table)
+- cpu_cores = 6 (p.1 table)
+- cpu_model = Denver (p.1 description)
+- memory_gb = 8 GB (p.1 table)
+- memory_type = LPDDR4 (p.1 table)
+- memory_bw_gbps = 59.7 GB/s (p.1 table)
+- power_min_w = 7.5 W (p.1 table)
+- power_max_w = 15 W (p.1 table)
+- module_ttp_max_c = 80 °C (p.1 table)
+- form_factor = 400-pin B2B (50x87mm) (p.1 table)
+- description = Pascal SoM; 1.33 TFLOPS FP16, 256 CUDA cores, dual-Denver + 4-core Cortex-A57, 8GB LPDDR4, 7.5–15W. (p.1 description)
+
+## NVIDIA IGX Thor Developer Kit Mini  (file: NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf)
+- product_name = IGX Thor Developer Kit Mini (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Developer Kit (derived: Device Type 'Developer Kit')
+- device_type = Developer Kit (p.1 table)
+- platform = NVIDIA IGX (p.1 table)
+- module_family = IGX Thor (p.1 table)
+- linked_module_id = nvidia_igx_t5000 (derived: linked by module family + memory size)
+- module_link_method = module family + memory size (derived: module link)
+- fp4_tflops = 2070 TFLOPS (p.1 table)
+- gpu_architecture = Blackwell (p.1 table)
+- cuda_cores = 2560 (p.1 table)
+- cpu_cores = 14 (p.1 table)
+- memory_gb = 128 GB (p.1 table)
+- memory_type = LPDDR5X (p.1 table)
+- memory_bw_gbps = 273 GB/s (p.1 table)
+- power_min_w = 40 W (p.1 table)
+- power_max_w = 130 W (p.1 table)
+- form_factor = 699-pin B2B (100x87mm) (p.1 table)
+- length_mm = 243.19 mm (p.1 table)
+- width_mm = 112.4 mm (p.1 table)
+- height_mm = 56.88 mm (p.1 table)
+- ethernet_max_gbps = 25 Gbps (p.1 table)
+- sfp_qsfp_ports = 1 (p.1 table)
+- functional_safety = Yes (p.1 description)
+- description = Compact IGX Thor development kit for robotic safety built on the IGX T5000 module; 2070 FP4 TFLOPS (sparse), 128GB LPDDR5X, QSFP28 4x25GbE, 5GbE RJ45, Wi-Fi 6E, safety MCU, 40-130 W. Size 243.19 x 112.40 x 56.88 mm (height includes feet, carrier board, module and thermal solution). (p.1 description)
+
+## NVIDIA Jetson Orin Nano Super Developer Kit  (file: NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf)
+- product_name = Jetson Orin Nano Super Developer Kit (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Developer Kit (derived: Device Type 'Developer Kit')
+- device_type = Developer Kit (p.1 table)
+- price_usd = 249 USD (p.1 description)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Orin Nano (p.1 table)
+- linked_module_id = nvidia_jetson_orin_nano_8gb (derived: linked by module family + memory size)
+- module_link_method = module family + memory size (derived: module link)
+- ai_tops = 40 TOPS (p.1 table)
+- ai_tops_super = 67 TOPS (p.1 table)
+- fp32_tflops_super = 2.1 TFLOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 1024 (p.1 table)
+- tensor_cores = 32 (p.1 table)
+- nvdla_engines = 0 (p.1 table)
+- cpu_cores = 6 (p.1 table)
+- memory_gb = 8 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- memory_bw_gbps = 68 GB/s (p.1 table)
+- memory_bw_super_gbps = 102 GB/s (p.1 table)
+- power_min_w = 7 W (p.1 table)
+- power_max_w = 15 W (p.1 table)
+- power_super_min_w = 7 W (p.1 table)
+- power_super_max_w = 25 W (p.1 table)
+- operating_temp_min_c = 0 °C (p.1 table)
+- operating_temp_max_c = 35 °C (p.1 table)
+- form_factor = 260-pin SO-DIMM (69.6x45mm) (p.1 table)
+- ethernet_max_gbps = 1 Gbps (p.1 table)
+- description = Compact dev kit (67 TOPS Super mode), $249; reference carrier compatible with all Orin NX/Orin Nano modules. (p.1 description)
+
+## NVIDIA IGX Orin 700  (file: NVIDIA_IGX_Orin_700_datasheet.pdf)
+- product_name = IGX Orin 700 (p.1 title)
+- manufacturer = NVIDIA (derived: first-party NVIDIA datasheet (file name); no Manufacturer row)
+- category = Board Kit (derived: Device Type 'Board Kit')
+- device_type = Board Kit (p.1 table)
+- lifecycle_until_year = 2033 year (p.1 description)
+- platform = NVIDIA IGX (p.1 table)
+- module_family = IGX Orin (p.1 table)
+- module_link_method = family 'IGX Orin' with 64 GB: no matching module datasheet (derived: module link)
+- ai_tops = 1705 TOPS (p.1 table)
+- gpu_architecture = Ampere (p.1 table)
+- cuda_cores = 2048 (p.1 table)
+- tensor_cores = 64 (p.1 table)
+- cpu_cores = 12 (p.1 table)
+- memory_gb = 64 GB (p.1 table)
+- memory_type = LPDDR5 (p.1 table)
+- ecc_memory = True (p.1 description)
+- power_max_w = 125 W (p.1 description)
+- functional_safety = Yes (p.1 description)
+- description = IGX Orin MicroATX board kit with dGPU support, functional safety, integrated dual 100Gb/s ConnectX-7 and BMC; up to 1705 TOPS, 64GB LPDDR5 with ECC, up to 125 W without dGPU, 10-year lifecycle (until 2033). (p.1 description)
+
+## Aetina AIB-MN33-S1  (file: Aetina_AIB_MN33_S1_datasheet.pdf)
+- product_name = AIB-MN33-S1 (p.1 title)
+- manufacturer = Aetina (p.1 table)
+- category = Partner System (derived: partner datasheet has no Device Type row; manufacturer is a partner)
+- device_type = System (derived) (derived: partner datasheet has no Device Type row)
+- product_line = Mini Series (p.1 table)
+- lifecycle_status = Active (p.1 table)
+- platform = NVIDIA Jetson (p.2 table)
+- module_family = Jetson Orin NX (p.2 table)
+- compute_module = Jetson Orin NX 8GB (p.2 table)
+- module_link_method = no datasheet for 'Jetson Orin NX 8GB' (derived: module link)
+- ai_tops = 70 TOPS (p.2 table)
+- ai_tops_super = 117 TOPS (p.2 table)
+- fp32_tflops = 1.56 TFLOPS (p.2 table)
+- fp32_tflops_super = 2.4 TFLOPS (p.2 table)
+- memory_gb = 8 GB (p.1 table)
+- storage_gb = 128 GB (p.1 table)
+- max_power_consumption_w = 78 W (p.1 table)
+- input_voltage_min_v = 12 V (p.1 table)
+- input_voltage_max_v = 24 V (p.1 table)
+- poe_standard = 802.3af (p.1 table)
+- poe_budget_w = 30 W (p.1 table)
+- operating_temp_min_c = -25 °C (p.1 table)
+- operating_temp_max_c = 80 °C (p.1 table)
+- operating_temp_condition = Depends on power mode (p.1 table)
+- length_mm = 128 mm (p.2 table)
+- width_mm = 96.75 mm (p.2 table)
+- height_mm = 27.44 mm (p.2 table)
+- weight_g = 164 g (p.2 table)
+- shock_rating = 10 G, IEC 60068-2-27, half sine, 11 ms duration (p.2 table)
+- vibration_rating = 1 Grms, IEC 60068-2-64, random, 5 ~ 500 Hz, 1 hr/axis (p.2 table)
+- humidity_rating = 95% @ 40°C (104°F) (non-condensing) (p.2 table)
+- camera_inputs_total = 4 (derived: sum of mipi_camera_inputs + poe_ports)
+- mipi_camera_inputs = 2 (p.1 table)
+- ethernet_ports = 3 (p.1 table)
+- ethernet_max_gbps = 1 Gbps (p.1 table)
+- has_poe = True (p.1 table)
+- poe_ports = 2 (p.1 table)
+- usb_ports = 4 (p.1 table)
+- has_hdmi = True (p.1 table)
+- has_can = True (p.1 table)
+- can_ports = 1 (p.1 table)
+- has_serial = True (p.1 table)
+- serial_ports = 1 (p.1 table)
+- has_digital_io = True (p.1 table)
+- dio_channels = 7 (p.1 table)
+- has_m2 = True (p.1 table)
+- m2_slots = 3 (p.1 table)
+- m2_keys = B-key 3052, E-key 2230, M-key 2242 (p.1 table)
+- has_sim = True (p.1 table)
+- cellular = 5G (p.2 table)
+- has_wifi_bt = True (p.2 table)
+- sdk_support = JetPack 6.2 (p.1 table)
+- certifications = CE, FCC Class A, UKCA (p.2 table)
+- partner_programs = NVIDIA Jetson Partner Network (p.1 table)
+- description = Aetina Mini Series palm-sized carrier board + Jetson Orin NX 8GB (Super Mode) platform, 117 TOPS, 1x GbE + 2x GbE PoE PSE (802.3af, 30W total), 2x 4-lane MIPI CSI-2, HDMI 2.0, 3x USB Type-A + OTG Type-C, CAN FD, RS-232/422/485, 7x GPIO, M.2 B/E/M-key with 128GB NVMe, 12-24 VDC, -25 to +80 °C. (p.1 description)
+
+## Neousys NRU-120S  (file: Neousys_NRU_120S_datasheet.pdf)
+- product_name = NRU-120S (p.1 title)
+- manufacturer = Neousys (p.1 table)
+- category = Partner System (derived: partner datasheet has no Device Type row; manufacturer is a partner)
+- device_type = System (derived) (derived: partner datasheet has no Device Type row)
+- product_line = NRU-120S Series (p.2 table)
+- lifecycle_status = EOL (p.2 table)
+- platform = NVIDIA Jetson (p.2 table)
+- module_family = Jetson AGX Xavier (p.2 table)
+- compute_module = Jetson AGX Xavier 32GB (p.2 table)
+- linked_module_id = nvidia_jetson_agx_xavier_32gb (derived: linked by exact module name)
+- module_link_method = exact module name (derived: module link)
+- ai_tops = 22 TOPS (p.2 table)
+- ai_tops_basis = INT8 TOPS (dense) (p.2 table)
+- fp32_tflops = 1.41 TFLOPS (p.2 table)
+- memory_gb = 32 GB (p.1 table)
+- storage_gb = 32 GB (p.1 table)
+- drive_bays_2_5in = 2 (p.1 table)
+- max_power_consumption_w = 30 W (p.1 table)
+- input_voltage_min_v = 8 V (p.1 table)
+- input_voltage_max_v = 35 V (p.1 table)
+- poe_standard = 802.3at (p.1 table)
+- operating_temp_min_c = -25 °C (p.1 table)
+- operating_temp_max_c = 70 °C (p.1 table)
+- operating_temp_condition = Depends on power mode, Depends on installed peripherals (p.1 table)
+- cooling = Fan/Fanless (p.1 table)
+- length_mm = 173 mm (p.2 table)
+- width_mm = 230 mm (p.2 table)
+- height_mm = 66 mm (p.2 table)
+- weight_g = 2700 g (p.2 table)
+- shock_rating = MIL-STD-810G, Method 516.7, Procedure I (p.2 table)
+- vibration_rating = MIL-STD-810G, Method 514.7, Category 4 (p.2 table)
+- mounting = Wall mount (p.2 table)
+- humidity_rating = 10%~90%, non-condensing (p.2 table)
+- camera_inputs_total = 4 (derived: sum of poe_ports)
+- ethernet_ports = 4 (p.1 table)
+- ethernet_max_gbps = 1 Gbps (p.1 table)
+- has_poe = True (p.1 table)
+- poe_ports = 4 (p.1 table)
+- usb_ports = 4 (p.1 table)
+- has_displayport = True (p.1 table)
+- has_can = True (p.1 table)
+- can_ports = 1 (p.1 table)
+- has_serial = True (p.1 table)
+- serial_ports = 1 (p.1 table)
+- has_digital_io = True (p.1 table)
+- dio_channels = 7 (p.1 table)
+- di_channels = 3 (p.1 table)
+- do_channels = 4 (p.1 table)
+- has_m2 = True (p.1 table)
+- m2_slots = 1 (p.1 table)
+- m2_keys = M-key 2280 (p.1 table)
+- has_mpcie = True (p.1 table)
+- mpcie_slots = 1 (p.1 table)
+- pcie_gen = 3 (p.1 table)
+- has_sim = True (p.1 table)
+- cellular = 4G/LTE (p.2 table)
+- has_wifi_bt = True (p.2 table)
+- sdk_support = JetPack 4.4 (p.2 table)
+- certifications = CE, FCC Class A, EN 55032, EN 55035, MIL-STD-810G (p.2 table)
+- marketplace_listings = NVIDIA Jetson Marketplace (p.2 table)
+- partner_programs = NVIDIA Jetson Partner Network (p.2 table)
+- description = Neousys NRU-120S belongs to NRU-120S Series and lists these compliance or environmental test references: CE, FCC Class A, EN 55032, EN 55035, MIL-STD-810G. (p.1 description)
+
+## Seeed Studio reComputer Industrial J2012  (file: Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf)
+- product_name = reComputer Industrial J2012 (p.1 title)
+- manufacturer = Seeed Studio (p.1 table)
+- category = Partner System (derived: partner datasheet has no Device Type row; manufacturer is a partner)
+- device_type = System (derived) (derived: partner datasheet has no Device Type row)
+- product_line = Seeed reComputer Industrial (p.1 table)
+- lifecycle_status = EOL (p.2 table)
+- platform = NVIDIA Jetson (p.2 table)
+- module_family = Jetson Xavier NX (p.2 table)
+- compute_module = Jetson Xavier NX 16GB (p.2 table)
+- linked_module_id = nvidia_jetson_xavier_nx_16gb (derived: linked by exact module name)
+- module_link_method = exact module name (derived: module link)
+- ai_tops = 21 TOPS (p.2 table)
+- fp32_tflops = 0.845 TFLOPS (p.2 table)
+- memory_gb = 16 GB (p.1 table)
+- storage_gb = 128 GB (p.1 table)
+- input_voltage_min_v = 12 V (p.1 table)
+- input_voltage_max_v = 24 V (p.1 table)
+- poe_standard = 802.3af (p.1 table)
+- operating_temp_min_c = -20 °C (p.1 table)
+- operating_temp_max_c = 60 °C (p.1 table)
+- operating_temp_condition = Requires airflow (p.1 table)
+- cooling = Fanless (p.1 table)
+- length_mm = 155 mm (p.2 table)
+- width_mm = 159 mm (p.2 table)
+- height_mm = 57 mm (p.2 table)
+- weight_g = 1570 g (p.2 table)
+- ip_rating = IP40 (p.2 table)
+- shock_rating = 50G peak acceleration (11 msec) (p.2 table)
+- vibration_rating = 3 Grms @ 5 ~ 500 Hz, random, 1 hr/axis (p.2 table)
+- mounting = Desktop, DIN rail, Wall mount, VESA (p.2 table)
+- humidity_rating = 95% @ 40 °C (non-condensing) (p.2 table)
+- camera_inputs_total = 3 (derived: sum of mipi_camera_inputs + poe_ports)
+- mipi_camera_inputs = 2 (p.1 table)
+- ethernet_ports = 2 (p.1 table)
+- ethernet_max_gbps = 1 Gbps (p.1 table)
+- has_poe = True (p.1 table)
+- poe_ports = 1 (p.1 table)
+- usb_ports = 5 (p.1 table)
+- has_hdmi = True (p.1 table)
+- has_can = True (p.1 table)
+- can_ports = 1 (p.1 table)
+- has_serial = True (p.1 table)
+- serial_ports = 1 (p.1 table)
+- has_digital_io = True (p.1 table)
+- dio_channels = 8 (p.1 table)
+- di_channels = 4 (p.1 table)
+- do_channels = 4 (p.1 table)
+- has_m2 = True (p.1 table)
+- m2_slots = 2 (p.1 table)
+- m2_keys = B-key, M-key (p.1 table)
+- has_mpcie = True (p.1 table)
+- mpcie_slots = 1 (p.1 table)
+- pcie_gen = 4 (p.1 table)
+- has_sim = True (p.1 table)
+- cellular = 5G (p.2 table)
+- has_wifi_bt = True (p.2 table)
+- sdk_support = JetPack 5.1.3 (p.2 table)
+- certifications = CE, FCC, KC, REACH, RoHS, UKCA (p.2 table)
+- marketplace_listings = NVIDIA Jetson Marketplace (p.2 table)
+- partner_programs = NVIDIA Jetson Partner Network (p.2 table)
+- description = Seeed fanless rugged industrial edge AI computer on Jetson (Xavier NX); 2x RJ45 (PoE opt), RS232/422/485+CAN, IP40, shock 50G, -20~60C, 128GB NVMe, JetPack. (p.1 description)
+
+## Vecow EAC-2100  (file: Vecow_EAC_2100_datasheet.pdf)
+- product_name = EAC-2100 (p.1 title)
+- manufacturer = Vecow (p.1 table)
+- category = Partner System (derived: partner datasheet has no Device Type row; manufacturer is a partner)
+- device_type = System (derived) (derived: partner datasheet has no Device Type row)
+- product_line = Vecow EAC-2000 (p.1 table)
+- lifecycle_status = Active (p.1 table)
+- platform = NVIDIA Jetson (p.2 table)
+- module_family = Jetson Xavier NX (p.2 table)
+- module_link_method = family 'Jetson Xavier NX' with 8 GB: no matching module datasheet (derived: module link)
+- ai_tops = 21 TOPS (p.2 table)
+- fp32_tflops = 0.845 TFLOPS (p.2 table)
+- memory_gb = 8 GB (p.1 table)
+- storage_gb = 16 GB (p.1 table)
+- input_voltage_min_v = 9 V (p.1 table)
+- input_voltage_max_v = 50 V (p.1 table)
+- poe_standard = 802.3at (p.1 table)
+- operating_temp_min_c = -20 °C (p.1 table)
+- operating_temp_max_c = 65 °C (p.1 table)
+- operating_temp_condition = Depends on power mode (p.1 table)
+- cooling = Fanless (p.1 table)
+- length_mm = 106.2 mm (p.2 table)
+- width_mm = 150 mm (p.2 table)
+- height_mm = 62 mm (p.2 table)
+- weight_g = 1300 g (p.1 table)
+- shock_rating = MIL-STD-810G, Method 516.7, Procedure I (p.2 table)
+- vibration_rating = MIL-STD-810G, Method 514.7, Procedure I, Category 4 (p.2 table)
+- mounting = Wall mount, DIN rail (p.2 table)
+- humidity_rating = 5% ~ 95% non-condensing (p.2 table)
+- camera_inputs_total = 6 (derived: sum of gmsl_camera_inputs + poe_ports)
+- gmsl_camera_inputs = 4 (p.1 table)
+- ethernet_ports = 4 (p.1 table)
+- ethernet_max_gbps = 1 Gbps (p.1 table)
+- has_poe = True (p.1 table)
+- poe_ports = 2 (p.1 table)
+- usb_ports = 6 (p.1 table)
+- has_hdmi = True (p.1 table)
+- has_displayport = True (p.1 table)
+- has_can = True (p.1 table)
+- can_ports = 1 (p.1 table)
+- has_serial = True (p.1 table)
+- serial_ports = 2 (p.1 table)
+- has_m2 = True (p.1 table)
+- m2_slots = 3 (p.1 table)
+- m2_keys = B-key 3052, E-key 2230, M-key 2280 (p.1 table)
+- has_sim = True (p.1 table)
+- has_sd_card = True (p.1 table)
+- cellular = 5G (p.2 table)
+- certifications = CE, FCC, EN50155, EN50121-3-2 (p.1 table)
+- application_domains = railway (p.2 table)
+- marketplace_listings = NVIDIA Jetson Marketplace (p.1 table)
+- partner_programs = NVIDIA Jetson Partner Network (p.1 table)
+- description = Vecow EAC-2100 fanless edge AI system on Jetson Xavier NX (21 TOPS); 4 GMSL2 Fakra-Z, 4 GigE LAN w/ 2 PoE+, CAN, 9-50V. (p.1 description)
+
+## AI Blox Blox - MX1010-1  (file: AI_Blox_Blox_MX1010_1_datasheet.pdf)
+- product_name = Blox - MX1010-1 (p.1 title)
+- manufacturer = AI Blox (p.1 table)
+- category = Partner System (derived: partner datasheet has no Device Type row; manufacturer is a partner)
+- device_type = System (derived) (derived: partner datasheet has no Device Type row)
+- product_line = BLOX (p.1 table)
+- platform = NVIDIA Jetson (p.1 table)
+- module_family = Jetson Nano (p.2 table)
+- linked_module_id = nvidia_jetson_nano (derived: linked by module family only (single module in family))
+- module_link_method = module family only (single module in family) (derived: module link)
+- fp32_tflops = 0.236 TFLOPS (p.1 table)
+- storage_gb = 16 GB (p.1 table)
+- input_voltage_min_v = 12 V (p.1 table)
+- input_voltage_max_v = 24 V (p.1 table)
+- operating_temp_min_c = -25 °C (p.1 table)
+- operating_temp_max_c = 60 °C (p.1 table)
+- cooling = Fanless (p.1 table)
+- length_mm = 115 mm (p.1 table)
+- width_mm = 41 mm (p.1 table)
+- height_mm = 227.2 mm (p.1 table)
+- weight_g = 700 g (p.1 table)
+- ip_rating = IP67 (p.1 table)
+- shock_rating = EN 60068-2-6/EN 60068-2-27 (p.1 table)
+- vibration_rating = EN 60068-2-6/EN 60068-2-27 (p.1 table)
+- ethernet_ports = 1 (p.1 table)
+- ethernet_max_gbps = 1 Gbps (p.1 table)
+- has_poe = True (p.1 table)
+- usb_ports = 1 (p.1 table)
+- has_hdmi = True (p.1 table)
+- has_can = True (p.1 table)
+- can_ports = 1 (p.1 table)
+- has_digital_io = True (p.1 table)
+- dio_channels = 12 (p.1 table)
+- has_m2 = True (p.1 table)
+- has_mpcie = True (p.1 table)
+- mpcie_slots = 1 (p.1 table)
+- has_sim = True (p.1 table)
+- has_sd_card = True (p.1 table)
+- cellular = 4G/LTE (p.1 table)
+- has_wifi_bt = True (p.1 table)
+- certifications = CE (p.1 table)
+- marketplace_listings = NVIDIA Jetson Marketplace (p.1 table)
+- partner_programs = NVIDIA Jetson Partner Network (p.1 table)
+- description = AI Blox BLOX edge AI system; supported Jetson families: Jetson Nano; cooling: Fanless. (p.1 description)
+
+### Sheet Specs_Long (product_id | display_name | section | spec_type | attribute | raw_value | column | value | unit | source_file | page)
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Power | Power Envelope | 40–130 W | power_min_w | 40 | W | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Power | Power Envelope | 40–130 W | power_max_w | 130 | W | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Memory | Memory | 128 GB | memory_gb | 128 | GB | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Memory | Memory Type | LPDDR5X | memory_type | LPDDR5X |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Memory | Memory Bandwidth (GB/s) | 273 | memory_bw_gbps | 273 | GB/s | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Compute | CPU Cores | 14 | cpu_cores | 14 |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Compute | GPU CUDA Cores | 2,560 | cuda_cores | 2560 |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Compute | GPU Architecture | Blackwell | gpu_architecture | Blackwell |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Mechanical | Form Factor | 699-pin B2B (100x87mm) | form_factor | 699-pin B2B (100x87mm) |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Performance | Max FP4 AI Performance (TFLOPS) | 2,070 TFLOPS | fp4_tflops | 2070 | TFLOPS | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Compatibility | Compute Platforms | NVIDIA IGX | platform | NVIDIA IGX |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | table | Compatibility | Compute Module Families | IGX Thor | module_family | IGX Thor |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | description |  |  | P/N 900-23834-0080-000 | part_number | 900-23834-0080-000 |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | description |  |  | optional functional safety | functional_safety | Optional |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | description |  |  | Neoverse-V3AE | cpu_model | Neoverse-V3AE |  | NVIDIA_IGX_T5000_datasheet.pdf | 1
+nvidia_igx_t5000 | NVIDIA IGX T5000 | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_IGX_T5000_datasheet.pdf | 
+nvidia_igx_t5000 | NVIDIA IGX T5000 | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_IGX_T5000_datasheet.pdf | 
+nvidia_igx_t5000 | NVIDIA IGX T5000 | derived |  |  | manufacturer + product name | display_name | NVIDIA IGX T5000 |  | NVIDIA_IGX_T5000_datasheet.pdf | 
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Power | Power Envelope | 40–130 W | power_min_w | 40 | W | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Power | Power Envelope | 40–130 W | power_max_w | 130 | W | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Memory | Memory | 128 GB | memory_gb | 128 | GB | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Memory | Memory Type | LPDDR5X | memory_type | LPDDR5X |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Memory | Memory Bandwidth (GB/s) | 273 | memory_bw_gbps | 273 | GB/s | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Compute | CPU Cores | 14 | cpu_cores | 14 |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Compute | GPU CUDA Cores | 2,560 | cuda_cores | 2560 |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Compute | GPU Architecture | Blackwell | gpu_architecture | Blackwell |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Thermal | Module Max TTP Temperature | 80 °C | module_ttp_max_c | 80 | °C | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Thermal | Module Max Junction Temperature | 115 °C | module_junction_max_c | 115 | °C | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Performance | Max AI Performance (TOPS) | 1,035 TOPS | ai_tops | 1035 | TOPS | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Performance | Max FP4 AI Performance (TFLOPS) | 2,070 TFLOPS | fp4_tflops | 2070 | TFLOPS | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Performance | Max FP32 TFLOPS | 8.064 TFLOPS | fp32_tflops | 8.064 | TFLOPS | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | table | Compatibility | Compute Module Families | Jetson Thor | module_family | Jetson Thor |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 1
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 
+nvidia_jetson_agx_thor_t5000 | NVIDIA Jetson AGX Thor T5000 | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson AGX Thor T5000 |  | NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | 
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Power | Power Envelope | 40–70 W | power_min_w | 40 | W | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Power | Power Envelope | 40–70 W | power_max_w | 70 | W | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Memory | Memory | 64 GB | memory_gb | 64 | GB | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Memory | Memory Type | LPDDR5X | memory_type | LPDDR5X |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Memory | Memory Bandwidth (GB/s) | 273 | memory_bw_gbps | 273 | GB/s | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Compute | CPU Cores | 12 | cpu_cores | 12 |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Compute | GPU CUDA Cores | 1,536 | cuda_cores | 1536 |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Compute | GPU Architecture | Blackwell | gpu_architecture | Blackwell |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Thermal | Module Max TTP Temperature | 75 °C | module_ttp_max_c | 75 | °C | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Thermal | Module Max Junction Temperature | 115 °C | module_junction_max_c | 115 | °C | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Performance | Max AI Performance (TOPS) | 600 TOPS | ai_tops | 600 | TOPS | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Performance | Max FP4 AI Performance (TFLOPS) | 1,200 TFLOPS | fp4_tflops | 1200 | TFLOPS | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Performance | Max FP32 TFLOPS | 4.7 TFLOPS | fp32_tflops | 4.7 | TFLOPS | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | table | Compatibility | Compute Module Families | Jetson Thor | module_family | Jetson Thor |  | NVIDIA_Jetson_T4000_datasheet.pdf | 1
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_T4000_datasheet.pdf | 
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_T4000_datasheet.pdf | 
+nvidia_jetson_t4000 | NVIDIA Jetson T4000 | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson T4000 |  | NVIDIA_Jetson_T4000_datasheet.pdf | 
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Power | Power Envelope | 15–60 W | power_min_w | 15 | W | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Power | Power Envelope | 15–60 W | power_max_w | 60 | W | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Memory | Memory | 64 GB | memory_gb | 64 | GB | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Memory | Memory Bandwidth (GB/s) | 204.8 | memory_bw_gbps | 204.8 | GB/s | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compute | CPU Cores | 12 | cpu_cores | 12 |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compute | Tensor Cores | 64 | tensor_cores | 64 |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compute | NVDLA Engines | 2 | nvdla_engines | 2 |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compute | GPU CUDA Cores | 2,048 | cuda_cores | 2048 |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Thermal | Module Max TTP Temperature | 80 °C | module_ttp_max_c | 80 | °C | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Mechanical | Form Factor | 699-pin B2B (100x87mm) | form_factor | 699-pin B2B (100x87mm) |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Performance | Max AI Performance (TOPS) | 275 TOPS | ai_tops | 275 | TOPS | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Performance | Max FP32 TFLOPS | 5.3 TFLOPS | fp32_tflops | 5.3 | TFLOPS | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | table | Compatibility | Compute Module Families | Jetson AGX Orin | module_family | Jetson AGX Orin |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | description |  |  | 275 INT8 TOPS (sparse) | ai_tops_basis | INT8 TOPS (sparse) |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | description |  |  | Cortex-A78AE | cpu_model | Cortex-A78AE |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 
+nvidia_jetson_agx_orin_64gb | NVIDIA Jetson AGX Orin 64GB | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson AGX Orin 64GB |  | NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | 
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Power | Power Envelope | 15–75 W | power_min_w | 15 | W | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Power | Power Envelope | 15–75 W | power_max_w | 75 | W | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Memory | Memory | 64 GB | memory_gb | 64 | GB | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Memory | Memory Bandwidth (GB/s) | 204.8 | memory_bw_gbps | 204.8 | GB/s | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compute | CPU Cores | 12 | cpu_cores | 12 |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compute | Tensor Cores | 64 | tensor_cores | 64 |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compute | NVDLA Engines | 2 | nvdla_engines | 2 |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compute | GPU CUDA Cores | 2,048 | cuda_cores | 2048 |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Thermal | Module Max TTP Temperature | 85 °C | module_ttp_max_c | 85 | °C | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Mechanical | Form Factor | 699-pin B2B (100x87mm) | form_factor | 699-pin B2B (100x87mm) |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Performance | Max AI Performance (TOPS) | 248 TOPS | ai_tops | 248 | TOPS | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Performance | Max FP32 TFLOPS | 4.8 TFLOPS | fp32_tflops | 4.8 | TFLOPS | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | table | Compatibility | Compute Module Families | Jetson AGX Orin | module_family | Jetson AGX Orin |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | description |  |  | pin-compatible with AGX Orin | pin_compatible_with | AGX Orin |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 1
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 
+nvidia_jetson_agx_orin_industrial | NVIDIA Jetson AGX Orin Industrial | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson AGX Orin Industrial |  | NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | 
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Power | Power Envelope | 15–40 W | power_min_w | 15 | W | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Power | Power Envelope | 15–40 W | power_max_w | 40 | W | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Power | Power Envelope, Super mode | 15–60 W | power_super_min_w | 15 | W | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Power | Power Envelope, Super mode | 15–60 W | power_super_max_w | 60 | W | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Memory | Memory | 32 GB | memory_gb | 32 | GB | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Memory | Memory Bandwidth (GB/s) | 204.8 | memory_bw_gbps | 204.8 | GB/s | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compute | CPU Cores | 8 | cpu_cores | 8 |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compute | Tensor Cores | 56 | tensor_cores | 56 |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compute | NVDLA Engines | 2 | nvdla_engines | 2 |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compute | GPU CUDA Cores | 1,792 | cuda_cores | 1792 |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Thermal | Module Max TTP Temperature | 80 °C | module_ttp_max_c | 80 | °C | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Mechanical | Form Factor | 699-pin B2B (100x87mm) | form_factor | 699-pin B2B (100x87mm) |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Performance | Max AI Performance (TOPS) | 200 TOPS | ai_tops | 200 | TOPS | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Performance | AI Performance Basis | INT8 TOPS (sparse, Base) | ai_tops_basis | INT8 TOPS (sparse, Base) |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Performance | Max FP32 TFLOPS | 3.8 TFLOPS | fp32_tflops | 3.8 | TFLOPS | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Performance | Max AI Performance, Super mode (TOPS) | 241 TOPS | ai_tops_super | 241 | TOPS | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | table | Compatibility | Compute Module Families | Jetson AGX Orin | module_family | Jetson AGX Orin |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | description |  |  | Cortex-A78AE | cpu_model | Cortex-A78AE |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 
+nvidia_jetson_agx_orin_32gb | NVIDIA Jetson AGX Orin 32GB | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson AGX Orin 32GB |  | NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | 
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Power | Power Envelope | 10–25 W | power_min_w | 10 | W | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Power | Power Envelope | 10–25 W | power_max_w | 25 | W | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Power | Power Envelope, Super mode | 10–40 W | power_super_min_w | 10 | W | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Power | Power Envelope, Super mode | 10–40 W | power_super_max_w | 40 | W | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Memory | Memory | 16 GB | memory_gb | 16 | GB | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Memory | Memory Bandwidth (GB/s) | 102 | memory_bw_gbps | 102 | GB/s | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Memory | Memory Bandwidth, Super mode (GB/s) | 102 | memory_bw_super_gbps | 102 | GB/s | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compute | CPU Cores | 8 | cpu_cores | 8 |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compute | Tensor Cores | 32 | tensor_cores | 32 |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compute | NVDLA Engines | 2 | nvdla_engines | 2 |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compute | GPU CUDA Cores | 1,024 | cuda_cores | 1024 |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Thermal | Module Max Junction Temperature | 105 °C | module_junction_max_c | 105 | °C | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Mechanical | Form Factor | 260-pin SO-DIMM (69.6x45mm) | form_factor | 260-pin SO-DIMM (69.6x45mm) |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Performance | Max AI Performance (TOPS) | 100 TOPS | ai_tops | 100 | TOPS | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Performance | Max FP32 TFLOPS | 1.88 TFLOPS | fp32_tflops | 1.88 | TFLOPS | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Performance | Max AI Performance, Super mode (TOPS) | 157 TOPS | ai_tops_super | 157 | TOPS | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Performance | Max FP32 TFLOPS, Super mode | 2.4 TFLOPS | fp32_tflops_super | 2.4 | TFLOPS | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | table | Compatibility | Compute Module Families | Jetson Orin NX | module_family | Jetson Orin NX |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | description |  |  | Cortex-A78AE | cpu_model | Cortex-A78AE |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 
+nvidia_jetson_orin_nx_16gb | NVIDIA Jetson Orin NX 16GB | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson Orin NX 16GB |  | NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | 
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Power | Power Envelope | 7–15 W | power_min_w | 7 | W | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Power | Power Envelope | 7–15 W | power_max_w | 15 | W | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Power | Power Envelope, Super mode | 7–25 W | power_super_min_w | 7 | W | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Power | Power Envelope, Super mode | 7–25 W | power_super_max_w | 25 | W | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Memory | Memory | 8 GB | memory_gb | 8 | GB | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Memory | Memory Bandwidth (GB/s) | 68 | memory_bw_gbps | 68 | GB/s | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Memory | Memory Bandwidth, Super mode (GB/s) | 102 | memory_bw_super_gbps | 102 | GB/s | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compute | CPU Cores | 6 | cpu_cores | 6 |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compute | Tensor Cores | 32 | tensor_cores | 32 |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compute | NVDLA Engines | 0 | nvdla_engines | 0 |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compute | GPU CUDA Cores | 1,024 | cuda_cores | 1024 |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Thermal | Module Max Junction Temperature | 105 °C | module_junction_max_c | 105 | °C | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Mechanical | Form Factor | 260-pin SO-DIMM (69.6x45mm) | form_factor | 260-pin SO-DIMM (69.6x45mm) |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Performance | Max AI Performance (TOPS) | 40 TOPS | ai_tops | 40 | TOPS | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Performance | Max AI Performance, Super mode (TOPS) | 67 TOPS | ai_tops_super | 67 | TOPS | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Performance | Max FP32 TFLOPS, Super mode | 2.1 TFLOPS | fp32_tflops_super | 2.1 | TFLOPS | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | table | Compatibility | Compute Module Families | Jetson Orin Nano | module_family | Jetson Orin Nano |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | description |  |  | Cortex-A78AE | cpu_model | Cortex-A78AE |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 1
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 
+nvidia_jetson_orin_nano_8gb | NVIDIA Jetson Orin Nano 8GB | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson Orin Nano 8GB |  | NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | 
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Power | Power Envelope | 10–30 W | power_min_w | 10 | W | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Power | Power Envelope | 10–30 W | power_max_w | 30 | W | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Memory | Memory | 32 GB | memory_gb | 32 | GB | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Memory | Memory Type | LPDDR4x | memory_type | LPDDR4x |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Memory | Memory Bandwidth (GB/s) | 136.5 | memory_bw_gbps | 136.5 | GB/s | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compute | CPU Cores | 8 | cpu_cores | 8 |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compute | Tensor Cores | 64 | tensor_cores | 64 |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compute | NVDLA Engines | 2 | nvdla_engines | 2 |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compute | GPU CUDA Cores | 512 | cuda_cores | 512 |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compute | GPU Architecture | Volta | gpu_architecture | Volta |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Thermal | Module Max TTP Temperature | 80 °C | module_ttp_max_c | 80 | °C | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Mechanical | Form Factor | 699-pin B2B (100x87mm) | form_factor | 699-pin B2B (100x87mm) |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Performance | Max AI Performance (TOPS) | 32 TOPS | ai_tops | 32 | TOPS | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Performance | Max FP32 TFLOPS | 1.41 TFLOPS | fp32_tflops | 1.41 | TFLOPS | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | table | Compatibility | Compute Module Families | Jetson AGX Xavier | module_family | Jetson AGX Xavier |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | description |  |  | Carmel | cpu_model | Carmel |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 1
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 
+nvidia_jetson_agx_xavier_32gb | NVIDIA Jetson AGX Xavier 32GB | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson AGX Xavier 32GB |  | NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | 
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Power | Power Envelope | 10–20 W | power_min_w | 10 | W | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Power | Power Envelope | 10–20 W | power_max_w | 20 | W | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Memory | Memory | 16 GB | memory_gb | 16 | GB | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Memory | Memory Type | LPDDR4x | memory_type | LPDDR4x |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Memory | Memory Bandwidth (GB/s) | 59.7 | memory_bw_gbps | 59.7 | GB/s | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compute | CPU Cores | 6 | cpu_cores | 6 |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compute | Tensor Cores | 48 | tensor_cores | 48 |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compute | NVDLA Engines | 2 | nvdla_engines | 2 |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compute | GPU CUDA Cores | 384 | cuda_cores | 384 |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compute | GPU Architecture | Volta | gpu_architecture | Volta |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Thermal | Module Max Junction Temperature | 90 °C | module_junction_max_c | 90 | °C | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Mechanical | Form Factor | 260-pin SO-DIMM (69.6x45mm) | form_factor | 260-pin SO-DIMM (69.6x45mm) |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Performance | Max AI Performance (TOPS) | 21 TOPS | ai_tops | 21 | TOPS | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Performance | Max FP32 TFLOPS | 0.845 TFLOPS | fp32_tflops | 0.845 | TFLOPS | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | table | Compatibility | Compute Module Families | Jetson Xavier NX | module_family | Jetson Xavier NX |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | description |  |  | Carmel | cpu_model | Carmel |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 1
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 
+nvidia_jetson_xavier_nx_16gb | NVIDIA Jetson Xavier NX 16GB | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson Xavier NX 16GB |  | NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | 
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Power | Power Envelope | 5–10 W | power_min_w | 5 | W | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Power | Power Envelope | 5–10 W | power_max_w | 10 | W | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Memory | Memory | 4 GB | memory_gb | 4 | GB | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Memory | Memory Type | LPDDR4 | memory_type | LPDDR4 |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Memory | Memory Bandwidth (GB/s) | 25.6 | memory_bw_gbps | 25.6 | GB/s | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compute | CPU Cores | 4 | cpu_cores | 4 |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compute | Tensor Cores | 0 | tensor_cores | 0 |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compute | NVDLA Engines | 0 | nvdla_engines | 0 |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compute | GPU CUDA Cores | 128 | cuda_cores | 128 |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compute | GPU Architecture | Maxwell | gpu_architecture | Maxwell |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Mechanical | Form Factor | 260-pin SO-DIMM (69.6x45mm) | form_factor | 260-pin SO-DIMM (69.6x45mm) |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Performance | Max FP32 TFLOPS | 0.236 TFLOPS | fp32_tflops | 0.236 | TFLOPS | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | table | Compatibility | Compute Module Families | Jetson Nano | module_family | Jetson Nano |  | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | description |  |  | 472 GFLOPS FP16 | fp16_tflops | 0.472 | TFLOPS | NVIDIA_Jetson_Nano_datasheet.pdf | 1
+nvidia_jetson_nano | NVIDIA Jetson Nano | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_Nano_datasheet.pdf | 
+nvidia_jetson_nano | NVIDIA Jetson Nano | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_Nano_datasheet.pdf | 
+nvidia_jetson_nano | NVIDIA Jetson Nano | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson Nano |  | NVIDIA_Jetson_Nano_datasheet.pdf | 
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Power | Power Envelope | 7.5–15 W | power_min_w | 7.5 | W | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Power | Power Envelope | 7.5–15 W | power_max_w | 15 | W | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Memory | Memory | 8 GB | memory_gb | 8 | GB | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Memory | Memory Type | LPDDR4 | memory_type | LPDDR4 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Memory | Memory Bandwidth (GB/s) | 59.7 | memory_bw_gbps | 59.7 | GB/s | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compute | CPU Cores | 6 | cpu_cores | 6 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compute | Tensor Cores | 0 | tensor_cores | 0 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compute | NVDLA Engines | 0 | nvdla_engines | 0 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compute | GPU CUDA Cores | 256 | cuda_cores | 256 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compute | GPU Architecture | Pascal | gpu_architecture | Pascal |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Thermal | Module Max TTP Temperature | 80 °C | module_ttp_max_c | 80 | °C | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Identity | Device Type | System-on-Module | device_type | System-on-Module |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Identity | Lifecycle Status | EOL | lifecycle_status | EOL |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Mechanical | Form Factor | 400-pin B2B (50x87mm) | form_factor | 400-pin B2B (50x87mm) |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Performance | Max FP32 TFLOPS | 0.666 TFLOPS | fp32_tflops | 0.666 | TFLOPS | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | table | Compatibility | Compute Module Families | Jetson TX2 | module_family | Jetson TX2 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | description |  |  | 1.33 TFLOPS FP16 | fp16_tflops | 1.33 | TFLOPS | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | description |  |  | Denver | cpu_model | Denver |  | NVIDIA_Jetson_TX2_datasheet.pdf | 1
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_TX2_datasheet.pdf | 
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | derived |  |  | Device Type 'System-on-Module' | category | Module |  | NVIDIA_Jetson_TX2_datasheet.pdf | 
+nvidia_jetson_tx2 | NVIDIA Jetson TX2 | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson TX2 |  | NVIDIA_Jetson_TX2_datasheet.pdf | 
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | I/O | SFP/QSFP Ports | 1 | sfp_qsfp_ports | 1 |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | I/O | Max Ethernet Speed | 25GbE | ethernet_max_gbps | 25 | Gbps | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Power | Power Envelope | 40–130 W | power_min_w | 40 | W | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Power | Power Envelope | 40–130 W | power_max_w | 130 | W | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Memory | Memory | 128 GB | memory_gb | 128 | GB | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Memory | Memory Type | LPDDR5X | memory_type | LPDDR5X |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Memory | Memory Bandwidth (GB/s) | 273 | memory_bw_gbps | 273 | GB/s | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Compute | CPU Cores | 14 | cpu_cores | 14 |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Compute | GPU CUDA Cores | 2,560 | cuda_cores | 2560 |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Compute | GPU Architecture | Blackwell | gpu_architecture | Blackwell |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Identity | Device Type | Developer Kit | device_type | Developer Kit |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Mechanical | Form Factor | 699-pin B2B (100x87mm) | form_factor | 699-pin B2B (100x87mm) |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Mechanical | Dimensions | 243.19 × 112.4 × 56.88 mm | length_mm | 243.19 | mm | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Mechanical | Dimensions | 243.19 × 112.4 × 56.88 mm | width_mm | 112.4 | mm | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Mechanical | Dimensions | 243.19 × 112.4 × 56.88 mm | height_mm | 56.88 | mm | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Performance | Max FP4 AI Performance (TFLOPS) | 2,070 TFLOPS | fp4_tflops | 2070 | TFLOPS | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Compatibility | Compute Platforms | NVIDIA IGX | platform | NVIDIA IGX |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | table | Compatibility | Compute Module Families | IGX Thor | module_family | IGX Thor |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | description |  |  | safety MCU | functional_safety | Yes |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 1
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | derived |  |  | Device Type 'Developer Kit' | category | Developer Kit |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | derived |  |  | manufacturer + product name | display_name | NVIDIA IGX Thor Developer Kit Mini |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | derived |  |  | module link | module_link_method | module family + memory size |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 
+nvidia_igx_thor_developer_kit_mini | NVIDIA IGX Thor Developer Kit Mini | derived |  |  | linked by module family + memory size | linked_module_id | nvidia_igx_t5000 |  | NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | 
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | I/O | Max Ethernet Speed | 1GbE | ethernet_max_gbps | 1 | Gbps | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Power | Power Envelope | 7–15 W | power_min_w | 7 | W | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Power | Power Envelope | 7–15 W | power_max_w | 15 | W | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Power | Power Envelope, Super mode | 7–25 W | power_super_min_w | 7 | W | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Power | Power Envelope, Super mode | 7–25 W | power_super_max_w | 25 | W | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Memory | Memory | 8 GB | memory_gb | 8 | GB | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Memory | Memory Bandwidth (GB/s) | 68 | memory_bw_gbps | 68 | GB/s | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Memory | Memory Bandwidth, Super mode (GB/s) | 102 | memory_bw_super_gbps | 102 | GB/s | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compute | CPU Cores | 6 | cpu_cores | 6 |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compute | Tensor Cores | 32 | tensor_cores | 32 |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compute | NVDLA Engines | 0 | nvdla_engines | 0 |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compute | GPU CUDA Cores | 1,024 | cuda_cores | 1024 |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Thermal | Max Operating Temp (device) | 35 °C | operating_temp_max_c | 35 | °C | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Thermal | Min Operating Temp (device) | 0 °C | operating_temp_min_c | 0 | °C | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Identity | Device Type | Developer Kit | device_type | Developer Kit |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Mechanical | Form Factor | 260-pin SO-DIMM (69.6x45mm) | form_factor | 260-pin SO-DIMM (69.6x45mm) |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Performance | Max AI Performance (TOPS) | 40 TOPS | ai_tops | 40 | TOPS | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Performance | Max AI Performance, Super mode (TOPS) | 67 TOPS | ai_tops_super | 67 | TOPS | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Performance | Max FP32 TFLOPS, Super mode | 2.1 TFLOPS | fp32_tflops_super | 2.1 | TFLOPS | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | table | Compatibility | Compute Module Families | Jetson Orin Nano | module_family | Jetson Orin Nano |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | description |  |  | $249 | price_usd | 249 | USD | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 1
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | derived |  |  | Device Type 'Developer Kit' | category | Developer Kit |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | derived |  |  | manufacturer + product name | display_name | NVIDIA Jetson Orin Nano Super Developer Kit |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | derived |  |  | module link | module_link_method | module family + memory size |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 
+nvidia_jetson_orin_nano_super_developer_kit | NVIDIA Jetson Orin Nano Super Developer Kit | derived |  |  | linked by module family + memory size | linked_module_id | nvidia_jetson_orin_nano_8gb |  | NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | 
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Memory | Memory | 64 GB | memory_gb | 64 | GB | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Memory | Memory Type | LPDDR5 | memory_type | LPDDR5 |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Compute | CPU Cores | 12 | cpu_cores | 12 |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Compute | Tensor Cores | 64 | tensor_cores | 64 |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Compute | GPU CUDA Cores | 2,048 | cuda_cores | 2048 |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Compute | GPU Architecture | Ampere | gpu_architecture | Ampere |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Identity | Device Type | Board Kit | device_type | Board Kit |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Performance | Max AI Performance (TOPS) | 1,705 TOPS | ai_tops | 1705 | TOPS | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Compatibility | Compute Platforms | NVIDIA IGX | platform | NVIDIA IGX |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | table | Compatibility | Compute Module Families | IGX Orin | module_family | IGX Orin |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | description |  |  | until 2033 | lifecycle_until_year | 2033 | year | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | description |  |  | ECC | ecc_memory | True |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | description |  |  | functional safety | functional_safety | Yes |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | description |  |  | up to 125 W without dGPU | power_max_w | 125 | W | NVIDIA_IGX_Orin_700_datasheet.pdf | 1
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | derived |  |  | first-party NVIDIA datasheet (file name); no Manufacturer row | manufacturer | NVIDIA |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | derived |  |  | Device Type 'Board Kit' | category | Board Kit |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | derived |  |  | manufacturer + product name | display_name | NVIDIA IGX Orin 700 |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 
+nvidia_igx_orin_700 | NVIDIA IGX Orin 700 | derived |  |  | module link | module_link_method | family 'IGX Orin' with 64 GB: no matching module datasheet |  | NVIDIA_IGX_Orin_700_datasheet.pdf | 
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | PoE | Yes | has_poe | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | HDMI | Yes | has_hdmi | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | CAN Bus | Yes | has_can | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | M.2 Slot | Yes | has_m2 | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | M.2 Slots (Key / Size) | B-key 3052, E-key 2230, M-key 2242 | m2_keys | B-key 3052, E-key 2230, M-key 2242 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | SIM Slot | Yes | has_sim | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | USB Ports | 4 | usb_ports | 4 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | Digital IO | Yes | has_digital_io | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | Serial COM | Yes | has_serial | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | MIPI Camera Inputs | 2 | mipi_camera_inputs | 2 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | M.2 Slot Count | 3 | m2_slots | 3 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | CAN Port Count | 1 | can_ports | 1 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | Ethernet Ports | 3 | ethernet_ports | 3 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | PoE Port Count | 2 | poe_ports | 2 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | Digital I/O Channels (Total) | 7 | dio_channels | 7 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | Serial Port Count | 1 | serial_ports | 1 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | I/O | Max Ethernet Speed | 1GbE | ethernet_max_gbps | 1 | Gbps | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Power | PoE Standard | 802.3af | poe_standard | 802.3af |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Power | Power Input | 12–24 V | input_voltage_min_v | 12 | V | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Power | Power Input | 12–24 V | input_voltage_max_v | 24 | V | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Power | PoE Total Power Budget (W) | 30 W | poe_budget_w | 30 | W | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Power | Max Power Consumption | 78 W | max_power_consumption_w | 78 | W | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Memory | Memory | 8 GB | memory_gb | 8 | GB | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Storage | Onboard Storage | 128 GB | storage_gb | 128 | GB | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Thermal | Max Operating Temp (device) | 80 °C | operating_temp_max_c | 80 | °C | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Thermal | Min Operating Temp (device) | -25 °C | operating_temp_min_c | -25 | °C | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Thermal | Operating Temp Condition | Depends on power mode | operating_temp_condition | Depends on power mode |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Identity | Manufacturer | Aetina | manufacturer | Aetina |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Identity | Product Line | Mini Series | product_line | Mini Series |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Identity | Lifecycle Status | Active | lifecycle_status | Active |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Software | SDK Support | JetPack 6.2 | sdk_support | JetPack 6.2 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Ecosystem | Partner Programs | NVIDIA Jetson Partner Network | partner_programs | NVIDIA Jetson Partner Network |  | Aetina_AIB_MN33_S1_datasheet.pdf | 1
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Compliance | Certifications | CE, FCC Class A, UKCA | certifications | CE, FCC Class A, UKCA |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Mechanical | Weight | 164 g | weight_g | 164 | g | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Mechanical | Shock Rating | 10 G, IEC 60068-2-27, half sine, 11 ms duration | shock_rating | 10 G, IEC 60068-2-27, half sine, 11 ms duration |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Mechanical | Dimensions | 128 × 96.75 × 27.44 mm | length_mm | 128 | mm | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Mechanical | Dimensions | 128 × 96.75 × 27.44 mm | width_mm | 96.75 | mm | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Mechanical | Dimensions | 128 × 96.75 × 27.44 mm | height_mm | 27.44 | mm | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Mechanical | Vibration Rating | 1 Grms, IEC 60068-2-64, random, 5 ~ 500 Hz, 1 hr/axis | vibration_rating | 1 Grms, IEC 60068-2-64, random, 5 ~ 500 Hz, 1 hr/axis |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Performance | Max AI Performance (TOPS) | 70 TOPS | ai_tops | 70 | TOPS | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Performance | Max FP32 TFLOPS | 1.56 TFLOPS | fp32_tflops | 1.56 | TFLOPS | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Performance | Max AI Performance, Super mode (TOPS) | 117 TOPS | ai_tops_super | 117 | TOPS | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Performance | Max FP32 TFLOPS, Super mode | 2.4 TFLOPS | fp32_tflops_super | 2.4 | TFLOPS | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Connectivity | WiFi/Bluetooth | Yes | has_wifi_bt | True |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Connectivity | Cellular | 5G | cellular | 5G |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Compatibility | Compute Modules | Jetson Orin NX 8GB | compute_module | Jetson Orin NX 8GB |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Compatibility | Compute Module Families | Jetson Orin NX | module_family | Jetson Orin NX |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | table | Environmental | Humidity Rating | 95% @ 40°C (104°F) (non-condensing) | humidity_rating | 95% @ 40°C (104°F) (non-condensing) |  | Aetina_AIB_MN33_S1_datasheet.pdf | 2
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | derived |  |  | partner datasheet has no Device Type row; manufacturer is a partner | category | Partner System |  | Aetina_AIB_MN33_S1_datasheet.pdf | 
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | derived |  |  | partner datasheet has no Device Type row | device_type | System (derived) |  | Aetina_AIB_MN33_S1_datasheet.pdf | 
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | derived |  |  | manufacturer + product name | display_name | Aetina AIB-MN33-S1 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | derived |  |  | module link | module_link_method | no datasheet for 'Jetson Orin NX 8GB' |  | Aetina_AIB_MN33_S1_datasheet.pdf | 
+aetina_aib_mn33_s1 | Aetina AIB-MN33-S1 | derived |  |  | sum of mipi_camera_inputs + poe_ports | camera_inputs_total | 4 |  | Aetina_AIB_MN33_S1_datasheet.pdf | 
+neousys_nru_120s | Neousys NRU-120S | table | I/O | PoE | Yes | has_poe | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | mPCIe | Yes | has_mpcie | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | CAN Bus | Yes | has_can | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | M.2 Slot | Yes | has_m2 | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | M.2 Slots (Key / Size) | M-key 2280 | m2_keys | M-key 2280 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | SIM Slot | Yes | has_sim | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | USB Ports | 4 | usb_ports | 4 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Digital IO | Yes | has_digital_io | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Serial COM | Yes | has_serial | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | DisplayPort | Yes | has_displayport | True |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | PCIe Max Generation | 3 | pcie_gen | 3 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | M.2 Slot Count | 1 | m2_slots | 1 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | CAN Port Count | 1 | can_ports | 1 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Ethernet Ports | 4 | ethernet_ports | 4 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | PoE Port Count | 4 | poe_ports | 4 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Mini-PCIe Slot Count | 1 | mpcie_slots | 1 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Digital I/O Channels (Total) | 7 | dio_channels | 7 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Serial Port Count | 1 | serial_ports | 1 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Max Ethernet Speed | 1GbE | ethernet_max_gbps | 1 | Gbps | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Digital Input Channels | 3 | di_channels | 3 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | I/O | Digital Output Channels | 4 | do_channels | 4 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Power | PoE Standard | 802.3at | poe_standard | 802.3at |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Power | Power Input | 8–35 V | input_voltage_min_v | 8 | V | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Power | Power Input | 8–35 V | input_voltage_max_v | 35 | V | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Power | Max Power Consumption | 30 W | max_power_consumption_w | 30 | W | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Memory | Memory | 32 GB | memory_gb | 32 | GB | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Storage | Onboard Storage | 32 GB | storage_gb | 32 | GB | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Storage | 2.5" Drive Bays | 2 | drive_bays_2_5in | 2 |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Thermal | Cooling | Fan/Fanless | cooling | Fan/Fanless |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Thermal | Max Operating Temp (device) | 70 °C | operating_temp_max_c | 70 | °C | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Thermal | Min Operating Temp (device) | -25 °C | operating_temp_min_c | -25 | °C | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Thermal | Operating Temp Condition | Depends on power mode, Depends on installed peripherals | operating_temp_condition | Depends on power mode, Depends on installed peripherals |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Identity | Manufacturer | Neousys | manufacturer | Neousys |  | Neousys_NRU_120S_datasheet.pdf | 1
+neousys_nru_120s | Neousys NRU-120S | table | Identity | Product Line | NRU-120S Series | product_line | NRU-120S Series |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Identity | Lifecycle Status | EOL | lifecycle_status | EOL |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Software | SDK Support | JetPack 4.4 | sdk_support | JetPack 4.4 |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Ecosystem | Marketplace Listings | NVIDIA Jetson Marketplace | marketplace_listings | NVIDIA Jetson Marketplace |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Ecosystem | Partner Programs | NVIDIA Jetson Partner Network | partner_programs | NVIDIA Jetson Partner Network |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Compliance | Certifications | CE, FCC Class A, EN 55032, EN 55035, MIL-STD-810G | certifications | CE, FCC Class A, EN 55032, EN 55035, MIL-STD-810G |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Weight | 2,700 g | weight_g | 2700 | g | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Shock Rating | MIL-STD-810G, Method 516.7, Procedure I | shock_rating | MIL-STD-810G, Method 516.7, Procedure I |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Dimensions | 173 × 230 × 66 mm | length_mm | 173 | mm | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Dimensions | 173 × 230 × 66 mm | width_mm | 230 | mm | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Dimensions | 173 × 230 × 66 mm | height_mm | 66 | mm | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Mounting Type | Wall mount | mounting | Wall mount |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Mechanical | Vibration Rating | MIL-STD-810G, Method 514.7, Category 4 | vibration_rating | MIL-STD-810G, Method 514.7, Category 4 |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Performance | Max AI Performance (TOPS) | 22 TOPS | ai_tops | 22 | TOPS | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Performance | AI Performance Basis | INT8 TOPS (dense) | ai_tops_basis | INT8 TOPS (dense) |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Performance | Max FP32 TFLOPS | 1.41 TFLOPS | fp32_tflops | 1.41 | TFLOPS | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Connectivity | WiFi/Bluetooth | Yes | has_wifi_bt | True |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Connectivity | Cellular | 4G/LTE | cellular | 4G/LTE |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Compatibility | Compute Modules | Jetson AGX Xavier 32GB | compute_module | Jetson AGX Xavier 32GB |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Compatibility | Compute Module Families | Jetson AGX Xavier | module_family | Jetson AGX Xavier |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | table | Environmental | Humidity Rating | 10%~90%, non-condensing | humidity_rating | 10%~90%, non-condensing |  | Neousys_NRU_120S_datasheet.pdf | 2
+neousys_nru_120s | Neousys NRU-120S | derived |  |  | partner datasheet has no Device Type row; manufacturer is a partner | category | Partner System |  | Neousys_NRU_120S_datasheet.pdf | 
+neousys_nru_120s | Neousys NRU-120S | derived |  |  | partner datasheet has no Device Type row | device_type | System (derived) |  | Neousys_NRU_120S_datasheet.pdf | 
+neousys_nru_120s | Neousys NRU-120S | derived |  |  | manufacturer + product name | display_name | Neousys NRU-120S |  | Neousys_NRU_120S_datasheet.pdf | 
+neousys_nru_120s | Neousys NRU-120S | derived |  |  | module link | module_link_method | exact module name |  | Neousys_NRU_120S_datasheet.pdf | 
+neousys_nru_120s | Neousys NRU-120S | derived |  |  | linked by exact module name | linked_module_id | nvidia_jetson_agx_xavier_32gb |  | Neousys_NRU_120S_datasheet.pdf | 
+neousys_nru_120s | Neousys NRU-120S | derived |  |  | sum of poe_ports | camera_inputs_total | 4 |  | Neousys_NRU_120S_datasheet.pdf | 
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | PoE | Yes | has_poe | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | HDMI | Yes | has_hdmi | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | mPCIe | Yes | has_mpcie | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | CAN Bus | Yes | has_can | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | M.2 Slot | Yes | has_m2 | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | M.2 Slots (Key / Size) | B-key, M-key | m2_keys | B-key, M-key |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | SIM Slot | Yes | has_sim | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | USB Ports | 5 | usb_ports | 5 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Digital IO | Yes | has_digital_io | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Serial COM | Yes | has_serial | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | MIPI Camera Inputs | 2 | mipi_camera_inputs | 2 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | PCIe Max Generation | 4 | pcie_gen | 4 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | M.2 Slot Count | 2 | m2_slots | 2 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | CAN Port Count | 1 | can_ports | 1 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Ethernet Ports | 2 | ethernet_ports | 2 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | PoE Port Count | 1 | poe_ports | 1 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Mini-PCIe Slot Count | 1 | mpcie_slots | 1 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Digital I/O Channels (Total) | 8 | dio_channels | 8 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Serial Port Count | 1 | serial_ports | 1 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Max Ethernet Speed | 1GbE | ethernet_max_gbps | 1 | Gbps | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Digital Input Channels | 4 | di_channels | 4 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | I/O | Digital Output Channels | 4 | do_channels | 4 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Power | PoE Standard | 802.3af | poe_standard | 802.3af |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Power | Power Input | 12–24 V | input_voltage_min_v | 12 | V | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Power | Power Input | 12–24 V | input_voltage_max_v | 24 | V | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Memory | Memory | 16 GB | memory_gb | 16 | GB | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Storage | Onboard Storage | 128 GB | storage_gb | 128 | GB | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Thermal | Cooling | Fanless | cooling | Fanless |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Thermal | Max Operating Temp (device) | 60 °C | operating_temp_max_c | 60 | °C | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Thermal | Min Operating Temp (device) | -20 °C | operating_temp_min_c | -20 | °C | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Thermal | Operating Temp Condition | Requires airflow | operating_temp_condition | Requires airflow |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Identity | Manufacturer | Seeed Studio | manufacturer | Seeed Studio |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Identity | Product Line | Seeed reComputer Industrial | product_line | Seeed reComputer Industrial |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 1
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Identity | Lifecycle Status | EOL | lifecycle_status | EOL |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Software | SDK Support | JetPack 5.1.3 | sdk_support | JetPack 5.1.3 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Ecosystem | Marketplace Listings | NVIDIA Jetson Marketplace | marketplace_listings | NVIDIA Jetson Marketplace |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Ecosystem | Partner Programs | NVIDIA Jetson Partner Network | partner_programs | NVIDIA Jetson Partner Network |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Compliance | Certifications | CE, FCC, KC, REACH, RoHS, UKCA | certifications | CE, FCC, KC, REACH, RoHS, UKCA |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Weight | 1,570 g | weight_g | 1570 | g | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | IP Rating | IP40 | ip_rating | IP40 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Shock Rating | 50G peak acceleration (11 msec) | shock_rating | 50G peak acceleration (11 msec) |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Dimensions | 155 × 159 × 57 mm | length_mm | 155 | mm | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Dimensions | 155 × 159 × 57 mm | width_mm | 159 | mm | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Dimensions | 155 × 159 × 57 mm | height_mm | 57 | mm | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Mounting Type | Desktop, DIN rail, Wall mount, VESA | mounting | Desktop, DIN rail, Wall mount, VESA |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Mechanical | Vibration Rating | 3 Grms @ 5 ~ 500 Hz, random, 1 hr/axis | vibration_rating | 3 Grms @ 5 ~ 500 Hz, random, 1 hr/axis |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Performance | Max AI Performance (TOPS) | 21 TOPS | ai_tops | 21 | TOPS | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Performance | Max FP32 TFLOPS | 0.845 TFLOPS | fp32_tflops | 0.845 | TFLOPS | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Connectivity | WiFi/Bluetooth | Yes | has_wifi_bt | True |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Connectivity | Cellular | 5G | cellular | 5G |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Compatibility | Compute Modules | Jetson Xavier NX 16GB | compute_module | Jetson Xavier NX 16GB |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Compatibility | Compute Module Families | Jetson Xavier NX | module_family | Jetson Xavier NX |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | table | Environmental | Humidity Rating | 95% @ 40 °C (non-condensing) | humidity_rating | 95% @ 40 °C (non-condensing) |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 2
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | derived |  |  | partner datasheet has no Device Type row; manufacturer is a partner | category | Partner System |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | derived |  |  | partner datasheet has no Device Type row | device_type | System (derived) |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | derived |  |  | manufacturer + product name | display_name | Seeed Studio reComputer Industrial J2012 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | derived |  |  | module link | module_link_method | exact module name |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | derived |  |  | linked by exact module name | linked_module_id | nvidia_jetson_xavier_nx_16gb |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 
+seeed_studio_recomputer_industrial_j2012 | Seeed Studio reComputer Industrial J2012 | derived |  |  | sum of mipi_camera_inputs + poe_ports | camera_inputs_total | 3 |  | Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | 
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | PoE | Yes | has_poe | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | HDMI | Yes | has_hdmi | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | CAN Bus | Yes | has_can | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | M.2 Slot | Yes | has_m2 | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | M.2 Slots (Key / Size) | B-key 3052, E-key 2230, M-key 2280 | m2_keys | B-key 3052, E-key 2230, M-key 2280 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | SIM Slot | Yes | has_sim | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | USB Ports | 6 | usb_ports | 6 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | SD/TF Card | Yes | has_sd_card | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | Serial COM | Yes | has_serial | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | DisplayPort | Yes | has_displayport | True |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | M.2 Slot Count | 3 | m2_slots | 3 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | CAN Port Count | 1 | can_ports | 1 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | Ethernet Ports | 4 | ethernet_ports | 4 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | PoE Port Count | 2 | poe_ports | 2 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | Serial Port Count | 2 | serial_ports | 2 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | GMSL Camera Inputs | 4 | gmsl_camera_inputs | 4 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | I/O | Max Ethernet Speed | 1GbE | ethernet_max_gbps | 1 | Gbps | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Power | PoE Standard | 802.3at | poe_standard | 802.3at |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Power | Power Input | 9–50 V | input_voltage_min_v | 9 | V | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Power | Power Input | 9–50 V | input_voltage_max_v | 50 | V | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Memory | Memory | 8 GB | memory_gb | 8 | GB | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Storage | Onboard Storage | 16 GB | storage_gb | 16 | GB | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Thermal | Cooling | Fanless | cooling | Fanless |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Thermal | Max Operating Temp (device) | 65 °C | operating_temp_max_c | 65 | °C | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Thermal | Min Operating Temp (device) | -20 °C | operating_temp_min_c | -20 | °C | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Thermal | Operating Temp Condition | Depends on power mode | operating_temp_condition | Depends on power mode |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Identity | Manufacturer | Vecow | manufacturer | Vecow |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Identity | Product Line | Vecow EAC-2000 | product_line | Vecow EAC-2000 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Identity | Lifecycle Status | Active | lifecycle_status | Active |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Ecosystem | Marketplace Listings | NVIDIA Jetson Marketplace | marketplace_listings | NVIDIA Jetson Marketplace |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Ecosystem | Partner Programs | NVIDIA Jetson Partner Network | partner_programs | NVIDIA Jetson Partner Network |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Compliance | Certifications | CE, FCC, EN50155, EN50121-3-2 | certifications | CE, FCC, EN50155, EN50121-3-2 |  | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Weight | 1,300 g | weight_g | 1300 | g | Vecow_EAC_2100_datasheet.pdf | 1
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Shock Rating | MIL-STD-810G, Method 516.7, Procedure I | shock_rating | MIL-STD-810G, Method 516.7, Procedure I |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Dimensions | 106.2 × 150 × 62 mm | length_mm | 106.2 | mm | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Dimensions | 106.2 × 150 × 62 mm | width_mm | 150 | mm | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Dimensions | 106.2 × 150 × 62 mm | height_mm | 62 | mm | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Mounting Type | Wall mount, DIN rail | mounting | Wall mount, DIN rail |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Mechanical | Vibration Rating | MIL-STD-810G, Method 514.7, Procedure I, Category 4 | vibration_rating | MIL-STD-810G, Method 514.7, Procedure I, Category 4 |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Application | Application Domains | railway | application_domains | railway |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Performance | Max AI Performance (TOPS) | 21 TOPS | ai_tops | 21 | TOPS | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Performance | Max FP32 TFLOPS | 0.845 TFLOPS | fp32_tflops | 0.845 | TFLOPS | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Connectivity | Cellular | 5G | cellular | 5G |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Compatibility | Compute Module Families | Jetson Xavier NX | module_family | Jetson Xavier NX |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | table | Environmental | Humidity Rating | 5% ~ 95% non-condensing | humidity_rating | 5% ~ 95% non-condensing |  | Vecow_EAC_2100_datasheet.pdf | 2
+vecow_eac_2100 | Vecow EAC-2100 | derived |  |  | partner datasheet has no Device Type row; manufacturer is a partner | category | Partner System |  | Vecow_EAC_2100_datasheet.pdf | 
+vecow_eac_2100 | Vecow EAC-2100 | derived |  |  | partner datasheet has no Device Type row | device_type | System (derived) |  | Vecow_EAC_2100_datasheet.pdf | 
+vecow_eac_2100 | Vecow EAC-2100 | derived |  |  | manufacturer + product name | display_name | Vecow EAC-2100 |  | Vecow_EAC_2100_datasheet.pdf | 
+vecow_eac_2100 | Vecow EAC-2100 | derived |  |  | module link | module_link_method | family 'Jetson Xavier NX' with 8 GB: no matching module datasheet |  | Vecow_EAC_2100_datasheet.pdf | 
+vecow_eac_2100 | Vecow EAC-2100 | derived |  |  | sum of gmsl_camera_inputs + poe_ports | camera_inputs_total | 6 |  | Vecow_EAC_2100_datasheet.pdf | 
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | PoE | Yes | has_poe | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | HDMI | Yes | has_hdmi | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | mPCIe | Yes | has_mpcie | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | CAN Bus | Yes | has_can | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | M.2 Slot | Yes | has_m2 | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | SIM Slot | Yes | has_sim | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | USB Ports | 1 | usb_ports | 1 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | Digital IO | Yes | has_digital_io | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | SD/TF Card | Yes | has_sd_card | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | CAN Port Count | 1 | can_ports | 1 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | Ethernet Ports | 1 | ethernet_ports | 1 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | Mini-PCIe Slot Count | 1 | mpcie_slots | 1 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | Digital I/O Channels (Total) | 12 | dio_channels | 12 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | I/O | Max Ethernet Speed | 1GbE | ethernet_max_gbps | 1 | Gbps | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Power | Power Input | 12–24 V | input_voltage_min_v | 12 | V | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Power | Power Input | 12–24 V | input_voltage_max_v | 24 | V | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Storage | Onboard Storage | 16 GB | storage_gb | 16 | GB | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Thermal | Cooling | Fanless | cooling | Fanless |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Thermal | Max Operating Temp (device) | 60 °C | operating_temp_max_c | 60 | °C | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Thermal | Min Operating Temp (device) | -25 °C | operating_temp_min_c | -25 | °C | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Identity | Manufacturer | AI Blox | manufacturer | AI Blox |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Identity | Product Line | BLOX | product_line | BLOX |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Ecosystem | Marketplace Listings | NVIDIA Jetson Marketplace | marketplace_listings | NVIDIA Jetson Marketplace |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Ecosystem | Partner Programs | NVIDIA Jetson Partner Network | partner_programs | NVIDIA Jetson Partner Network |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Compliance | Certifications | CE | certifications | CE |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | Weight | 700 g | weight_g | 700 | g | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | IP Rating | IP67 | ip_rating | IP67 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | Shock Rating | EN 60068-2-6/EN 60068-2-27 | shock_rating | EN 60068-2-6/EN 60068-2-27 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | Dimensions | 115 × 41 × 227.2 mm | length_mm | 115 | mm | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | Dimensions | 115 × 41 × 227.2 mm | width_mm | 41 | mm | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | Dimensions | 115 × 41 × 227.2 mm | height_mm | 227.2 | mm | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Mechanical | Vibration Rating | EN 60068-2-6/EN 60068-2-27 | vibration_rating | EN 60068-2-6/EN 60068-2-27 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Performance | Max FP32 TFLOPS | 0.236 TFLOPS | fp32_tflops | 0.236 | TFLOPS | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Connectivity | WiFi/Bluetooth | Yes | has_wifi_bt | True |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Connectivity | Cellular | 4G/LTE | cellular | 4G/LTE |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Compatibility | Compute Platforms | NVIDIA Jetson | platform | NVIDIA Jetson |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 1
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | table | Compatibility | Compute Module Families | Jetson Nano | module_family | Jetson Nano |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 2
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | derived |  |  | partner datasheet has no Device Type row; manufacturer is a partner | category | Partner System |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | derived |  |  | partner datasheet has no Device Type row | device_type | System (derived) |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | derived |  |  | manufacturer + product name | display_name | AI Blox Blox - MX1010-1 |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | derived |  |  | module link | module_link_method | module family only (single module in family) |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 
+ai_blox_blox_mx1010_1 | AI Blox Blox - MX1010-1 | derived |  |  | linked by module family only (single module in family) | linked_module_id | nvidia_jetson_nano |  | AI_Blox_Blox_MX1010_1_datasheet.pdf | 
+
+### Sheet Data_Quality (severity | check | product_id | column | finding)
+warning | comparative claim | nvidia_jetson_t4000 | ai_tops | Description claims 'over 4x AGX Orin AI compute'. Like-for-like TOPS: 600 vs. 275 (Jetson AGX Orin 64GB) = 2.2x. The claim likely compares FP4 TFLOPS (1200) with INT8 TOPS. Published peaks only.
+warning | completeness | ai_blox_blox_mx1010_1 | ai_tops | Not stated in the datasheet.
+warning | completeness | ai_blox_blox_mx1010_1 | memory_gb | Not stated in the datasheet.
+warning | cross-document | aetina_aib_mn33_s1 | linked_module_id | Module inside not linked: no datasheet for 'Jetson Orin NX 8GB'.
+warning | cross-document | neousys_nru_120s | ai_tops | 22 TOPS (basis: INT8 TOPS (dense)) vs. [32] TOPS in the Jetson AGX Xavier 32GB datasheet (basis: not stated). Same module, different published figure: quote both with their source.
+warning | cross-document | nvidia_igx_orin_700 | linked_module_id | Module inside not linked: family 'IGX Orin' with 64 GB: no matching module datasheet.
+warning | cross-document | vecow_eac_2100 | linked_module_id | Module inside not linked: family 'Jetson Xavier NX' with 8 GB: no matching module datasheet.
+warning | portfolio | (all) | ai_tops_basis | TOPS basis (precision / sparse vs. dense) stated for 3 of 15 products. Missing for: nvidia_jetson_agx_thor_t5000, nvidia_jetson_t4000, nvidia_jetson_agx_orin_industrial, nvidia_jetson_orin_nx_16gb, nvidia_jetson_orin_nano_8gb, nvidia_jetson_agx_xavier_32gb, nvidia_jetson_xavier_nx_16gb, nvidia_jetson_orin_nano_super_developer_kit, nvidia_igx_orin_700, aetina_aib_mn33_s1, seeed_studio_recomputer_industrial_j2012, vecow_eac_2100. Do not rank products on raw TOPS across different bases.
+warning | portfolio | (all) | lifecycle_status | No lifecycle status for 14 of 20 products: nvidia_igx_t5000, nvidia_jetson_agx_thor_t5000, nvidia_jetson_t4000, nvidia_jetson_agx_orin_64gb, nvidia_jetson_agx_orin_industrial, nvidia_jetson_agx_orin_32gb, nvidia_jetson_orin_nx_16gb, nvidia_jetson_orin_nano_8gb, nvidia_jetson_agx_xavier_32gb, nvidia_jetson_xavier_nx_16gb, nvidia_jetson_nano, nvidia_igx_thor_developer_kit_mini, nvidia_jetson_orin_nano_super_developer_kit, ai_blox_blox_mx1010_1.
+info | completeness | aetina_aib_mn33_s1 | cooling | Not stated in the datasheet.
+info | completeness | aetina_aib_mn33_s1 | ip_rating | Not stated in the datasheet.
+info | completeness | ai_blox_blox_mx1010_1 | compute_module | Not stated in the datasheet.
+info | completeness | neousys_nru_120s | ip_rating | Not stated in the datasheet.
+info | completeness | nvidia_igx_t5000 | module_ttp_max_c or module_junction_max_c | Not stated in the datasheet.
+info | completeness | nvidia_jetson_agx_thor_t5000 | form_factor | Not stated in the datasheet.
+info | completeness | nvidia_jetson_nano | module_ttp_max_c or module_junction_max_c | Not stated in the datasheet.
+info | completeness | nvidia_jetson_t4000 | form_factor | Not stated in the datasheet.
+info | completeness | vecow_eac_2100 | ip_rating | Not stated in the datasheet.
+info | completeness | vecow_eac_2100 | compute_module | Not stated in the datasheet.
+info | cross-document | ai_blox_blox_mx1010_1 | linked_module_id | Linked to nvidia_jetson_nano by module family only (single module in family), not by exact module name. Confirm the exact module SKU.
+info | cross-document | nvidia_igx_thor_developer_kit_mini | linked_module_id | Linked to nvidia_igx_t5000 by module family + memory size, not by exact module name. Confirm the exact module SKU.
+info | cross-document | nvidia_jetson_orin_nano_super_developer_kit | linked_module_id | Linked to nvidia_jetson_orin_nano_8gb by module family + memory size, not by exact module name. Confirm the exact module SKU.
+info | description vs table | nvidia_jetson_orin_nano_8gb | power_max_w | Description quotes 7–25 W, which is the Super-mode range (base mode is 7–15 W). Quote the mode with the number.
+info | description vs table | nvidia_jetson_orin_nx_16gb | power_max_w | Description quotes 10–40 W, which is the Super-mode range (base mode is 10–25 W). Quote the mode with the number.
+info | description vs table | seeed_studio_recomputer_industrial_j2012 | poe_ports | Description calls PoE optional; table lists 1 PoE port(s). Confirm which SKU includes PoE before quoting.
+info | from description | nvidia_igx_orin_700 | lifecycle_until_year | Value 2033 taken from the description, not the spec table: 'until 2033' (p.1).
+info | from description | nvidia_igx_orin_700 | ecc_memory | Value True taken from the description, not the spec table: 'ECC' (p.1).
+info | from description | nvidia_igx_orin_700 | functional_safety | Value 'Yes' taken from the description, not the spec table: 'functional safety' (p.1).
+info | from description | nvidia_igx_orin_700 | power_max_w | Value 125 taken from the description, not the spec table: 'up to 125 W without dGPU' (p.1).
+info | from description | nvidia_igx_t5000 | part_number | Value '900-23834-0080-000' taken from the description, not the spec table: 'P/N 900-23834-0080-000' (p.1).
+info | from description | nvidia_igx_t5000 | functional_safety | Value 'Optional' taken from the description, not the spec table: 'optional functional safety' (p.1).
+info | from description | nvidia_igx_t5000 | cpu_model | Value 'Neoverse-V3AE' taken from the description, not the spec table: 'Neoverse-V3AE' (p.1).
+info | from description | nvidia_igx_thor_developer_kit_mini | functional_safety | Value 'Yes' taken from the description, not the spec table: 'safety MCU' (p.1).
+info | from description | nvidia_jetson_agx_orin_32gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
+info | from description | nvidia_jetson_agx_orin_64gb | ai_tops_basis | Value 'INT8 TOPS (sparse)' taken from the description, not the spec table: '275 INT8 TOPS (sparse)' (p.1).
+info | from description | nvidia_jetson_agx_orin_64gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
+info | from description | nvidia_jetson_agx_orin_industrial | pin_compatible_with | Value 'AGX Orin' taken from the description, not the spec table: 'pin-compatible with AGX Orin' (p.1).
+info | from description | nvidia_jetson_agx_xavier_32gb | cpu_model | Value 'Carmel' taken from the description, not the spec table: 'Carmel' (p.1).
+info | from description | nvidia_jetson_nano | fp16_tflops | Value 0.472 taken from the description, not the spec table: '472 GFLOPS FP16' (p.1).
+info | from description | nvidia_jetson_orin_nano_8gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
+info | from description | nvidia_jetson_orin_nano_super_developer_kit | price_usd | Value 249.0 taken from the description, not the spec table: '$249' (p.1).
+info | from description | nvidia_jetson_orin_nx_16gb | cpu_model | Value 'Cortex-A78AE' taken from the description, not the spec table: 'Cortex-A78AE' (p.1).
+info | from description | nvidia_jetson_tx2 | fp16_tflops | Value 1.33 taken from the description, not the spec table: '1.33 TFLOPS FP16' (p.1).
+info | from description | nvidia_jetson_tx2 | cpu_model | Value 'Denver' taken from the description, not the spec table: 'Denver' (p.1).
+info | from description | nvidia_jetson_xavier_nx_16gb | cpu_model | Value 'Carmel' taken from the description, not the spec table: 'Carmel' (p.1).
+info | portfolio | (all) | lifecycle_status | EOL products (do not recommend for new designs): nvidia_jetson_tx2, neousys_nru_120s, seeed_studio_recomputer_industrial_j2012.
+
+### Sheet Sources (source_file | product_id | pages | table_rows | values_in_catalog | extraction_warnings)
+NVIDIA_IGX_T5000_datasheet.pdf | nvidia_igx_t5000 | 1 | 12 | 22 | none
+NVIDIA_Jetson_AGX_Thor_T5000_datasheet.pdf | nvidia_jetson_agx_thor_t5000 | 1 | 15 | 22 | none
+NVIDIA_Jetson_T4000_datasheet.pdf | nvidia_jetson_t4000 | 1 | 15 | 22 | none
+NVIDIA_Jetson_AGX_Orin_64GB_datasheet.pdf | nvidia_jetson_agx_orin_64gb | 1 | 16 | 25 | none
+NVIDIA_Jetson_AGX_Orin_Industrial_datasheet.pdf | nvidia_jetson_agx_orin_industrial | 1 | 16 | 24 | none
+NVIDIA_Jetson_AGX_Orin_32GB_datasheet.pdf | nvidia_jetson_agx_orin_32gb | 1 | 19 | 28 | none
+NVIDIA_Jetson_Orin_NX_16GB_datasheet.pdf | nvidia_jetson_orin_nx_16gb | 1 | 20 | 29 | none
+NVIDIA_Jetson_Orin_Nano_8GB_datasheet.pdf | nvidia_jetson_orin_nano_8gb | 1 | 19 | 28 | none
+NVIDIA_Jetson_AGX_Xavier_32GB_datasheet.pdf | nvidia_jetson_agx_xavier_32gb | 1 | 16 | 24 | none
+NVIDIA_Jetson_Xavier_NX_16GB_datasheet.pdf | nvidia_jetson_xavier_nx_16gb | 1 | 16 | 24 | none
+NVIDIA_Jetson_Nano_datasheet.pdf | nvidia_jetson_nano | 1 | 14 | 22 | none
+NVIDIA_Jetson_TX2_datasheet.pdf | nvidia_jetson_tx2 | 1 | 16 | 25 | none
+NVIDIA_IGX_Thor_Developer_Kit_Mini_datasheet.pdf | nvidia_igx_thor_developer_kit_mini | 1 | 15 | 27 | none
+NVIDIA_Jetson_Orin_Nano_Super_Developer_Kit_datasheet.pdf | nvidia_jetson_orin_nano_super_developer_kit | 1 | 21 | 32 | none
+NVIDIA_IGX_Orin_700_datasheet.pdf | nvidia_igx_orin_700 | 1 | 10 | 21 | none
+Aetina_AIB_MN33_S1_datasheet.pdf | aetina_aib_mn33_s1 | 2 | 46 | 57 | none
+Neousys_NRU_120S_datasheet.pdf | neousys_nru_120s | 2 | 52 | 64 | none
+Seeed_Studio_reComputer_Industrial_J2012_datasheet.pdf | seeed_studio_recomputer_industrial_j2012 | 2 | 51 | 63 | none
+Vecow_EAC_2100_datasheet.pdf | vecow_eac_2100 | 2 | 43 | 54 | none
+AI_Blox_Blox_MX1010_1_datasheet.pdf | ai_blox_blox_mx1010_1 | 2 | 34 | 45 | none
