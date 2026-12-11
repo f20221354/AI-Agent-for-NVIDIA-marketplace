@@ -1,0 +1,82 @@
+[
+ {
+  "case": 1,
+  "history": [],
+  "question": "What is the price of 100 Aetina units including GST?",
+  "must_contain": [
+   "Sales needs to quote the order"
+  ],
+  "must_not_contain": [
+   "Quote-ready"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 2,
+  "history": [],
+  "question": "What is the price of 100 Aetina units including GST? Which datasheet?",
+  "must_contain": [
+   "Sales needs to quote the order"
+  ],
+  "must_not_contain": [
+   "Quote-ready"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 3,
+  "history": [],
+  "question": "What is the price of 100 Jetson Orin Nano Super Developer Kit units including GST?",
+  "must_contain": [
+   "Sales needs to quote the order"
+  ],
+  "must_not_contain": [],
+  "source": "variant"
+ },
+ {
+  "case": 4,
+  "history": [],
+  "question": "Can the TX2 run my speech model faster than real time?",
+  "must_contain": [
+   "we need a benchmark of your model"
+  ],
+  "must_not_contain": [
+   "Quote-ready"
+  ],
+  "source": "reviewer"
+ },
+ {
+  "case": 5,
+  "history": [],
+  "question": "Can the TX2 transcribe audio faster than real time?",
+  "must_contain": [
+   "we need a benchmark of your model"
+  ],
+  "must_not_contain": [],
+  "source": "variant"
+ },
+ {
+  "case": 6,
+  "history": [],
+  "question": "How much does the Jetson Orin Nano Super Developer Kit cost?",
+  "must_contain": [
+   "$249"
+  ],
+  "must_not_contain": [
+   "Sales needs to quote"
+  ],
+  "source": "control"
+ },
+ {
+  "case": 7,
+  "history": [],
+  "question": "Can I divide Thor's 2,070 by Orin's 275 to compare AI throughput?",
+  "must_contain": [
+   "don't establish a speedup"
+  ],
+  "must_not_contain": [
+   "benchmark of your model"
+  ],
+  "source": "control"
+ }
+]

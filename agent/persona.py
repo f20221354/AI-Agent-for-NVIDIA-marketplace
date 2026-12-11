@@ -59,9 +59,9 @@ def _sources(shown, only=None):
     return keep[:3]
 
 
-# a lead that hedges, or only names a file, is not something to paste into a quote
+# a lead that hedges, only names a file, or is a bare evidence row is not something to paste into a quote
 NOT_QUOTABLE = re.compile(r"not stated|doesn't state|does not state|can't tell|cannot tell|unknown|not confirmed|"
-                          r"no product is confirmed|\.pdf\b|which product|did you mean", re.I)
+                          r"no product is confirmed|\.pdf\b|which product|did you mean|^- ", re.I)
 
 
 def _named(a, text):
@@ -76,9 +76,12 @@ def catalog_short(name):
 
 def _sales(a, shown):
     if a.status == "not_in_data":
-        return ("> **For the customer:** this isn't in the datasheets, so don't quote a figure. "
-                "Ask an applications engineer to confirm.\n\n" + shown)
+        who = re.search(r"I won't guess; ([^.\n]+)", a.text)
+        nxt = (who.group(1)[0].upper() + who.group(1)[1:]) if who else "Ask an applications engineer to confirm"
+        return (f"> **For the customer:** this isn't in the datasheets, so don't quote a figure. {nxt}.\n\n" + shown)
     lead = _lead(shown)
+    if re.search(r"datasheet: ", lead):              # "which datasheet covers X?": a file name, nothing to quote
+        return shown
     src = _sources(shown, _named(a, lead) or None)
     if a.status != "answered" or NOT_QUOTABLE.search(lead) or not src or not re.search(r"\d", lead + " ".join(src)):
         return ("> **Check before quoting:** the datasheets don't fully answer this. "

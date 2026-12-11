@@ -148,7 +148,8 @@ def main():
                ("Review_batch_7", "review_batch7.json", "External review 7: 13 fresh questions (reserved/uplink ports, ports remaining, shipping cost) plus 3 variants"),
                ("Review_batch_8", "review_batch8.json", "External review 8: 12 fresh questions (ports reserved for expansion, production/EOL, supply ranges) plus 4 variants"),
                ("Review_batch_9", "review_batch9.json", "External review 9: the reserved-port decision under 8 paraphrases (it flipped on 'keep one unused for maintenance'), the 42 V GMSL selection, and a no-reservation control"),
-               ("Review_batch_10", "review_batch10.json", "External review 10: a port already occupied, bulk pricing, and a 38 V GMSL shortlist (with page citations), plus 4 variants")]
+               ("Review_batch_10", "review_batch10.json", "External review 10: a port already occupied, bulk pricing, and a 38 V GMSL shortlist (with page citations), plus 4 variants"),
+               ("Review_batch_11", "review_batch11.json", "External review 11: Quote-ready only when the evidence answers the question (order pricing with GST, model speed), plus variants and controls")]
     revs = [(t, f, d, review(f)) for t, f, d in reviews]
 
     wb = Workbook()
@@ -187,7 +188,8 @@ def main():
              "Review_batch_7": "reviewer's 13 fresh questions: 9 pass, 3 partial, 1 fail (before these fixes)",
              "Review_batch_8": "reviewer's 12 fresh questions: 10 pass, 0 partial, 2 fail (before these fixes)",
              "Review_batch_9": "reviewer's 10 fresh questions: 9 pass, 1 fail (a paraphrase flipped the reserved-port decision); the paraphrase set was added after",
-             "Review_batch_10": "persona review: Sales labelled a wrong occupied-port answer and a bulk-price answer quote-ready; Director showed a false EOL warning"}
+             "Review_batch_10": "persona review: Sales labelled a wrong occupied-port answer and a bulk-price answer quote-ready; Director showed a false EOL warning",
+             "Review_batch_11": "persona review: Sales labelled a datasheet name (100 units incl. GST) and a TFLOPS figure (speech model in real time) quote-ready"}
     summary = [["Question_Map_104", "Question Map PDF: 73 product + 31 Director/business", len(qm),
                 sum(r[7] == "PASS" for r in qm), first["Question_Map_104"]]]
     summary += [[t, d, len(rows), sum(r[8] == "PASS" for r in rows), first[t]] for t, f, d, rows in held]

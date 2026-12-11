@@ -86,7 +86,7 @@ class Api(unittest.TestCase):
         """20 fresh questions from the second review, expected answers set from the catalog by the reviewer."""
         import json
         cases = [c for f in ("review_batch2.json", "review_batch3.json", "review_batch4.json", "review_batch5.json", "review_batch6.json", "review_batch7.json", "review_batch8.json", "review_batch9.json",
-                                  "review_batch10.json")
+                                  "review_batch10.json", "review_batch11.json")
                  for c in json.loads((Path(__file__).parent / f).read_text())]
         for c in cases:
             with self.subTest(case=c["case"], question=c["question"]):
@@ -141,6 +141,14 @@ class Api(unittest.TestCase):
         self.assertIn("End-of-life: Seeed Studio reComputer Industrial J2012", t)
         t = ask("Which product has 64 GMSL camera inputs?", "sales")
         self.assertNotIn("Quote-ready", t)
+        # Eleventh review: Quote-ready only when the evidence answers the question asked
+        t = ask("What is the price of 100 Aetina units including GST? Which datasheet?", "sales")
+        self.assertNotIn("Quote-ready", t)
+        self.assertIn("Sales needs to quote the order", t)
+        t = ask("Can the TX2 run my speech model faster than real time?", "sales")
+        self.assertNotIn("Quote-ready", t)
+        self.assertIn("We need a benchmark of your model", t)
+        self.assertNotIn("Quote-ready", ask("Which datasheet covers the Aetina?", "sales"))
 
     def test_downloads(self):
         r = self.c.get("/api/question-answers")

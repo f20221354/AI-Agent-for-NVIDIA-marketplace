@@ -8,11 +8,11 @@
  {"case": 4, "history": [], "question": "Two Ethernet ports on the Vecow EAC-2100 are taken. Can I connect two more PoE cameras?",
   "must_contain": ["≥ 4 Ethernet ports (2 already in use + 2 more)", "≥ 2 PoE ports"], "must_not_contain": [], "source": "variant"},
  {"case": 5, "history": [], "question": "Can I get a bulk discount on the Vecow EAC-2100?",
-  "must_contain": ["volume pricing and discounts"], "must_not_contain": ["Active"], "source": "reviewer"},
+  "must_contain": ["Sales needs to quote the order"], "must_not_contain": ["Active"], "source": "reviewer"},
  {"case": 6, "history": [], "question": "What is the bulk price for the Aetina?",
-  "must_contain": ["volume pricing and discounts"], "must_not_contain": [], "source": "reviewer"},
+  "must_contain": ["Sales needs to quote the order"], "must_not_contain": [], "source": "reviewer"},
  {"case": 7, "history": [], "question": "What's the price for 100 units of the Jetson Orin Nano Super Developer Kit?",
-  "must_contain": ["volume pricing and discounts"], "must_not_contain": ["Quote-ready"], "source": "variant"},
+  "must_contain": ["Sales needs to quote the order"], "must_not_contain": ["Quote-ready"], "source": "variant"},
  {"case": 8, "history": [], "question": "Which product supports 38 V input and four GMSL cameras?",
   "must_contain": ["Vecow EAC-2100", "Vecow EAC-2100 datasheet, p.1"], "must_not_contain": [], "source": "reviewer"}
 ]

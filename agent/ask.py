@@ -152,17 +152,25 @@ ATTRS = [  # (pattern, columns)
     (r"datasheet|source|which page|where in", ["source_file"]),
 ]
 
-NOT_IN_DATA = [  # topics the 20 datasheets do not cover at all
-    (r"\bstock\b|lead time|deliver(y|ies)\b|ship(ping)? (time|date)|when can (we|i) get", "stock and lead times"),
-    (r"ship(ping)? (cost|price|fee|charge)s?|freight|delivery (cost|charge|fee)s?|customs|import dut", "shipping costs"),
-    (r"discount|\bbulk\b|volume (price|pricing|order)|quantity (price|pricing|break)|\bmoq\b|minimum order|"
-     r"price (for|at|per) \d{2,}|\d{2,}\s*(units|pcs|pieces)\b.{0,30}\b(price|cost)", "volume pricing and discounts"),
-    (r"warranty|\brma\b", "warranty / RMA terms"),
-    (r"eccn|export control", "export classification (ECCN)"),
-    (r"\bllm\b|fps|benchmark|streams at|inference speed|tokens", "benchmarks (model speed, fps)"),
-    (r"encode|decode|nvenc|nvdec", "video encode/decode stream counts"),
-    (r"upgrade the ram|upgradeable|upgrade ram", "whether memory is upgradeable"),
-    (r"in production|production use", "whether the developer kit is approved for production"),
+NOT_IN_DATA = [  # topics the 20 datasheets do not cover at all: (pattern, topic, who can answer it)
+    (r"\bstock\b|lead time|deliver(y|ies)\b|ship(ping)? (time|date)|when can (we|i) get", "stock and lead times",
+     "Sales can confirm availability"),
+    (r"ship(ping)? (cost|price|fee|charge)s?|freight|delivery (cost|charge|fee)s?|customs|import dut", "shipping costs",
+     "Sales needs to quote the order"),
+    (r"discount|\bbulk\b|volume (price|pricing|order)|quantity (price|pricing|break)|\bmoq\b|minimum order|quote me|"
+     r"\bgst\b|\bvat\b|sales tax|incl(uding|\.)? tax|"
+     r"\b\d{2,}\s+(?:[\w-]+\s+){0,5}?(units|pcs|pieces|boards|modules|kits|systems|boxes)\b(?=.*\b(price|cost|total|quote|pay)\b)|"
+     r"\b(price|cost|total|quote|pay)\b.*\b\d{2,}\s+(?:[\w-]+\s+){0,5}?(units|pcs|pieces|boards|modules|kits|systems|boxes)\b",
+     "order pricing (quantities, discounts, taxes such as GST/VAT)", "Sales needs to quote the order"),
+    (r"warranty|\brma\b", "warranty / RMA terms", "Sales can confirm the terms"),
+    (r"eccn|export control", "export classification (ECCN)", "Sales or compliance can confirm"),
+    (r"\bllm\b|fps|benchmark|streams at|inference speed|tokens|faster than real[- ]?time|(in|at) real[- ]?time|"
+     r"real[- ]?time (speech|transcri|inference|video|detection|recognition|audio)|transcri|speech (model|recognition)|"
+     r"\bmy (\w+ )?model\b",
+     "benchmarks (how fast a given model runs)", "we need a benchmark of your model on the target hardware"),
+    (r"encode|decode|nvenc|nvdec", "video encode/decode stream counts", "an engineer can confirm from NVIDIA's codec tables"),
+    (r"upgrade the ram|upgradeable|upgrade ram", "whether memory is upgradeable", "an engineer can confirm"),
+    (r"in production|production use", "whether the developer kit is approved for production", "an engineer can confirm"),
 ]
 OUT_OF_SCOPE = r"hailo|raspberry|coral|qualcomm|intel|amd\b|competitor"
 
@@ -1080,7 +1088,7 @@ def ask(q, session: Session):
     if not names and follow and session.products and not re.search(r"\b(those|these|them|of those)\b", q):
         names = list(session.products)
 
-    for pat, topic in NOT_IN_DATA:
+    for pat, topic, who in NOT_IN_DATA:
         if topic.startswith("whether the developer kit") and not (
                 re.search(r"dev(eloper)?\s?kits?|devkit", q) or any("Developer Kit" in n for n in names)):
             continue                          # "is the Neousys still in production?" is a lifecycle question
@@ -1091,8 +1099,8 @@ def ask(q, session: Session):
                 _, extra = lookup(names, related, q)
                 extra = [l for l in extra if l.startswith("- ") and not l.endswith("not stated in its datasheet")]
                 extra = ["Related values that are stated:"] + extra if extra else []
-            return Answer("not_in_data", f"Not stated in the datasheets: {topic}. I won't guess; an engineer or Sales can "
-                          "confirm.\n" + "\n".join(extra), ["not_in_data"], products=names)
+            return Answer("not_in_data", f"Not stated in the datasheets: {topic}. I won't guess; {who}.\n"
+                          + "\n".join(extra), ["not_in_data"], products=names)
 
     if not names and re.search(CARRIER, q) and re.search(r"carrier|swap|interchang|drop-in|share|compatib|replace", q):
         return carrier_compat()
