@@ -1,7 +1,8 @@
 """Deterministic catalog tools for the Q&A agent (Part II).
 
-The agent's LLM turns a question into calls to these functions and writes the answer
-from what they return. The numbers come only from here, so every figure has a page.
+The rule-based router in ask.py turns a question into calls to these functions and writes
+the answer from what they return (in production a language model would do that step; these
+functions would stay the same). The numbers come only from here, so every figure has a page.
 No embeddings or vector store: the catalog has 20 rows and typed columns, so exact
 filters are faster and cannot return a "similar" wrong product.
 """
