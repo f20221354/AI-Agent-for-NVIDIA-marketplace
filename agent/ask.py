@@ -128,7 +128,7 @@ ATTRS = [  # (pattern, columns)
     (r"bare|ready to use|ready-to-use|device type", ["category", "device_type"]),
     (r"voltage|\d+\s?v\b", ["input_voltage_min_v", "input_voltage_max_v"]),
     (r"connector|form factor|\bpins?\b|pin-|pinout|swap|drop-in|\bfits?\b(?!.{0,40}\b(?:payload|weight|kg|g|limit|allowance|budget|mm|clearance|enclosure|cabinet|upright|height|space)\b)(?<!\bmm of clearance\b)|carrier board", ["form_factor", "pin_compatible_with"]),
-    (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete|in production|new designs?|count on", ["lifecycle_status", "lifecycle_until_year"]),
+    (r"\beol\b|end[- ]of[- ]life|available|lifecycle|still (a )?current|current product|still (sell|sold|selling)|can (we )?(still )?sell|until when|discontinued|still (sold|made|supported)|supported|end of support|obsolete|in production|new designs?|\bcount on", ["lifecycle_status", "lifecycle_until_year"]),
     (r"\bip\d*\b|ip rating|waterproof", ["ip_rating"]),
     (r"fanless|cooling|\bfan\b", ["cooling"]),
     (r"size|dimension|how big", ["length_mm", "width_mm", "height_mm", "weight_g"]),
@@ -155,6 +155,8 @@ ATTRS = [  # (pattern, columns)
 NOT_IN_DATA = [  # topics the 20 datasheets do not cover at all
     (r"\bstock\b|lead time|deliver(y|ies)\b|ship(ping)? (time|date)|when can (we|i) get", "stock and lead times"),
     (r"ship(ping)? (cost|price|fee|charge)s?|freight|delivery (cost|charge|fee)s?|customs|import dut", "shipping costs"),
+    (r"discount|\bbulk\b|volume (price|pricing|order)|quantity (price|pricing|break)|\bmoq\b|minimum order|"
+     r"price (for|at|per) \d{2,}|\d{2,}\s*(units|pcs|pieces)\b.{0,30}\b(price|cost)", "volume pricing and discounts"),
     (r"warranty|\brma\b", "warranty / RMA terms"),
     (r"eccn|export control", "export classification (ECCN)"),
     (r"\bllm\b|fps|benchmark|streams at|inference speed|tokens", "benchmarks (model speed, fps)"),
@@ -397,7 +399,16 @@ def requirements(q):
     port = r"(poe|ethernet|lan|gmsl|mipi|usb|serial|can)\s+(?:ports?|inputs?|jacks?|sockets?)"
     hold_words = r"(?:unused|free|spare|open|empty|idle|available|reserved|in reserve|for (?:maintenance|expansion|future|later|service|debug\w*))"
     held = None                                     # (count word, port kind, span of the phrase)
-    if m := (re.search(rf"\b(?:reserve|reserving|reserved|set aside|keep|keeping|kept|hold back|holding back|save|saving|leave|leaving)"
+    # A port that is already taken ("one of the Aetina's two PoE ports is already occupied", "one PoE port is in use")
+    # is not available either; it only differs from a held-back port in how the answer words it.
+    busy = r"(?:already\s+)?(?:occupied|in use|taken|used up|busy|allocated|plugged in|connected)"
+    occupied = False
+    if not reserved and (m := re.search(rf"\b{cnt}\s+(?:of\s+(?:(?:the|its|their)\s+)?(?:[\w'’-]+\s+){{0,4}}?)?{port}"
+                                        rf"(?:\s+(?:on|of|in)\s+(?:the\s+)?[\w'’ -]{{1,40}}?)?\s+(?:is|are)\s+{busy}\b", q)):
+        held, occupied = (m.group(1), m.group(2), m.span()), True
+    if held:
+        pass
+    elif m := (re.search(rf"\b(?:reserve|reserving|reserved|set aside|keep|keeping|kept|hold back|holding back|save|saving|leave|leaving)"
                        rf"\s+{cnt}\s+(?:of\s+(?:the|its)\s+(?:\d+\s+)?)?(?:\w+\s+)?{port}", q)
              or re.search(rf"\b{cnt}\s+{port}\s+(?:(?:kept|left|remaining|staying|to stay|to remain|stays|remains|is|as)\s+)?"
                           rf"(?:as\s+a\s+)?{hold_words}", q)):
@@ -416,8 +427,11 @@ def requirements(q):
         if c and not already:
             hold, use = as_n(held[0]), as_n(c.group(1))
             key, col, name = kinds[kind]
-            r[key] = (f"≥ {hold + use} {name} ({hold} reserved + {use} in use now)", col, lambda v, n=hold + use: v >= n)
+            why = (f"{hold} already in use + {use} more" if occupied else f"{hold} reserved + {use} in use now")
+            r[key] = (f"≥ {hold + use} {name} ({why})", col, lambda v, n=hold + use: v >= n)
             r.pop("cameras", None)
+            if kind == "ethernet" and re.search(r"\bpoe\b", c.group(0)):   # PoE cameras on the free Ethernet ports need PoE
+                r["poe"] = (f"≥ {use} PoE ports", "poe_ports", lambda v, n=use: v >= n)
     if reserved:
         r["ethernet"] = (f"≥ {cams + reserved} Ethernet ports ({reserved} {why} + {cams} for PoE cameras)", "ethernet_ports",
                          lambda v, n=cams + reserved: v >= n)
@@ -573,7 +587,10 @@ def run_filter(reqs, categories, rank=None, keep=None):
             cond = ""
             if reqs.keys() & {"cold", "hot"} and p.get("operating_temp_condition"):
                 cond = f"; operating_temp_condition = {cite_cell(p['display_name'], 'operating_temp_condition')}"
-            lines.append(f"- {short(p['display_name'])}: {s.upper()}{eol} ({detail(checks)}{cond}) [{p['source_file']}]")
+            pages = sorted({int(m.group(1)) for _, _, fs in checks for f in fs if f.value is not None
+                            for m in [re.match(r"p\.(\d+)", f.source or "")] if m})
+            where = (" p." + ",".join(map(str, pages))) if pages else ""
+            lines.append(f"- {short(p['display_name'])}: {s.upper()}{eol} ({detail(checks)}{cond}) [{p['source_file']}{where}]")
     unknown = [short(p["display_name"]) for p, s, _ in res if s == "unknown"]
     if unknown:
         lines.append(f"Can't tell (requirement not stated in datasheet): {', '.join(unknown)}")

@@ -11,6 +11,12 @@ same numbers with the same citations.
 import re
 
 from agent import glossary
+from agent import ask as _ask
+
+
+def _lifecycle():
+    """Lifecycle status by short product name, from the catalog in use (sample or uploaded)."""
+    return {p["display_name"].replace("NVIDIA ", ""): p.get("lifecycle_status") for p in _ask.CAT.products}
 
 PERSONAS = ("engineer", "sales", "director", "beginner")
 LABEL = {"engineer": "Applications engineer", "sales": "Sales", "director": "Director", "beginner": "New to Jetson"}
@@ -32,11 +38,14 @@ def _lead(shown):
     return _plain(shown.split("\n\n", 1)[0])
 
 
-def _sources(shown):
-    """The datasheet citations from the evidence lines ('... · Vecow EAC-2100 datasheet, p.1'), paged ones first."""
+def _sources(shown, only=None):
+    """The datasheet citations from the evidence lines ('... · Vecow EAC-2100 datasheet, p.1'), paged ones first.
+    With `only`, keep the lines of those products (the ones the lead recommends), not every product checked."""
     found = []
     for line in _plain(shown).splitlines():
         if " · " not in line:
+            continue
+        if only is not None and not any(n in line for n in only):
             continue
         for part in line.rsplit(" · ", 1)[1].split(";"):
             part = part.strip().rstrip(".")
@@ -50,22 +59,41 @@ def _sources(shown):
     return keep[:3]
 
 
+# a lead that hedges, or only names a file, is not something to paste into a quote
+NOT_QUOTABLE = re.compile(r"not stated|doesn't state|does not state|can't tell|cannot tell|unknown|not confirmed|"
+                          r"no product is confirmed|\.pdf\b|which product|did you mean", re.I)
+
+
+def _named(a, text):
+    """Short names of the answer's products that appear in `text`."""
+    names = [catalog_short(n) for n in (a.products or []) + (a.shortlist or [])]
+    return [n for n in dict.fromkeys(names) if n and n in text]
+
+
+def catalog_short(name):
+    return str(name).replace("NVIDIA ", "")
+
+
 def _sales(a, shown):
     if a.status == "not_in_data":
         return ("> **For the customer:** this isn't in the datasheets, so don't quote a figure. "
                 "Ask an applications engineer to confirm.\n\n" + shown)
-    src = _sources(shown)
-    block = f"> **Quote-ready:** {_lead(shown)}"
-    if src:
-        block += "\n>\n> Source: " + "; ".join(src)
+    lead = _lead(shown)
+    src = _sources(shown, _named(a, lead) or None)
+    if a.status != "answered" or NOT_QUOTABLE.search(lead) or not src or not re.search(r"\d", lead + " ".join(src)):
+        return ("> **Check before quoting:** the datasheets don't fully answer this. "
+                "Confirm with an applications engineer before it goes to a customer.\n\n" + shown)
+    block = f"> **Quote-ready:** {lead}\n>\n> Source: " + "; ".join(src)
     return block + "\n\n" + shown
 
 
 def _director(a, shown):
     t = (a.text + "\n" + shown).lower()
     notes = []
-    if "end-of-life" in t or re.search(r"\beol\b", t):
-        notes.append("An end-of-life product appears here: fine to support, but not to quote for a new design.")
+    life = _lifecycle()
+    eol = [n for n in _named(a, _plain(shown)) if life.get(n) == "EOL"]
+    if eol:
+        notes.append(f"End-of-life: {', '.join(eol)}. Fine to support, but not to quote for a new design.")
     if "not stated" in t or "unknown" in t:
         notes.append("Some values aren't in the datasheets, so those products can't be confirmed. "
                      "An engineer should check before a customer relies on them.")
@@ -78,7 +106,12 @@ def _director(a, shown):
         notes.append("This touches a datasheet inconsistency listed in the catalog's Data_Quality sheet.")
     if a.status == "not_in_data":
         notes.append("The assistant declined to guess, which is the behaviour you want under your brand.")
-    notes.append("Every number above cites its datasheet page; nothing is estimated.")
+    cited = [l for l in _plain(shown).splitlines() if " · " in l]
+    if cited and all(re.search(r"p\.\d", l) or "not stated" in l for l in cited):
+        notes.append("Every number above cites its datasheet page; nothing is estimated.")
+    elif cited:
+        notes.append("Every number above names its datasheet; where no page is shown, the value is derived "
+                     "or the row has no stated value. The Catalog_Sources sheet gives the source of each cell.")
     return shown + "\n\n**What to watch (Director view):**\n" + "\n".join(f"- {n}" for n in notes)
 
 

@@ -85,7 +85,8 @@ class Api(unittest.TestCase):
     def test_review_batch2_fresh_questions(self):
         """20 fresh questions from the second review, expected answers set from the catalog by the reviewer."""
         import json
-        cases = [c for f in ("review_batch2.json", "review_batch3.json", "review_batch4.json", "review_batch5.json", "review_batch6.json", "review_batch7.json", "review_batch8.json", "review_batch9.json")
+        cases = [c for f in ("review_batch2.json", "review_batch3.json", "review_batch4.json", "review_batch5.json", "review_batch6.json", "review_batch7.json", "review_batch8.json", "review_batch9.json",
+                                  "review_batch10.json")
                  for c in json.loads((Path(__file__).parent / f).read_text())]
         for c in cases:
             with self.subTest(case=c["case"], question=c["question"]):
@@ -103,7 +104,7 @@ class Api(unittest.TestCase):
                  "I need a fanless box that runs at -20 °C, has 5G, takes at least 2 cameras and runs on 24 V.",
                  "Can the Aetina use two 12 W PoE cameras and a third 2 W PoE camera without an external switch?",
                  "How many cameras can the Jetson Orin NX 16GB module support?"]
-        marks = {"sales": ("Quote-ready:", "For the customer:"), "director": ("What to watch (Director view):",),
+        marks = {"sales": ("Quote-ready:", "For the customer:", "Check before quoting:"), "director": ("What to watch (Director view):",),
                  "beginner": ("",)}
         for q in cases:
             base = self.c.post("/api/ask", json={"question": q}).json()["text"]
@@ -121,6 +122,25 @@ class Api(unittest.TestCase):
         self.assertIn("not a room-temperature rating", t)
         same = self.c.post("/api/ask", json={"question": cases[0], "persona": "nonsense"}).json()["text"]
         self.assertEqual(same, self.c.post("/api/ask", json={"question": cases[0]}).json()["text"])
+
+    def test_persona_labels_match_the_answer(self):
+        """Tenth review: Sales must not call a wrong or off-topic answer quote-ready; Director must not invent an EOL."""
+        ask = lambda q, p: self.c.post("/api/ask", json={"question": q, "persona": p}).json()["text"]
+        t = ask("One of the Aetina's two PoE ports is already occupied. Can I add two more PoE cameras?", "sales")
+        self.assertIn("Quote-ready: No.", t)
+        t = ask("Can I get a bulk discount on the Vecow EAC-2100?", "sales")
+        self.assertNotIn("Quote-ready", t)
+        self.assertIn("For the customer:", t)
+        t = ask("Which product supports 38 V input and four GMSL cameras?", "sales")
+        quote = t.split("\n\n", 1)[0]
+        self.assertIn("Source: Vecow EAC-2100 datasheet, p.1", quote)
+        self.assertNotIn("IGX", quote)                                   # only the recommended product's source
+        t = ask("Which product supports 38 V input and four GMSL cameras?", "director")
+        self.assertNotIn("End-of-life", t)                               # Vecow is Active; "not EOL" is not a warning
+        t = ask("I need a fanless box that runs at -20 °C, has 5G, takes at least 2 cameras and runs on 24 V.", "director")
+        self.assertIn("End-of-life: Seeed Studio reComputer Industrial J2012", t)
+        t = ask("Which product has 64 GMSL camera inputs?", "sales")
+        self.assertNotIn("Quote-ready", t)
 
     def test_downloads(self):
         r = self.c.get("/api/question-answers")
