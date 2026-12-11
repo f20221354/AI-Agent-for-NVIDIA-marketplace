@@ -51,7 +51,13 @@ Run them in this order. Each shows a different type of question, and the last sh
 
 **The answers below are copied unedited from the live web app** (https://fde-catalog-demo.vercel.app, tab "2 · Ask a question", which calls `/api/ask`), captured on 10 December 2026. Anything that is not in the assistant's reply is under **Say**: that is context the presenter adds, not something the assistant claims.
 
-**Prompted Claude run.** The same five questions were also run through Claude Opus 5.5, prompted with the generated workbook: [https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/research/claude_catalog_demo.md](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/research/claude_catalog_demo.md). That page has Claude's unedited replies and a reviewer check against the workbook. Every answer in this section is from the hosted rules-based assistant, not from Claude.
+**Prompted Claude run.** The same five questions were also run through Claude Opus 5.5 (`claude-opus-5-5`), one fresh session per question, with no tools and no repo files. It got only this prompt (`agent/catalog_agent_prompt.txt`), the generated workbook as text, and the question:
+
+> You are an applications engineering assistant for NVIDIA Marketplace customers and Sales. Answer from the supplied catalog. Start with the customer's decision, then give the supporting values, units, operating conditions, datasheet filename, and page where available. For a shortlist, check every stated requirement against each recommended product. If a required value is missing, say what you could not verify. Distinguish module specs from complete-system specs, base from Super mode, and measured benchmarks from peak compute. Cite only sources present in the workbook.
+
+To rerun it, sign in to the `claude` CLI and run `PYTHONPATH=. .venv/bin/python research/tools/run_claude_catalog_demo.py`. Claude's unedited replies and a reviewer check against the workbook are at [https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/research/claude_catalog_demo.md](https://github.com/f20221354/AI-Agent-for-NVIDIA-marketplace/blob/main/research/claude_catalog_demo.md). Its decisions matched the hosted assistant on all five questions. The main error (Q2 said the TOPS precision wasn't stated) came from a gap in the workbook, which is now fixed in the pipeline. That page also lists two smaller overstatements, in Q3 and Q4.
+
+Every answer in this section is from the hosted rules-based assistant, not from Claude.
 
 ### Q1. Lookup with source *(convinces the Director: "can I trust the numbers?")*
 **Ask:** "What is the maximum temperature for the Jetson AGX Orin Industrial, and where does it say so?"
