@@ -18,6 +18,7 @@ def inline(t):
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", t)
+    t = re.sub(r"(?<![\w/])_([^_<>]+)_(?!\w)", r"<em>\1</em>", t)   # _italic_ (not snake_case or paths)
     # links: [text](https://...) and bare https:// addresses become clickable in the PDF
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
     t = re.sub(r'(?<!href=")(?<![">])(https?://[^\s<)]+[^\s<).,;:])', r'<a href="\1">\1</a>', t)
@@ -37,6 +38,13 @@ def convert(md):
             out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
                        + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
                        + "</tbody></table>")
+            continue
+        if line.startswith(">"):
+            quoted = []         # a "> " block: render its inside as markdown, inside a quote box
+            while i < len(lines) and lines[i].startswith(">"):
+                quoted.append(re.sub(r"^> ?", "", lines[i]))
+                i += 1
+            out.append("<blockquote>" + convert("\n".join(quoted)) + "</blockquote>")
             continue
         if m := re.match(r"(#{1,4}) (.*)", line):
             n = len(m.group(1))
@@ -63,7 +71,7 @@ def convert(md):
             continue
         elif line.strip():
             para = [line]
-            while i + 1 < len(lines) and lines[i + 1].strip() and not re.match(r"(#|\||- |\d+\. |---)", lines[i + 1]):
+            while i + 1 < len(lines) and lines[i + 1].strip() and not re.match(r"(#|\||- |\d+\. |---|>)", lines[i + 1]):
                 i += 1
                 para.append(lines[i])
             out.append("<p>" + "<br>".join(inline(p) for p in para) + "</p>")
@@ -80,6 +88,9 @@ h3 { font-size: 11pt; margin: 12pt 0 4pt; page-break-after: avoid; }
 table { border-collapse: collapse; width: 100%; margin: 5pt 0 8pt; font-size: 8.8pt; page-break-inside: avoid; }
 th { background: #eef5e4; text-align: left; }
 th, td { border: 1px solid #c9d3c0; padding: 3pt 5pt; vertical-align: top; }
+blockquote { margin: 4pt 0 6pt; padding: 3pt 8pt; border-left: 3pt solid #76b900; background: #f6f8f2; }
+blockquote p, blockquote ul { margin: 2pt 0; }
+blockquote ul { padding-left: 14pt; }
 code { font: 8.6pt Menlo, monospace; background: #f3f3f3; padding: 0 2pt; border-radius: 2pt; }
 hr { border: 0; border-top: 1px solid #ddd; margin: 10pt 0; }
 p { margin: 4pt 0; } ul, ol { margin: 3pt 0 6pt 16pt; padding: 0; } li { margin: 1.5pt 0; }
