@@ -70,21 +70,21 @@ To host it on Streamlit Community Cloud, choose main file `streamlit_app/app.py`
 
 ## Metrics
 
-`python -m evaluation.metrics` writes `research/metrics.json` and `research/metrics.md`. The app's **3 · Metrics** tab shows the same numbers.
+`python -m evaluation.metrics` writes `research/metrics.json` and `research/metrics.md`. The app's **3 · How well it works** tab shows the same numbers, in two groups: **Evaluation: are the answers right?** and **Retrieval: does it find the right products?**
 
 | Group | Metric | Now | How it's measured |
 |---|---|---|---|
-| Trust | Extraction accuracy | 100% (501/501) | Each table value found on its cited page by pdftotext |
-| Trust | Citation accuracy in answers | 100% (392 citations) | Each `column = value [file p.N]` in every answer, checked against that PDF page |
-| Trust | Answered when it should refuse | 0 | Questions about missing or out-of-scope data that got a confident answer |
-| Understanding | **Unseen wording, first run** | **75%** (held-out v2) | Independent agent, before any tuning: the honest estimate |
-| Understanding | **Rephrasing, first run** | **68%** (41/60; 2 of 10 questions consistent) | 10 questions × 6 wordings by an independent agent. Now 60/60 after general fixes (name/size normalising, synonyms) |
-| Understanding | **Director / business wording, first run** | **65%** (held-out Director) | 40 questions about the tool itself (trust, ROI, pilot, data policy) plus 6 product traps; independent agent, before tuning |
+| Evaluation | Extraction accuracy | 100% (501/501) | Each table value found on its cited page by pdftotext |
+| Evaluation | Citation accuracy in answers | 100% (527 citations) | Each `column = value [file p.N]` in every answer, checked against that PDF page |
+| Evaluation | Answered when it should refuse | 0 | Questions about missing or out-of-scope data that got a confident answer |
+| Evaluation | **Unseen wording, first run** | **75%** (held-out v2) | Independent agent, before any tuning: the honest estimate |
+| Evaluation | **Rephrasing, first run** | **68%** (41/60; 2 of 10 questions consistent) | 10 questions × 6 wordings by an independent agent. Now 60/60 after general fixes (name/size normalising, synonyms) |
+| Evaluation | **Director / business wording, first run** | **65%** (held-out Director) | 40 questions about the tool itself (trust, ROI, pilot, data policy) plus 6 product traps; independent agent, before tuning |
 | Retrieval | Product-set P / R / F1 | 1.0 / 1.0 / 1.0 (14 queries) | Gold sets from separate pandas filters; developer-phrased questions |
 | Retrieval | Ranking Hit@1 / MRR | 100% / 1.0 (7 queries) | Ties count as correct; developer-phrased questions |
 | Retrieval | Product-name resolution | 96.4% (28 variants) | The miss: "devkit" written as one word |
 | Pipeline | Run time · values with page · fill rate | 0.58 s · 603 · 31.0% | Fill rate is low because modules and boxes publish different specs |
-| Speed | Answer latency p50 / p95 | 0.1 / 0.2 ms | Rule-based router; an LLM step adds seconds |
+| Speed | Answer latency p50 / p95 | 0.4 / 0.7 ms | Rule-based router; an LLM step adds seconds |
 
 The retrieval questions were phrased by the developer. Their perfect scores show the data layer returns the right products once a question is understood. Understanding new wording is measured only by the first-run held-out score.
 

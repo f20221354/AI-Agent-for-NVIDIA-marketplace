@@ -26,7 +26,7 @@
 
 Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came from) · **Specs_Long** (every value with its original wording) · **Data_Quality** · **Data_Dictionary** · **Sources**.
 
-**Metrics** (live app, tab 3 "How well it works"; recomputed by `python -m evaluation.metrics`):
+### Metrics
 
 | Evaluation: are the answers right? | |
 |---|---|
@@ -42,7 +42,7 @@ Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came fro
 | Ranking Hit@1 / MRR | 100% / 1.0 (7 questions) |
 | Product-name resolution | 96.4% (28 name variants) |
 
-The retrieval questions were phrased by the developer, so they show the data layer returns the right products once a question is understood. Understanding new wording is the 75% above.
+The retrieval questions were phrased by the developer, so they show the data layer returns the right products once a question is understood. Understanding new wording is the 75% above. The same numbers are on the live app, tab 3 "How well it works"; recompute them with `python -m evaluation.metrics`.
 
 ---
 
