@@ -229,6 +229,14 @@ Design choices that prevent wrong answers:
 3. **Unfamiliar layouts.** For a vendor template that no parser handles, an LLM could produce a draft table, which is then validated with the same quality checks.
 4. **Answering questions (Part II).** The agent uses the LLM to turn a question into a catalog filter and to explain the result. It should use pandas or DuckDB for the numbers, not RAG over the PDFs, so that answers are exact and cite the page.
 
+**Why not LangExtract here.** [LangExtract](https://github.com/google/langextract) pulls structured fields out of text with an LLM and ties each one to its place in the source. It is a good fit for points 2 and 3 above. It is not used in this pipeline for three reasons:
+
+- The brief rules out a model between the PDFs and the Excel file.
+- On this layout the fixed rules are already exact: 501 of 501 table values are checked against their cited page.
+- The rules give the same output on every run, offline, in under a second, with no API key.
+
+For brochures, prose-only specs and new layouts, LangExtract would run as a suggestion step. Its values would be marked `llm` in Catalog_Sources, go through the same data-quality checks, and be approved by an engineer before reaching the catalog.
+
 ## Catalog review: what the automatic checks found
 
 These come from `Data_Quality` and are worth knowing before the demo.
