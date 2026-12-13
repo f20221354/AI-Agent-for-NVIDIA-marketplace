@@ -263,6 +263,7 @@ Replies to these were also checked on the live app on 10 December 2026.
 | A7 | A value that isn't stated is never counted as a pass in a search. | The agent may say "can't tell" rather than include a product. |
 | A8 | The question router in this demo is rule-based, standing in for the LLM. Its first runs scored about 75–80% on wordings it hadn't seen. In production the LLM reads the question; the numbers still come only from the catalog. | Be upfront if a phrasing misses on the call. |
 | A9 | No pricing, stock, warranty or benchmark data exists in the set. | The agent refuses these and routes them to Sales or an engineer. |
+| A10 | Extraction stays model-free, so LLM tools like LangExtract are not used. On this layout the fixed rules are exact (501/501) and give the same output every run. | For brochures, prose-only specs and new layouts, LangExtract would only suggest values. They would be marked `llm`, checked, and approved by an engineer before reaching the catalog. |
 
 ---
 
