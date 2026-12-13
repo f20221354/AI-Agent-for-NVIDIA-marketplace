@@ -237,6 +237,14 @@ Design choices that prevent wrong answers:
 
 For brochures, prose-only specs and new layouts, LangExtract would run as a suggestion step. Its values would be marked `llm` in Catalog_Sources, go through the same data-quality checks, and be approved by an engineer before reaching the catalog.
 
+**Why not LangSmith here.** [LangSmith](https://www.langchain.com/langsmith) traces and evaluates LLM apps: it logs each model call and scores outputs against test sets. This version makes no model calls and sends nothing to an outside service, so the evaluation is plain Python instead:
+
+- `evaluation/metrics.py` and `tests/eval_*.py` score the recorded question sets.
+- `excel_output/question_answers.xlsx` stores every question's actual answer and its PASS/FAIL result.
+- The app's **How well it works** tab shows the same numbers.
+
+Once an LLM reads the questions, a tracing and evaluation tool like LangSmith would log each call and rerun the same question sets before every release.
+
 ## Catalog review: what the automatic checks found
 
 These come from `Data_Quality` and are worth knowing before the demo.
