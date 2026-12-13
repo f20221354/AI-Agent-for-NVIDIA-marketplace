@@ -26,6 +26,24 @@
 
 Sheets: **Catalog** (the specs) · **Catalog_Sources** (where each cell came from) · **Specs_Long** (every value with its original wording) · **Data_Quality** · **Data_Dictionary** · **Sources**.
 
+**Metrics** (live app, tab 3 "How well it works"; recomputed by `python -m evaluation.metrics`):
+
+| Evaluation: are the answers right? | |
+|---|---|
+| Extraction accuracy | 100% (501/501 table values found on the cited page) |
+| Citation accuracy in answers | 100% (527 citations checked) |
+| Answered when it should refuse | 0 (refusal recall 100%) |
+| Data-quality findings | 52 (10 warning, 42 info) |
+| Unseen wording, first run | 75% (held-out v2, 40 questions): the honest estimate for new phrasing |
+
+| Retrieval: does it find the right products? | |
+|---|---|
+| Retrieval F1 | 1.0 (precision 1.0, recall 1.0; 14 questions, gold sets from separate pandas filters) |
+| Ranking Hit@1 / MRR | 100% / 1.0 (7 questions) |
+| Product-name resolution | 96.4% (28 name variants) |
+
+The retrieval questions were phrased by the developer, so they show the data layer returns the right products once a question is understood. Understanding new wording is the 75% above.
+
 ---
 
 ## 2. Use cases
