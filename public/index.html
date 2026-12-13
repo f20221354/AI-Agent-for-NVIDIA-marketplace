@@ -435,15 +435,15 @@ async function loadMetrics() {
     const dq = Object.values(p.data_quality).reduce((a, x) => a + x, 0);
     $("#metrics").innerHTML =
       `<p class="muted">Measured on the 20 sample datasheets by <code>python -m evaluation.metrics</code>. Last computed ${esc(m.generated)}.</p>` +
-      `<h2>Trust: are the numbers right?</h2><div class="cards">` +
+      `<h2>Evaluation: are the answers right?</h2><div class="cards">` +
       card("Extraction accuracy", `${ex.accuracy_pct}%`, `${ex.match}/${ex.checked} table values`, ex.method) +
       card("Citation accuracy in answers", `${g.value_found_on_pdf_page_pct}%`, `${g.citations_checked} citations checked`,
            "Each 'column = value [file p.N]' in every answer, found on that PDF page by an independent PDF reader.") +
       card("Answered when it should refuse", b.answered_when_should_refuse, `refusal recall ${b.refusal_recall_pct}%`) +
-      card("Data-quality findings", dq, Object.entries(p.data_quality).map(([k, v]) => `${v} ${k}`).join(" / ")) + `</div>` +
-      `<h2>Understanding questions</h2><div class="cards">` +
+      card("Data-quality findings", dq, Object.entries(p.data_quality).map(([k, v]) => `${v} ${k}`).join(" / ")) +
       card("Unseen wording (first run)", `${Math.round(v2.first_pct)}%`, "held-out v2, 40 questions",
-           "The honest estimate for new phrasing: an independent agent wrote these before any tuning.") +
+           "The honest estimate for new phrasing: an independent agent wrote these before any tuning.") + `</div>` +
+      `<h2>Retrieval: does it find the right products?</h2><div class="cards">` +
       card("Retrieval F1", rs.macro_f1, `P ${rs.macro_precision} · R ${rs.macro_recall}`, rs.gold_method) +
       card("Ranking Hit@1 / MRR", `${Math.round(rr.hit_at_1_pct)}% / ${rr.mrr}`, `${rr.queries} questions`) +
       card("Product-name resolution", `${er.accuracy_pct}%`, `${er.cases} name variants`) + `</div>` +

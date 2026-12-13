@@ -191,8 +191,9 @@ with tab_metrics:
         ex = p["extraction_check"]
         st.caption(f"Last computed {m['generated']}")
 
-        st.subheader("Trust: are the numbers right?")
-        c = st.columns(4)
+        st.subheader("Evaluation: are the answers right?")
+        v2 = next(f for f in m["first_runs"] if "v2" in f["set"])
+        c = st.columns(5)
         c[0].metric("Extraction accuracy", f"{ex.get('accuracy_pct')}%", f"{ex.get('match')}/{ex.get('checked')} table values",
                     delta_color="off", delta_arrow="off", help=ex.get("method"))
         c[1].metric("Citation accuracy in answers", f"{g['value_found_on_pdf_page_pct']}%",
@@ -204,16 +205,16 @@ with tab_metrics:
         c[3].metric("Data-quality findings", sum(p["data_quality"].values()),
                     " / ".join(f"{v} {k}" for k, v in p["data_quality"].items()), delta_color="off", delta_arrow="off")
 
-        st.subheader("Understanding questions")
-        c = st.columns(4)
-        v2 = next(f for f in m["first_runs"] if "v2" in f["set"])
-        c[0].metric("Unseen wording (first run)", f"{v2['first_pct']:.0f}%", "held-out v2, 40 questions", delta_color="off", delta_arrow="off",
+        c[4].metric("Unseen wording (first run)", f"{v2['first_pct']:.0f}%", "held-out v2, 40 questions", delta_color="off", delta_arrow="off",
                     help="The honest estimate for new phrasing: an independent agent wrote these before any tuning.")
-        c[1].metric("Retrieval F1", rs["macro_f1"], f"P {rs['macro_precision']} · R {rs['macro_recall']}", delta_color="off", delta_arrow="off",
+
+        st.subheader("Retrieval: does it find the right products?")
+        c = st.columns(3)
+        c[0].metric("Retrieval F1", rs["macro_f1"], f"P {rs['macro_precision']} · R {rs['macro_recall']}", delta_color="off", delta_arrow="off",
                     help=rs["gold_method"] + ". Questions phrased by the developer.")
-        c[2].metric("Ranking Hit@1 / MRR", f"{rr['hit_at_1_pct']:.0f}% / {rr['mrr']}", f"{rr['queries']} questions",
+        c[1].metric("Ranking Hit@1 / MRR", f"{rr['hit_at_1_pct']:.0f}% / {rr['mrr']}", f"{rr['queries']} questions",
                     delta_color="off", delta_arrow="off", help="Ties count as correct. Developer-phrased.")
-        c[3].metric("Product-name resolution", f"{er['accuracy_pct']}%", f"{er['cases']} name variants", delta_color="off", delta_arrow="off")
+        c[2].metric("Product-name resolution", f"{er['accuracy_pct']}%", f"{er['cases']} name variants", delta_color="off", delta_arrow="off")
         st.warning("Retrieval, ranking and name-resolution questions were phrased by the developer, so they show the data "
                    "layer returns the right products once a question is understood. How well **new** wording is understood "
                    f"is the first-run held-out score: **{v2['first_pct']:.0f}%**. In production an LLM does that step.")
